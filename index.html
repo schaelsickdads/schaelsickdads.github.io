@@ -134,6 +134,31 @@
   dialog#shareDlg .btn { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; text-align: center;
     font: 700 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 8px 10px; border-width: 2px; border-radius: 12px; margin: 0;
     background: transparent; color: var(--cream); border-color: var(--cream); text-decoration: none; }
+  dialog#spDlg { border: 3px solid var(--cream); border-radius: 18px; background: var(--navy); color: var(--cream);
+    padding: 16px; width: min(94vw, 440px); max-height: 94vh; overflow: auto; box-shadow: 8px 9px 0 var(--ink); }
+  dialog#spDlg::backdrop { background: rgba(11,30,42,.8); }
+  dialog#spDlg h3 { margin: 0 0 4px; font: 900 24px/1.15 var(--serif); }
+  dialog#spDlg p { margin: 0 0 8px; font-size: 14px; color: rgba(245,235,215,.85); }
+  dialog#spDlg label { display: block; font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin: 14px 0 6px; color: rgba(245,235,215,.85); }
+  dialog#spDlg .opt { font: 400 12px system-ui; text-transform: none; letter-spacing: 0; opacity: .8; }
+  dialog#spDlg select, dialog#spDlg input { width: 100%; min-width: 0; font: 17px system-ui, sans-serif; color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 11px 12px; }
+  dialog#spDlg .zeiten { display: flex; flex-wrap: wrap; gap: 8px; }
+  dialog#spDlg .zeiten button { font: 700 15px system-ui, sans-serif; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--cream); background: transparent; color: var(--cream); cursor: pointer; }
+  dialog#spDlg .zeiten button[aria-pressed="true"] { background: var(--orange); color: var(--ink); border-color: var(--ink); }
+  dialog#spDlg .zeile2 { display: grid; gap: 10px; margin-top: 18px; }
+  dialog#spDlg .btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center;
+    font: 700 16px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 8px 10px; border-width: 2px; border-radius: 12px; margin: 0;
+    background: transparent; color: var(--cream); border-color: var(--cream); text-decoration: none; }
+  dialog#spDlg .btn.ja { background: var(--orange); color: var(--ink); border-color: var(--ink); }
+  .spontan { margin-top: 22px; }
+  .spontan .sp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; text-align: left; cursor: pointer;
+    background: var(--orange); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: 4px 5px 0 var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .spontan .sp:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+  .spontan .sp .bl { font-size: 30px; line-height: 1; }
+  .spontan .sp b { display: block; font: 900 19px/1.2 var(--serif); }
+  .spontan .sp span.k { display: block; font-size: 14px; line-height: 1.3; }
+  .ort .btn.sp2 { margin-left: 8px; background: transparent; }
   dialog#shareDlg .btn.ja { background: var(--orange); color: var(--ink); border-color: var(--ink); }
   dialog#shareDlg .hinweis { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: rgba(245,235,215,.8); }
   .neu { margin-top: 0; }
@@ -263,6 +288,13 @@
   <h2>Termine</h2>
   <p class="nameinfo" id="nameInfo" hidden></p>
   <section id="termine" aria-live="polite"><div class="leer">Lade Termine ...</div></section>
+
+  <section class="spontan">
+    <button type="button" class="sp" id="spStart">
+      <span class="bl" aria-hidden="true">⚡</span>
+      <span><b>Spontan-Treff</b><span class="k">Ort und Zeit wählen, Nachricht geht an die Gruppe.</span></span>
+    </button>
+  </section>
 
   <section class="vorschlag" id="vorschlag">
     <details>
@@ -409,6 +441,30 @@
       <button class="btn" type="button" id="shareZu">Schließen</button>
     </div>
     <p class="hinweis" id="shareHinweis" hidden></p>
+  </dialog>
+
+  <dialog id="spDlg" aria-labelledby="spTitel">
+    <form id="spForm" autocomplete="off">
+      <h3 id="spTitel">⚡ Spontan-Treff</h3>
+      <p>Wohin und wann? Die Nachricht öffnet sich in WhatsApp, dort wählst du die Gruppe.</p>
+      <label for="spOrt">Wo?</label>
+      <select id="spOrt"></select>
+      <input id="spOrtFrei" maxlength="60" placeholder="Wo genau? z. B. Spielplatz am Rhein" hidden style="margin-top:8px">
+      <label>Wann?</label>
+      <div class="zeiten" id="spZeiten" role="group" aria-label="Zeit">
+        <button type="button" data-z="jetzt" aria-pressed="true">Jetzt</button>
+        <button type="button" data-z="30" aria-pressed="false">In 30 Min</button>
+        <button type="button" data-z="60" aria-pressed="false">In 1 Std</button>
+        <button type="button" data-z="uhr" aria-pressed="false">Uhrzeit</button>
+      </div>
+      <input id="spUhr" type="time" hidden style="margin-top:8px" aria-label="Uhrzeit">
+      <label for="spNotiz">Notiz <span class="opt">(optional)</span></label>
+      <input id="spNotiz" maxlength="100" placeholder="z. B. Kinderwagen dabei, Kaffee to go">
+      <div class="zeile2">
+        <button class="btn ja" type="submit">💬 In WhatsApp senden</button>
+        <button class="btn" type="button" id="spZu">Abbrechen</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="nameDlg" aria-labelledby="nameTitel">
@@ -1044,6 +1100,9 @@
       a.href = kartenLinkOk(o.karte) ? o.karte : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.name + ' ' + (o.stadtteil || 'Köln'));
       a.target = '_blank'; a.rel = 'noopener';
       r.appendChild(a);
+      var sp = el('button', 'btn sp2', '⚡ Hier treffen'); sp.type = 'button';
+      sp.addEventListener('click', function () { oeffneSpontan(ortAlle.indexOf(o)); });
+      r.appendChild(sp);
       box.appendChild(k);
     });
   }
@@ -1119,6 +1178,69 @@
       if (!w) window.location.href = url;
       document.getElementById('vsDanke').textContent = 'WhatsApp ist offen. Bitte dort noch auf Senden tippen.';
       document.getElementById('vsTitel').value = ''; document.getElementById('vsZeit').value = ''; document.getElementById('vsOrt').value = ''; datum.value = '';
+    });
+  })();
+
+  // ---------- Spontan-Treff (WhatsApp-Nachricht) ----------
+  var spZeit = 'jetzt';
+  function spUhrzeit(min) {
+    var d = new Date(Date.now() + min * 60000), m = Math.round(d.getMinutes() / 5) * 5;
+    d.setMinutes(m, 0, 0);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function setzeSpZeit(z) {
+    spZeit = z;
+    Array.prototype.forEach.call(document.querySelectorAll('#spZeiten button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-z') === z ? 'true' : 'false'); });
+    var u = document.getElementById('spUhr'); u.hidden = z !== 'uhr';
+    if (z === 'uhr' && !u.value) u.value = spUhrzeit(30);
+  }
+  function oeffneSpontan(vorOrt) {
+    var dlg = document.getElementById('spDlg'), sel = document.getElementById('spOrt');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    sel.textContent = '';
+    var o0 = el('option', null, 'Ort aus der Liste wählen'); o0.value = ''; sel.appendChild(o0);
+    ortAlle.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); }).forEach(function (o, i) {
+      var op = el('option', null, o.name + (o.stadtteil ? ' (' + o.stadtteil + ')' : '')); op.value = String(ortAlle.indexOf(o)); sel.appendChild(op);
+    });
+    var of = el('option', null, 'Anderer Ort ...'); of.value = 'frei'; sel.appendChild(of);
+    sel.value = vorOrt !== undefined && vorOrt >= 0 ? String(vorOrt) : '';
+    document.getElementById('spOrtFrei').value = ''; document.getElementById('spOrtFrei').hidden = sel.value !== 'frei';
+    document.getElementById('spNotiz').value = '';
+    setzeSpZeit('jetzt');
+    dlg.showModal();
+  }
+  (function () {
+    var dlg = document.getElementById('spDlg');
+    if (!dlg) return;
+    document.getElementById('spStart').addEventListener('click', function () { oeffneSpontan(); });
+    document.getElementById('spZu').addEventListener('click', function () { dlg.close(); });
+    document.getElementById('spOrt').addEventListener('change', function () {
+      var f = document.getElementById('spOrtFrei'); f.hidden = this.value !== 'frei'; if (!f.hidden) f.focus();
+    });
+    document.getElementById('spZeiten').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (b) setzeSpZeit(b.getAttribute('data-z'));
+    });
+    document.getElementById('spForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('spOrt').value, wo = '', link = '';
+      if (v === 'frei') wo = document.getElementById('spOrtFrei').value.trim();
+      else if (v !== '' && ortAlle[+v]) {
+        var o = ortAlle[+v]; wo = o.name + (o.stadtteil ? ' (' + o.stadtteil + ')' : '');
+        if (kartenLinkOk(o.karte)) link = o.karte;
+        else if (o.lat !== null && o.lon !== null) link = 'https://www.google.com/maps/search/?api=1&query=' + o.lat + ',' + o.lon;
+      }
+      if (!wo) { document.getElementById('spOrt').focus(); return; }
+      var wann = spZeit === 'jetzt' ? 'Jetzt gleich' : spZeit === '30' ? 'Um ' + spUhrzeit(30) + ' Uhr' : spZeit === '60' ? 'Um ' + spUhrzeit(60) + ' Uhr'
+        : 'Um ' + (document.getElementById('spUhr').value || spUhrzeit(30)) + ' Uhr';
+      var notiz = document.getElementById('spNotiz').value.trim();
+      var z = ['⚡ Spontan-Treff!', '📍 ' + wo, '🕐 ' + wann];
+      if (notiz) z.push('💬 ' + notiz);
+      if (link) z.push(link);
+      z.push('', 'Wer kommt? 🍺👶');
+      var n = getName(); if (n) z.push('– ' + n);
+      var url = 'https://wa.me/?text=' + encodeURIComponent(z.join('\n'));
+      dlg.close();
+      var w = window.open(url, '_blank'); if (!w) window.location.href = url;
     });
   })();
 
