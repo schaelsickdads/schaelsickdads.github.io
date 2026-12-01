@@ -16,5 +16,11 @@
     "pfad": "/geschichte/",
     "icon": "🌙",
     "text": "Kölsche Geschichte mit eurem Namen, Veedel und Lieblingsessen. Papa liest vor."
+  },
+  {
+    "name": "Schäl Sick City",
+    "pfad": "/schaelsick-city/",
+    "icon": "🏗️",
+    "text": "Bau dein eigenes Schäl Sick – von Deutz bis Dünnwald. Wer schafft die Metropole?"
   }
 ]
