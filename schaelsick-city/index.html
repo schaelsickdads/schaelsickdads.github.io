@@ -48,6 +48,15 @@ h1 span{color:var(--orange)}
 .c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .c.water{background:var(--water);box-shadow:0 0 0 .6px var(--water)}.c.links{background:var(--links);box-shadow:0 0 0 .6px var(--links)}
 .c.big{z-index:1}.c.big svg{width:200%;height:200%}
+.stage{perspective:1500px;perspective-origin:50% -10%;padding-top:2px}
+#board.d3{transform-origin:50% 100%;transform:rotateX(44deg);transform-style:preserve-3d;overflow:visible;border-radius:4px;margin-top:-25%;margin-bottom:22px;
+ box-shadow:0 10px 0 #7a5a3a,0 13px 0 #12121a,0 30px 30px rgba(0,0,0,.25)}
+#board.d3 .c{transform-style:preserve-3d}
+#board.d3 .c.up svg{transform-origin:50% 88%;transform:rotateX(-44deg) scale(1.22) translateY(-3%)}
+#board.d3 .c.up::before{content:"";position:absolute;left:30%;right:-22%;bottom:4%;height:34%;border-radius:50%;background:rgba(14,38,54,.28);transform:skewX(-35deg);pointer-events:none}
+#board.d3 .c.big svg{transform:translateZ(.6px)}
+#board.d3 .hm{transform:translateZ(.3px)}
+#board.d3.winter::after{transform:translateZ(.2px)}
 .wv{animation:wv 3s ease-in-out infinite alternate}
 @keyframes wv{to{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){.wv{animation:none}}
@@ -160,7 +169,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div id="chbar" hidden><div><b id="chT"></b><small id="chTxt"></small></div><button class="spd" id="chBack">Zurück</button></div>
     <div class="tabs" id="tabs"></div>
     <div class="mh"><div><b id="vName">Deutz</b> <span id="vInfo"></span></div><div class="mhb"><button class="spd" id="heat" aria-pressed="false">Qualität</button><button class="spd" id="drag" aria-pressed="false">Ziehen</button><button class="spd run" id="spd" aria-label="Tempo">1×</button></div></div>
-    <div id="board" role="grid" aria-label="Spielkarte"></div>
+    <div class="stage"><div id="board" class="d3" role="grid" aria-label="Spielkarte"></div></div>
     <div class="legend"><span>schlecht</span><i></i><span>super zum Wohnen</span></div>
   </div>
   <div class="tick" aria-live="polite"><div class="mayor" id="mayor" title="Bürgermeister-Papa"></div><div><p id="tick"></p><p id="tickTip"></p></div></div>
@@ -185,6 +194,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
         <button class="btn" id="reset" style="margin-left:auto">Neues Spiel</button>
       </div>
       <div class="row"><button class="btn on" id="share">Veedel teilen</button><button class="btn on" id="story">Story-Bild</button></div>
+      <div class="row"><button class="btn on" id="d3" aria-pressed="true">3D-Ansicht an</button><span class="hint" style="margin:0">Aus = flache Karte, präziser zum Bauen</span></div>
       <p class="hint" style="margin-top:8px">„Veedel teilen“ schickt deinen Stand als Text in die WhatsApp-Gruppe, „Story-Bild“ macht ein Bild für deine Instagram-Story.</p>
       <div class="chbox" id="chbox"><b>Wochen-Challenge</b><p id="chInfo"></p><p class="me" id="meLine"></p><button class="btn on" id="chGo">Challenge spielen</button><p class="lw" id="lastWeek" hidden></p>
         <details class="adm"><summary>Für den Admin: Ergebnis prüfen</summary><div class="g"><input id="aK" inputmode="numeric" aria-label="KW" placeholder="KW"><input id="aP" inputmode="numeric" aria-label="Punkte" placeholder="Punkte"><input id="aC" aria-label="Code" placeholder="Code" autocapitalize="characters"></div><select id="aV" aria-label="Veedel"></select><p id="aR"></p></details></div>
@@ -264,6 +274,7 @@ const capSvg=(col,txt='')=>`<circle cx="10" cy="10" r="8.6" fill="none" stroke="
 
 let S,tool='road',timer=null,heat=false;
 let SEASON='s',ADV=false;
+const UP=new Set(['R','C','I','kita','brau','papa','cafe','floh','kvb','tree','ruin']);
 const stat={pop:0,cj:0,ij:0,happy:50,dR:0,dC:0,dI:0,vp:{},tour:0,built:0};
 const CONN={},ATTS={};
 const $=id=>document.getElementById(id);
@@ -532,8 +543,8 @@ function render(){
   {const mo=S.m%12;SEASON=mo===11||mo<2?'w':mo>=8&&mo<=10?'h':'s';ADV=mo===11;board.classList.toggle('winter',SEASON==='w');board.classList.toggle('herbst',SEASON==='h')}
   const id=S.cur,g=S.maps[id].g,conn=CONN[id]||new Set(),dom=VD[id].dom;
   g.forEach((c,i)=>{const x=i%W,y=(i/W)|0;let h,cls='c';
-    if(c.t==='att'){h=attSvg(c.a);if(AT[c.a].s===2)cls+=' big'}
-    else{h=sv(sprite(c,x,y,g,conn,dom));if(c.t==='water'||c.t==='bridge')cls+=' water';else if(c.t==='links')cls+=' links'}
+    if(c.t==='att'){h=attSvg(c.a);cls+=AT[c.a].s===2?' big':' up'}
+    else{h=sv(sprite(c,x,y,g,conn,dom));if(UP.has(c.t)&&(!ZONES.has(c.t)||c.l))cls+=' up';if(c.t==='water'||c.t==='bridge')cls+=' water';else if(c.t==='links')cls+=' links'}
     if(heat&&!['water','links','bridge','entry'].includes(c.t)&&c.t!=='part'&&c.t!=='att'){const q=score(id,x,y).s,hue=Math.max(0,Math.min(110,(q-20)*1.6));h+=`<i class="hm" style="background:hsla(${hue},80%,55%,.42)"></i>`}
     const key=cls+h;
     if(cells[i]._h!==key){cells[i]._h=key;cells[i].innerHTML=h;cells[i].className=cls;
@@ -623,7 +634,10 @@ function describe(i){
   say(m.endsWith('.')?m:m+'.');
 }
 function cellAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('.c');return c?+c.dataset.i:-1}
-const flash=i=>{try{cells[i].animate([{filter:'brightness(1.5)'},{filter:'none'}],{duration:260})}catch(e){}};
+let D3=true;try{D3=localStorage.getItem('ssc-3d')!=='0'}catch(e){}
+const set3d=v=>{D3=v;board.classList.toggle('d3',v);$('d3').classList.toggle('on',v);$('d3').setAttribute('aria-pressed',v);$('d3').textContent=v?'3D-Ansicht an':'3D-Ansicht aus';try{localStorage.setItem('ssc-3d',v?'1':'0')}catch(e){}};
+$('d3').onclick=()=>set3d(!D3);set3d(D3);
+const flash=i=>{try{cells[i].animate([{boxShadow:'inset 0 0 0 100px rgba(255,255,255,.5)'},{boxShadow:'inset 0 0 0 100px rgba(255,255,255,0)'}],{duration:300})}catch(e){}};
 let dragMode=false,pend=null;
 $('heat').onclick=()=>{heat=!heat;$('heat').classList.toggle('run',heat);$('heat').setAttribute('aria-pressed',heat);document.querySelector('.boardbox').classList.toggle('heat',heat);render();
   say(heat?'Wohnqualität eingeblendet: grün = super zum Wohnen, rot = laut oder langweilig. Tipp mit „Info“ auf ein Feld für die Gründe.':'Wohnqualität ausgeblendet.')};
