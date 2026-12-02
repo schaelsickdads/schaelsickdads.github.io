@@ -213,7 +213,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <div class="row"><button class="btn on" id="share">Veedel teilen</button><button class="btn on" id="story">Story-Bild</button></div>
       <div class="row"><button class="btn on" id="d3" aria-pressed="true">3D-Ansicht an</button><span class="hint" style="margin:0">Aus = flache Karte, präziser zum Bauen</span></div>
       <p class="hint" style="margin-top:8px">„Veedel teilen“ schickt deinen Stand als Text in die WhatsApp-Gruppe, „Story-Bild“ macht ein Bild für deine Instagram-Story.</p>
-      <div class="chbox" id="daybox"><b>Tageskarte</b><p id="dayInfo"></p><button class="btn on" id="dayGo">Tageskarte spielen</button></div>
+      <div class="chbox" id="daybox"><b>Tageskarte</b><p id="dayInfo"></p><div class="row" style="margin-top:0"><button class="btn on" id="dayGo">Tageskarte spielen</button><button class="btn" id="dayPr" hidden>Übungsrunde</button></div></div>
       <div class="chbox" id="chbox"><b>Wochen-Challenge</b><p id="chInfo"></p><p class="me" id="meLine"></p><button class="btn on" id="chGo">Challenge spielen</button><p class="lw" id="lastWeek" hidden></p>
         <h3 class="sth" style="margin-top:18px">Bestenliste</h3><div class="row" style="margin-top:6px" id="lbTabs"><button class="btn on" data-lb="tag">Heute</button><button class="btn" data-lb="woche">Woche</button><button class="btn" data-lb="veedel">Veedel</button></div><ol class="lb" id="lbList"></ol>
         <details class="adm"><summary>Für den Admin: Ergebnis prüfen</summary><div class="g"><input id="aK" inputmode="numeric" aria-label="KW" placeholder="KW"><input id="aP" inputmode="numeric" aria-label="Punkte" placeholder="Punkte"><input id="aC" aria-label="Code" placeholder="Code" autocapitalize="characters"></div><select id="aV" aria-label="Veedel"></select><p id="aR"></p></details></div>
@@ -221,7 +221,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   </div>
 </div>
 <footer>Ein Spiel der <a href="https://schaelsickdads.github.io/">Schälsick Dads</a> · Spielstand bleibt auf diesem Gerät gespeichert</footer>
-<div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><img id="ovI" hidden alt="Dein Story-Bild"><svg id="ovC" hidden viewBox="0 0 20 20" aria-hidden="true"></svg><div id="ovF" hidden><label for="meV">Mein Veedel</label><select id="meV"></select><label for="meN">Name für den Ehrentitel <span>(optional)</span></label><input id="meN" maxlength="20" placeholder="z. B. Fabi" autocomplete="nickname"><label class="chk"><input type="checkbox" id="meLB" checked> Ergebnisse in die Bestenliste eintragen (nur Name und Veedel)</label></div><textarea id="ovX" hidden aria-label="Text zum Kopieren"></textarea><div class="ovr"><a class="btn" id="ovL" hidden target="_blank" rel="noopener"></a><button class="btn" id="ovS" hidden>Teilen</button><button class="btn" id="ovSt" hidden>Story-Bild</button><button class="btn on" id="ovB">Weiter</button></div></div></div>
+<div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><img id="ovI" hidden alt="Dein Story-Bild"><svg id="ovC" hidden viewBox="0 0 20 20" aria-hidden="true"></svg><div id="ovF" hidden><label for="meV">Mein Veedel</label><select id="meV"></select><label for="meN">Name für den Ehrentitel <span>(optional)</span></label><input id="meN" maxlength="20" placeholder="z. B. Fabi" autocomplete="nickname"><label class="chk"><input type="checkbox" id="meLB" checked> Ergebnisse in die Bestenliste eintragen (nur Name und Veedel)</label></div><textarea id="ovX" hidden aria-label="Text zum Kopieren"></textarea><div class="ovr"><a class="btn" id="ovL" hidden target="_blank" rel="noopener"></a><button class="btn" id="ovS" hidden>Teilen</button><button class="btn" id="ovSt" hidden>Story-Bild</button><button class="btn" id="ovPr" hidden>Nochmal üben</button><button class="btn on" id="ovB">Weiter</button></div></div></div>
 
 <script>
 {
@@ -346,7 +346,7 @@ function chKey(){const[y,w]=isoWeek(new Date());return {key:y+'-'+w,kw:w}}
 function newCh(){const{key,kw}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;
   const T=TW[ti];return {mode:'ch',key,kw,tw:ti,maps:{[v]:genMap(v,h)},cur:v,money:T.money||5000,m:0,tax:9,carn:0,bridge:T.bridge||0,won:true,legend:true,seen:[],rs:h,done:false,
   log:[`Wochen-Challenge KW ${kw}: ${VD[v].n}, ${T.n}. ${T.d} Du hast ${CH_MONTHS} Monate.`]}}
-function save(){if(!S.mode)S.ts=Date.now();try{localStorage.setItem({ch:'ssc-ch',day:'ssc-day'}[S.mode]||'ssc2',JSON.stringify(S))}catch(e){}}
+function save(){if(!S.mode)S.ts=Date.now();try{localStorage.setItem({ch:'ssc-ch',day:S.practice?'ssc-dayp':'ssc-day'}[S.mode]||'ssc2',JSON.stringify(S))}catch(e){}}
 function load(){
   try{const s=JSON.parse(localStorage.getItem('ssc2'));if(s&&s.maps&&s.maps.deutz)return s}catch(e){}
   try{const o=JSON.parse(localStorage.getItem('ssc1'));if(o&&o.g&&o.g.length===W*H){const s=fresh();s.maps.deutz={g:o.g};for(const k of['money','m','tax','log'])if(o[k]!=null)s[k]=o[k];return s}}catch(e){}
@@ -613,8 +613,8 @@ function render(){
   drawAtts();
   const tp=tip();if($('tickTip').textContent!==tp)$('tickTip').textContent=tp;
   drawStickers();
-  const ch=S.mode==='ch',dy=S.mode==='day';$('chbar').hidden=!(ch||dy);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy;if(!armed)$('reset').textContent=dy?'Nur ein Versuch':ch?'Challenge neu starten':'Neues Spiel';
-  if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Monate'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
+  const ch=S.mode==='ch',dy=S.mode==='day';$('chbar').hidden=!(ch||dy);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy;if(!armed)$('reset').textContent=dy?(S.practice?'Übung neu starten':'Nur ein Versuch'):ch?'Challenge neu starten':'Neues Spiel';
+  if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=S.practice?`Übungsrunde · Tageskarte #${S.no}`:`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Monate'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
   drawDayBox();drawShop();drawKranz();
   if(ch){$('chT').textContent=`Wochen-Challenge KW ${S.kw}`;$('chTxt').textContent=`${TW[S.tw].n} · ${S.done?'vorbei':'noch '+(CH_MONTHS-S.m)+' Monate'} · ${fmt(S.done?S.pts:pts())} Punkte`}
   {const b=best();$('meLine').innerHTML=ME.v?`Du spielst für <b>${esc(ME.v)}</b>${ME.n?' als '+esc(ME.n):''}${b?` · Bester Versuch: ${fmt(b.pts)}${medal(b.pts)?' ('+medal(b.pts)[1]+')':''}`:''} <button id="meEdit">ändern</button>`:'Beim ersten Start wählst du, für welches Veedel du spielst.'}
@@ -707,11 +707,11 @@ addEventListener('pointerup',()=>painting=false);addEventListener('pointercancel
 function showOv(t,p,x,o={}){$('ovT').textContent=t;$('ovP').textContent=p;const X=$('ovX');X.hidden=!x;X.value=x||'';
   const I=$('ovI');I.hidden=!o.img;if(o.img)I.src=o.img;
   const L=$('ovL');L.hidden=!o.link;if(o.link){L.href=o.link;L.textContent=o.linkText||'Öffnen';if(o.dl)L.setAttribute('download',o.dl);else L.removeAttribute('download')}
-  const Sh=$('ovS');Sh.hidden=!o.share;Sh._t=o.share||'';$('ovSt').hidden=!o.story;$('ovF').hidden=!o.form;
+  const Sh=$('ovS');Sh.hidden=!o.share;Sh._t=o.share||'';$('ovSt').hidden=!o.story;$('ovPr').hidden=!o.practice;$('ovF').hidden=!o.form;
   const C=$('ovC');C.toggleAttribute('hidden',!(o.cap||o.svg));C.setAttribute('viewBox',o.svg?'0 0 100 100':'0 0 20 20');if(o.cap)C.innerHTML=capSvg(o.cap);if(o.svg)C.innerHTML=o.svg;$('ovB').textContent=o.form?'Los geht’s':'Weiter';$('ov').classList.add('show')}
 function tip(){
   if(S.mode==='ch'&&S.done)return 'Challenge vorbei – teil dein Ergebnis und spiel nächste Woche wieder mit!';
-  if(S.mode==='day'&&S.done)return 'Tageskarte geschafft – morgen gibt es eine neue!';
+  if(S.mode==='day'&&S.done)return S.practice?'Übungsrunde vorbei – nochmal üben oder morgen die neue Tageskarte spielen.':'Tageskarte geschafft – morgen gibt es eine neue! Üben kannst du im Tab „Stadt“.';
   if(S.mode==='day'&&S.m===S.m0)return S.sp?'Die Zeit läuft! Erst Straße, dann Wohnen und Jobs.':'Pause: Bau in Ruhe. Zum Starten oben auf „Pause“ tippen.';
   const n={};for(const id in S.maps)S.maps[id].g.forEach(c=>n[c.t]=(n[c.t]||0)+1);
   let unc=false;for(const id in S.maps)S.maps[id].g.forEach((c,i)=>{if(ZONES.has(c.t)&&CONN[id]&&!CONN[id].has(i))unc=true});
@@ -738,7 +738,7 @@ const ccode=(key,p,v)=>(hash(`${key}|${p}|${v||''}|kronkorken`)%1679616).toStrin
 function best(){try{const b=JSON.parse(localStorage.getItem('ssc-chbest'));if(b&&b.key===chKey().key)return b}catch(e){}return null}
 function setBest(p){try{localStorage.setItem('ssc-chbest',JSON.stringify({key:S.key,pts:p,v:ME.v||'',code:ccode(S.key,p,ME.v)}))}catch(e){}}
 const chText=()=>{const b=best(),p=b?b.pts:(S.pts??pts()),M=medal(p);return `Schäl Sick Challenge KW ${S.kw} (${VD[S.cur].n}, ${TW[S.tw].n}): ${fmt(p)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}${ME.n?' · '+ME.n:''} · Code ${ccode(S.key,p,ME.v)}. Wer schlägt das? ${gameUrl()}#challenge`};
-$('share').onclick=()=>shareText(S.mode==='day'?dayText():S.mode==='ch'?chText():`Mein Schäl Sick hat ${fmt(stat.pop)} Einwohner, ${stat.built} von ${Object.keys(AT).length} Attraktionen, ${B.length} Sticker und ist jetzt „${$('rank').textContent}“. Schaffst du mehr? ${gameUrl()}`);
+$('share').onclick=()=>shareText(S.mode==='day'&&S.practice?`Ich übe gerade die Schäl Sick Tageskarte #${S.no}. Spiel mit: ${gameUrl()}#tag`:S.mode==='day'?dayText():S.mode==='ch'?chText():`Mein Schäl Sick hat ${fmt(stat.pop)} Einwohner, ${stat.built} von ${Object.keys(AT).length} Attraktionen, ${B.length} Sticker und ist jetzt „${$('rank').textContent}“. Schaffst du mehr? ${gameUrl()}`);
 $('stk').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!B.includes(b.dataset.st))return;const T=STK.find(x=>x.id===b.dataset.st);
   shareText(`Ich hab den Sticker „${T.n}“ (${T.d}) in Schäl Sick City verdient! Holst du ihn dir auch? ${gameUrl()}`)};
 $('ovS').onclick=()=>shareText($('ovS')._t);
@@ -779,7 +779,7 @@ async function story(){
   const t1='Schäl Sick ',t2='City',w1=c.measureText(t1).width,w2=c.measureText(t2).width,x0=540-(w1+w2)/2;
   c.textAlign='left';c.fillStyle='#F5EBD7';c.fillText(t1,x0,500);c.fillStyle='#EFA33A';c.fillText(t2,x0+w1,500);
   c.textAlign='center';c.font='500 40px Rubik, sans-serif';c.fillStyle='#F5EBD7';
-  c.fillText(S.mode==='day'?`Tageskarte #${S.no} · ${VD[id].n}`:S.mode==='ch'?`Wochen-Challenge KW ${S.kw} · ${VD[id].n}`:`${VD[id].n} · ${$('rank').textContent}`,540,560);
+  c.fillText(S.mode==='day'?`${S.practice?'Übungsrunde · ':''}Tageskarte #${S.no} · ${VD[id].n}`:S.mode==='ch'?`Wochen-Challenge KW ${S.kw} · ${VD[id].n}`:`${VD[id].n} · ${$('rank').textContent}`,540,560);
   c.fillStyle='#0e2636';rrect(c,134,608,840,950,28);c.fill();
   c.fillStyle='#F5EBD7';c.strokeStyle='#12121a';c.lineWidth=6;rrect(c,118,592,844,952,28);c.fill();c.stroke();
   c.save();rrect(c,138,612,804,912,16);c.clip();c.drawImage(im,138,612,804,912);c.restore();
@@ -812,7 +812,7 @@ $('atts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=
 };
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('reset').textContent='Neues Spiel'},3000);return}
-  armed=false;if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}S=fresh();cells.forEach(c=>c._h=null);start()};
+  armed=false;if(S.mode==='day'&&S.practice){startPractice();return}if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}S=fresh();cells.forEach(c=>c._h=null);start()};
 function dadSvg(){return HOOD?DAD.replace('fill="#C82630"',`fill="${HOOD}"`):DAD}
 function addKK(n,why){KK+=n;LW('ssc-kk',KK);say(`+${n} Kronkorken für ${why}!`)}
 function kranzBody(n){let g='<circle cx="50" cy="50" r="33" fill="none" stroke="#8a5a2b" stroke-width="9"/><circle cx="50" cy="50" r="33" fill="none" stroke="#a87444" stroke-width="3"/>';
@@ -847,11 +847,14 @@ function startDay(){if(!ME.v){askMe(startDay);return}if(S)save();let d=LS('ssc-d
 const dayGrid=()=>{const h=S.hist||[];return h.map((p,i)=>{const d=p-(i?h[i-1]:0);return d>=8?'🟩':d>=1?'🟨':d===0?'⬜':'🟥'})};
 const dayText=()=>{const g=dayGrid(),P=S.done?S.pts:pts(),M=dmedal(P);return `Schäl Sick Tageskarte #${S.no} (${VD[S.cur].n})\n${g.slice(0,6).join('')}\n${g.slice(6,12).join('')}\n${fmt(P)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}\n${gameUrl()}#tag`};
 function endDay(){S.done=true;setSpeed(0);S.pts=pts();const M=dmedal(S.pts);
+  if(S.practice){showOv('Übungsrunde vorbei',`${fmt(S.pts)} Punkte${M?` – das wäre ${M[1]} gewesen`:''}. Gezählt wird nur dein erster Versuch des Tages. Morgen gibt es eine neue Tageskarte.`,null,{practice:1});return}
   addKK(1+({Bronze:1,Silber:2,Gold:3}[M?.[1]]||0),'die Tageskarte');LW('ssc-daycount',LS('ssc-daycount',0)+1);LW('ssc-dayres',{key:S.key,pts:S.pts,no:S.no});
   lbSend('tag',S.key,S.pts);checkStickers();showDayResult()}
-function showDayResult(){const M=dmedal(S.pts);showOv(M?`${M[1]}-Kronkorken!`:'Tageskarte geschafft!',`${fmt(S.pts)} Punkte für ${ME.v||'dein Veedel'}. Teil dein Kästchen-Ergebnis in der Gruppe – morgen gibt es eine neue Karte.`,dayText(),{share:dayText(),story:1,cap:M?M[2]:null})}
+function showDayResult(){const M=dmedal(S.pts);showOv(M?`${M[1]}-Kronkorken!`:'Tageskarte geschafft!',`${fmt(S.pts)} Punkte für ${ME.v||'dein Veedel'}. Teil dein Kästchen-Ergebnis in der Gruppe – morgen gibt es eine neue Karte. Danach kannst du die Karte noch üben, das zählt aber nicht mehr.`,dayText(),{share:dayText(),story:1,cap:M?M[2]:null,practice:1})}
 $('dayGo').onclick=startDay;
-function drawDayBox(){const r=LS('ssc-dayres',null),done=r&&r.key===dayKey();$('dayGo').textContent=done?'Ergebnis ansehen':'Tageskarte spielen';
+function startPractice(){if(S)save();const d=newDay();d.practice=true;d.log=[`Übungsrunde zur Tageskarte #${d.no}: so oft du willst, ohne Punkte, Kronkorken und Bestenliste. Gezählt wird nur dein erster Versuch.`];switchTo(d)}
+$('dayPr').onclick=startPractice;$('ovPr').onclick=()=>{$('ov').classList.remove('show');startPractice()};
+function drawDayBox(){const r=LS('ssc-dayres',null),done=r&&r.key===dayKey();$('dayPr').hidden=!done;$('dayGo').textContent=done?'Ergebnis ansehen':'Tageskarte spielen';
   $('dayInfo').textContent=done?`Heute geschafft: ${fmt(r.pts)} Punkte${dmedal(r.pts)?' ('+dmedal(r.pts)[1]+')':''}. Morgen gibt es eine neue Karte.`:`Tageskarte #${dayNo()}: Jeden Tag eine neue Karte für alle, ein Versuch, ${DAY_MONTHS} Monate (ca. 3 Minuten). Das Ergebnis teilst du als Kästchen-Bild in der Gruppe.`}
 /* --- Offline-Wachstum (nur positiv) --- */
 function offlineGrowth(t0){if(S.mode||!t0)return;const mins=(Date.now()-t0)/6e4,months=Math.min(8,Math.floor(mins/30));if(months<1)return;
