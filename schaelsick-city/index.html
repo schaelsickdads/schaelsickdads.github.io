@@ -306,7 +306,7 @@ const dayNo=()=>Math.round((Date.parse(dayKey())-Date.parse('2026-12-02'))/864e5
 const MED=[[800,'Gold','#EFA33A'],[500,'Silber','#c4ccd6'],[250,'Bronze','#CD6A2A']];
 const medal=p=>MED.find(m=>p>=m[0])||null;
 const nextMed=p=>[...MED].reverse().find(m=>p<m[0])||null;
-const PLACES=['Brück','Buchheim','Dellbrück','Deutz','Dünnwald','Flittard','Höhenberg','Höhenhaus','Holweide','Humboldt-Gremberg','Kalk','Lohmar','Merheim','Mülheim','Ostheim','Poll','Porz','Rath/Heumar','Stammheim','Troisdorf','Vingst','Wahn','Zündorf','Anderes Veedel'];
+const PLACES=['Brück','Buchforst','Buchheim','Dellbrück','Deutz','Dünnwald','Eil','Elsdorf','Ensen','Finkenberg','Flittard','Gremberghoven','Grengel','Höhenberg','Höhenhaus','Holweide','Humboldt-Gremberg','Kalk','Langel','Libur','Lind','Lohmar','Merheim','Mülheim','Neubrück','Ostheim','Poll','Porz','Rath/Heumar','Stammheim','Troisdorf','Urbach','Vingst','Wahn','Wahnheide','Westhoven','Zündorf','Anderes Veedel'];
 let ME={};try{ME=JSON.parse(localStorage.getItem('ssc-me'))||{}}catch(e){}
 const capSvg=(col,txt='')=>`<circle cx="10" cy="10" r="8.6" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="1.4 .9"/><circle cx="10" cy="10" r="7.6" fill="${col}" stroke="#12121a" stroke-width=".7"/><circle cx="10" cy="10" r="5.2" fill="none" stroke="#fff8" stroke-width=".8"/><path d="M10 6.4l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff"/>`;
 
