@@ -712,7 +712,7 @@ function showOv(t,p,x,o={}){$('ovT').textContent=t;$('ovP').textContent=p;const 
 function tip(){
   if(S.mode==='ch'&&S.done)return 'Challenge vorbei – teil dein Ergebnis und spiel nächste Woche wieder mit!';
   if(S.mode==='day'&&S.done)return 'Tageskarte geschafft – morgen gibt es eine neue!';
-  if(S.mode==='day'&&S.m===S.m0)return 'Tageskarte: ein Versuch, 12 Monate. Erst Straße, dann Wohnen und Jobs!';
+  if(S.mode==='day'&&S.m===S.m0)return S.sp?'Die Zeit läuft! Erst Straße, dann Wohnen und Jobs.':'Pause: Bau in Ruhe. Zum Starten oben auf „Pause“ tippen.';
   const n={};for(const id in S.maps)S.maps[id].g.forEach(c=>n[c.t]=(n[c.t]||0)+1);
   let unc=false;for(const id in S.maps)S.maps[id].g.forEach((c,i)=>{if(ZONES.has(c.t)&&CONN[id]&&!CONN[id].has(i))unc=true});
   const av=Object.keys(AT).find(k=>avail(k)&&!built(k)),nv=VO.find(v=>!S.maps[v]);
@@ -743,7 +743,7 @@ $('stk').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!B.includes(b.
   shareText(`Ich hab den Sticker „${T.n}“ (${T.d}) in Schäl Sick City verdient! Holst du ihn dir auch? ${gameUrl()}`)};
 $('ovS').onclick=()=>shareText($('ovS')._t);
 function newChPreview(){const{kw,key}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;return {kw,v,t:TW[ti]}}
-function switchTo(n){document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool='road';buildTools();start();setSpeed(S.done?0:1)}
+function switchTo(n){document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool='road';buildTools();start();setSpeed(S.done||S.mode==='day'?0:1)}
 function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S)save();let c=null;try{c=JSON.parse(localStorage.getItem('ssc-ch'))}catch(e){}
   const fresh=!(c&&c.key===chKey().key);if(fresh)c=newCh();switchTo(c);
   if(fresh)showOv(`Wochen-Challenge KW ${S.kw}`,`${VD[S.cur].n} · ${TW[S.tw].n}: ${TW[S.tw].d} Alle Papas spielen diese Woche dieselbe Karte, ${CH_MONTHS} Monate lang. Punkte = Einwohner + 100 je Attraktion. Kronkorken: Bronze ab 250, Silber ab 500, Gold ab 800. Du spielst für ${ME.v}. Neustarts sind erlaubt, dein bester Versuch zählt. Sonntag werden der Bürgermeister der Woche und das Veedel der Woche gekürt.`)}
@@ -843,7 +843,7 @@ function newDay(){const key=dayKey(),h=hash('day'+key),pool=Object.keys(VD),v=po
   return {mode:'day',key,no,maps:{[v]:genMap(v,h)},cur:v,money:4000,m:m0,m0,tax:9,carn:0,bridge:0,won:true,legend:true,seen:[],rs:h,done:false,hist:[],
   log:[`Tageskarte #${no}: ${VD[v].n}. Ein Versuch, ${DAY_MONTHS} Monate – heute spielen alle dieselbe Karte.`]}}
 function startDay(){if(!ME.v){askMe(startDay);return}if(S)save();let d=LS('ssc-day',null);const fresh=!(d&&d.key===dayKey());if(fresh)d=newDay();switchTo(d);
-  if(S.done)showDayResult();else if(fresh)showOv(`Tageskarte #${S.no}`,`${VD[S.cur].n}: Alle spielen heute dieselbe Karte. Du hast nur einen Versuch und ${DAY_MONTHS} Monate. Bronze ab ${DAY_MED[2][0]}, Silber ab ${DAY_MED[1][0]}, Gold ab ${DAY_MED[0][0]} Punkten. Kronkorken gibt es für jede geschaffte Karte.`)}
+  if(S.done)showDayResult();else if(fresh)showOv(`Tageskarte #${S.no}`,`${VD[S.cur].n}: Alle spielen heute dieselbe Karte. Du hast nur einen Versuch und ${DAY_MONTHS} Monate. Bronze ab ${DAY_MED[2][0]}, Silber ab ${DAY_MED[1][0]}, Gold ab ${DAY_MED[0][0]} Punkten. Kronkorken gibt es für jede geschaffte Karte. Das Spiel steht auf Pause: Bau in Ruhe und tipp dann oben auf „Pause“, damit die Zeit läuft.`)}
 const dayGrid=()=>{const h=S.hist||[];return h.map((p,i)=>{const d=p-(i?h[i-1]:0);return d>=8?'🟩':d>=1?'🟨':d===0?'⬜':'🟥'})};
 const dayText=()=>{const g=dayGrid(),P=S.done?S.pts:pts(),M=dmedal(P);return `Schäl Sick Tageskarte #${S.no} (${VD[S.cur].n})\n${g.slice(0,6).join('')}\n${g.slice(6,12).join('')}\n${fmt(P)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}\n${gameUrl()}#tag`};
 function endDay(){S.done=true;setSpeed(0);S.pts=pts();const M=dmedal(S.pts);
