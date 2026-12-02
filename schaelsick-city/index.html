@@ -22,6 +22,7 @@
    LAYOUT: Logo-Kopf, Werte, Karte, Sprechblase, Tabs mit viel Luft; am Desktop Karte links, Tabs rechts */
 :root{color-scheme:light;--navy:#143446;--navy2:#0e2636;--cream:#F5EBD7;--cream2:#fbf5e8;--orange:#EFA33A;--teal:#58A0B8;--rust:#CD6A2A;--red:#C82630;--ink:#12121a;--grass:#8fbf5f;--water:#3f86a6;--links:#cdbfa6}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;
  background:var(--navy) radial-gradient(rgba(245,235,215,.09) 1.4px,transparent 1.6px) 0 0/22px 22px}
 button{font:inherit;color:inherit}
@@ -35,12 +36,15 @@ h1 span{color:var(--orange)}
 .rank{margin-left:auto;background:var(--orange);color:var(--navy);font:400 15px/1 "Lilita One",sans-serif;padding:8px 12px;border-radius:999px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--navy2);transform:rotate(-3deg);white-space:nowrap}
 .swoosh{grid-column:1/-1;height:14px;margin:-6px 0 -2px;background:linear-gradient(var(--rust) 0 33%,var(--teal) 0 66%,var(--cream) 0);border-radius:8px;
  -webkit-mask:radial-gradient(14px 9px at 50% 0,transparent 98%,#000) 0 0/28px 100%;mask:none;opacity:.95}
-.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:900px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.stb{font:inherit;text-align:left;cursor:pointer;color:inherit}
+.stb b{display:flex!important;align-items:center;gap:6px}
+#kranzMini svg{width:28px;height:28px;display:block;flex:none}
 .st,.boardbox,.panel,.tick{background:var(--cream);border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--navy2);border-radius:14px}
 .st{padding:8px 12px}
 .st small{display:block;color:#5b5446;font-size:13px}
-.st b{display:block;font:400 clamp(20px,5.4vw,26px)/1.15 "Lilita One",sans-serif;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st b{display:block;font:400 clamp(17px,4.8vw,24px)/1.15 "Lilita One",sans-serif;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .neg{color:var(--red)!important}
 .boardbox{padding:10px}
 #board{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:8px;overflow:hidden;border:2.5px solid var(--ink)}
@@ -149,6 +153,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .me{font-size:14px;color:var(--navy);margin:0 0 10px}.me button{border:0;background:none;color:var(--rust);font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 .lw{margin:10px 0 0;padding:10px;border-radius:10px;background:#fdf0d6;font-size:14px;color:var(--navy)}.lw[hidden]{display:none}
 .adm{margin-top:14px;font-size:14px;color:#5b5446}.adm summary{cursor:pointer;min-height:32px}.adm .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.chk{display:flex!important;gap:10px;align-items:center;font-weight:500!important}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--rust)}
+.lb{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:lb}
+.lb li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:14px;counter-increment:lb}
+.lb li::before{content:counter(lb);font:400 18px/1 "Lilita One",sans-serif;color:var(--rust)}
+.lb li b{font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li span{font:400 17px/1 "Lilita One",sans-serif;color:var(--navy)}
+.lb li small{display:block;font-weight:400;color:#6b6352}.lb .empty{display:block;background:transparent;border-style:dashed;color:#5b5446}.lb .empty::before{content:none}
+.shopi{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--cream2);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.shopi svg{width:52px;height:52px;border-radius:9px;background:var(--grass);border:1.5px solid var(--ink)}
+.shopi b{display:block;font:400 17px/1.15 "Lilita One",sans-serif;color:var(--navy)}.shopi small{display:block;color:#5b5446;font-size:13px}
+.shopi .btn{white-space:nowrap;padding:0 12px}
 .ov{position:fixed;inset:0;background:#0e2636cc;display:none;place-items:center;padding:20px;z-index:9}
 .ov.show{display:grid}
 .ov>div{background:var(--cream);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--orange);border-radius:18px;padding:24px;max-width:420px;text-align:center;color:var(--navy)}
@@ -164,6 +178,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="st"><small>Einwohner</small><b id="sPop">0</b></div>
     <div class="st"><small>Laune</small><b id="sHappy">50 %</b></div>
     <div class="st"><small>Monat</small><b id="sDate">Jan 27</b></div>
+    <button class="st stb" id="sKranz"><small>Kölschkranz</small><b><span id="kranzMini"></span><span id="sKranzN">0/11</span></b></button>
+    <button class="st stb" id="sKK"><small>Kronkorken</small><b id="sKKN">0</b></button>
   </div>
   <div class="boardbox">
     <div id="chbar" hidden><div><b id="chT"></b><small id="chTxt"></small></div><button class="spd" id="chBack">Zurück</button></div>
@@ -179,7 +195,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     </nav>
     <div class="pane" id="p-bauen"><div class="tools" id="tools"></div><p class="eff" id="eff"></p>
       <p class="hint">Tippen baut ein Feld. Für lange Straßen oder viele Zonen oben „Ziehen“ einschalten, dann mit dem Finger über die Karte malen. Zum Scrollen wieder ausschalten.</p></div>
-    <div class="pane" id="p-att" hidden><div class="al" id="atts"></div><h3 class="sth">Sticker <span id="stCount"></span></h3><p class="hint" style="margin:0 0 10px">Verdiente Sticker antippen zum Teilen.</p><div class="stk" id="stk"></div></div>
+    <div class="pane" id="p-att" hidden><div class="al" id="atts"></div><h3 class="sth">Kronkorken-Laden <span id="kkCount"></span></h3><p class="hint" style="margin:0 0 10px">Kronkorken gibt es für Tageskarte, Wochen-Challenge, Sticker und den vollen Kölschkranz. Extras sind nur Deko fürs eigene Spiel – in Tageskarte und Challenge zählen sie nicht.</p><div class="al" id="shop"></div>
+      <h3 class="sth">Sticker <span id="stCount"></span></h3><p class="hint" style="margin:0 0 10px">Verdiente Sticker antippen zum Teilen.</p><div class="stk" id="stk"></div></div>
     <div class="pane" id="p-log" hidden><ul id="log"></ul></div>
     <div class="pane" id="p-stadt" hidden>
       <div class="dem">
@@ -196,13 +213,15 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <div class="row"><button class="btn on" id="share">Veedel teilen</button><button class="btn on" id="story">Story-Bild</button></div>
       <div class="row"><button class="btn on" id="d3" aria-pressed="true">3D-Ansicht an</button><span class="hint" style="margin:0">Aus = flache Karte, präziser zum Bauen</span></div>
       <p class="hint" style="margin-top:8px">„Veedel teilen“ schickt deinen Stand als Text in die WhatsApp-Gruppe, „Story-Bild“ macht ein Bild für deine Instagram-Story.</p>
+      <div class="chbox" id="daybox"><b>Tageskarte</b><p id="dayInfo"></p><button class="btn on" id="dayGo">Tageskarte spielen</button></div>
       <div class="chbox" id="chbox"><b>Wochen-Challenge</b><p id="chInfo"></p><p class="me" id="meLine"></p><button class="btn on" id="chGo">Challenge spielen</button><p class="lw" id="lastWeek" hidden></p>
+        <h3 class="sth" style="margin-top:18px">Bestenliste</h3><div class="row" style="margin-top:6px" id="lbTabs"><button class="btn on" data-lb="tag">Heute</button><button class="btn" data-lb="woche">Woche</button><button class="btn" data-lb="veedel">Veedel</button></div><ol class="lb" id="lbList"></ol>
         <details class="adm"><summary>Für den Admin: Ergebnis prüfen</summary><div class="g"><input id="aK" inputmode="numeric" aria-label="KW" placeholder="KW"><input id="aP" inputmode="numeric" aria-label="Punkte" placeholder="Punkte"><input id="aC" aria-label="Code" placeholder="Code" autocapitalize="characters"></div><select id="aV" aria-label="Veedel"></select><p id="aR"></p></details></div>
     </div>
   </div>
 </div>
 <footer>Ein Spiel der <a href="https://schaelsickdads.github.io/">Schälsick Dads</a> · Spielstand bleibt auf diesem Gerät gespeichert</footer>
-<div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><img id="ovI" hidden alt="Dein Story-Bild"><svg id="ovC" hidden viewBox="0 0 20 20" aria-hidden="true"></svg><div id="ovF" hidden><label for="meV">Mein Veedel</label><select id="meV"></select><label for="meN">Name für den Ehrentitel <span>(optional)</span></label><input id="meN" maxlength="20" placeholder="z. B. Fabi" autocomplete="nickname"></div><textarea id="ovX" hidden aria-label="Text zum Kopieren"></textarea><div class="ovr"><a class="btn" id="ovL" hidden target="_blank" rel="noopener"></a><button class="btn" id="ovS" hidden>Teilen</button><button class="btn" id="ovSt" hidden>Story-Bild</button><button class="btn on" id="ovB">Weiter</button></div></div></div>
+<div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><img id="ovI" hidden alt="Dein Story-Bild"><svg id="ovC" hidden viewBox="0 0 20 20" aria-hidden="true"></svg><div id="ovF" hidden><label for="meV">Mein Veedel</label><select id="meV"></select><label for="meN">Name für den Ehrentitel <span>(optional)</span></label><input id="meN" maxlength="20" placeholder="z. B. Fabi" autocomplete="nickname"><label class="chk"><input type="checkbox" id="meLB" checked> Ergebnisse in die Bestenliste eintragen (nur Name und Veedel)</label></div><textarea id="ovX" hidden aria-label="Text zum Kopieren"></textarea><div class="ovr"><a class="btn" id="ovL" hidden target="_blank" rel="noopener"></a><button class="btn" id="ovS" hidden>Teilen</button><button class="btn" id="ovSt" hidden>Story-Bild</button><button class="btn on" id="ovB">Weiter</button></div></div></div>
 
 <script>
 {
@@ -264,7 +283,26 @@ const AT={
  wahner:{v:'lohmar',n:'Wahner Heide',s:2,need:80,p:900,inc:25,joy:15,d:'Heide, Sand und weiter Himmel.'},
  agger:{v:'lohmar',n:'Agger-Ufer',s:2,need:160,p:1000,inc:30,joy:13,d:'Steine flitschen und Füße ins Wasser.'}};
 const TW=[{n:'Hochwasser-Woche',d:'Der Rhein steigt viel öfter.',flood:1},{n:'Sparwoche',d:'Nur 3.000 € Startgeld.',money:3000},{n:'Baby-Boom',d:'Alle wollen herziehen: mehr Wohn-Nachfrage.',dem:.2},{n:'Kita-Engpass',d:'Kitas kosten das Doppelte.',kita:2},{n:'Brückensanierung',d:'Das erste Jahr ist die Brücke gesperrt.',bridge:12}];
-const CH_MONTHS=36;
+const CH_MONTHS=36,DAY_MONTHS=12;
+const DAY_MED=[[260,'Gold','#EFA33A'],[180,'Silber','#c4ccd6'],[100,'Bronze','#CD6A2A']];
+const dmedal=p=>DAY_MED.find(m=>p>=m[0])||null;
+const SHOP=[
+ {id:'brunnen',n:'Kölsch-Brunnen',kk:5,r:2,v:4,d:'Plätschert Kölsch-gelb.'},
+ {id:'stamm',n:'Stammtisch-Ecke',kk:6,r:2,v:5,d:'Bank, Tisch, drei Stangen.'},
+ {id:'dom',n:'Dom-Modell',kk:8,r:3,v:6,d:'Domblick für alle – auch ohne Rhein.'},
+ {id:'wagen',n:'Karnevalswagen',kk:6,r:2,v:5,d:'Kamelle-Alarm im Veedel.'},
+ {id:'baum',n:'Christbaum',kk:4,r:2,v:4,d:'Mit Lichterkette und Stern.'},
+ {id:'h_teal',n:'Hoodie Rheinblau',kk:3,hood:'#4f93ad',d:'Neuer Hoodie für den Bürgermeister-Papa.'},
+ {id:'h_orange',n:'Hoodie Orange',kk:3,hood:'#EFA33A',d:'Neuer Hoodie für den Bürgermeister-Papa.'},
+ {id:'h_navy',n:'Hoodie Navy',kk:3,hood:'#1f3f55',d:'Neuer Hoodie für den Bürgermeister-Papa.'}];
+const DECO=SHOP.filter(x=>!x.hood);
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let KK=LS('ssc-kk',0),OWN=LS('ssc-shop',[]),HOOD=LS('ssc-hood','');
+const ALLT=()=>S&&!S.mode?TOOLS.slice(0,-2).concat(DECO.filter(x=>OWN.includes(x.id)).map(x=>({id:x.id,n:x.n,p:50})),TOOLS.slice(-2)):TOOLS;
+for(const x of DECO){UPKEEP[x.id]=0;EFF[x.id]={k:'Wohnqualität +'+x.v,r:x.r,v:x.v,l:`${x.d} Extra aus dem Kronkorken-Laden: +${x.v} Wohnqualität bis ${x.r} Felder entfernt.`};NAMES[x.id]=x.n}
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNo=()=>Math.round((Date.parse(dayKey())-Date.parse('2026-12-02'))/864e5)+1;
 const MED=[[800,'Gold','#EFA33A'],[500,'Silber','#c4ccd6'],[250,'Bronze','#CD6A2A']];
 const medal=p=>MED.find(m=>p>=m[0])||null;
 const nextMed=p=>[...MED].reverse().find(m=>p<m[0])||null;
@@ -274,7 +312,7 @@ const capSvg=(col,txt='')=>`<circle cx="10" cy="10" r="8.6" fill="none" stroke="
 
 let S,tool='road',timer=null,heat=false;
 let SEASON='s',ADV=false;
-const UP=new Set(['R','C','I','kita','brau','papa','cafe','floh','kvb','tree','ruin']);
+const UP=new Set(['brunnen','stamm','dom','wagen','baum','R','C','I','kita','brau','papa','cafe','floh','kvb','tree','ruin']);
 const stat={pop:0,cj:0,ij:0,happy:50,dR:0,dC:0,dI:0,vp:{},tour:0,built:0};
 const CONN={},ATTS={};
 const $=id=>document.getElementById(id);
@@ -308,7 +346,7 @@ function chKey(){const[y,w]=isoWeek(new Date());return {key:y+'-'+w,kw:w}}
 function newCh(){const{key,kw}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;
   const T=TW[ti];return {mode:'ch',key,kw,tw:ti,maps:{[v]:genMap(v,h)},cur:v,money:T.money||5000,m:0,tax:9,carn:0,bridge:T.bridge||0,won:true,legend:true,seen:[],rs:h,done:false,
   log:[`Wochen-Challenge KW ${kw}: ${VD[v].n}, ${T.n}. ${T.d} Du hast ${CH_MONTHS} Monate.`]}}
-function save(){try{localStorage.setItem(S.mode==='ch'?'ssc-ch':'ssc2',JSON.stringify(S))}catch(e){}}
+function save(){if(!S.mode)S.ts=Date.now();try{localStorage.setItem({ch:'ssc-ch',day:'ssc-day'}[S.mode]||'ssc2',JSON.stringify(S))}catch(e){}}
 function load(){
   try{const s=JSON.parse(localStorage.getItem('ssc2'));if(s&&s.maps&&s.maps.deutz)return s}catch(e){}
   try{const o=JSON.parse(localStorage.getItem('ssc1'));if(o&&o.g&&o.g.length===W*H){const s=fresh();s.maps.deutz={g:o.g};for(const k of['money','m','tax','log'])if(o[k]!=null)s[k]=o[k];return s}}catch(e){}
@@ -342,6 +380,7 @@ function score(id,x,y){
   if(near(g,x,y,3,'walk'))add('Walking-Dads-Runde',6);
   if(near(g,x,y,2,'floh'))add('Flohmarkt',5);
   if(near(g,x,y,3,'kvb'))add('KVB',5);
+  for(const X of DECO)if(near(g,x,y,X.r,X.id))add(X.n,X.v);
   if(VD[id].river&&x<=4)add(VD[id].dom?'Domblick':'Rheinblick',6);
   const n=Math.min(near(g,x,y,2,'I'),2);if(n)add('Industrielärm',-n*15);
   for(const a of ATTS[id]||[]){const A=AT[a.a],cx=a.x+(A.s-1)/2,cy=a.y+(A.s-1)/2;
@@ -367,15 +406,15 @@ function compute(){
   stat.dR=cl((jobs-pop*.6+20)/60+(stat.happy-50)/100-(S.bridge>0?.2:0)+(TWk().dem||0)+(kvbN>1?(kvbN-1)*.06:0));
   stat.dC=cl((pop*.25-cj+5)/30);stat.dI=cl((pop*.35-ij+8)/40);
 }
-function grow(){
+function grow(up){
   for(const id in S.maps){const g=S.maps[id].g;
     g.forEach((c,i)=>{if(!ZONES.has(c.t))return;
       const x=i%W,y=(i/W)|0;
-      if(!CONN[id].has(i)){if(c.l&&rr()<.15)c.l--;return}
+      if(!CONN[id].has(i)){if(!up&&c.l&&rr()<.15)c.l--;return}
       const d=c.t==='R'?stat.dR:c.t==='C'?stat.dC:stat.dI;let ok=true;
       if(c.t==='R'){const sc=score(id,x,y).s;ok=sc>35;if(c.l===2&&!near(g,x,y,3,'kita'))ok=false;
-        if((sc<25||d<-.4)&&c.l&&rr()<.12){c.l--;return}}
-      else if(d<-.5&&c.l&&rr()<.1){c.l--;return}
+        if(!up&&(sc<25||d<-.4)&&c.l&&rr()<.12){c.l--;return}}
+      else if(!up&&d<-.5&&c.l&&rr()<.1){c.l--;return}
       if(ok&&d>0&&c.l<3&&rr()<.15+d*.3)c.l++;
     });}
 }
@@ -408,7 +447,7 @@ function events(){
   else if(hasT('brau')){S.money+=150;say('Das Brauhaus meldet Rekordumsatz. 150 € extra Steuern.')}
 }
 function unlocks(){
-  if(S.mode!=='ch')for(const id of VO){const v=VD[id];
+  if(!S.mode)for(const id of VO){const v=VD[id];
     if(!S.maps[id]&&stat.pop>=v.need){S.maps[id]=genMap(id);compute();
       say(`Neues Veedel freigeschaltet: ${v.n}!`);showOv(`${v.n} ist frei!`,`${v.tag}. Oben über der Karte kannst du jetzt nach ${v.n} wechseln. Dort warten neue Attraktionen.`)}}
   for(const id in AT)if(!S.seen.includes(id)&&avail(id)){S.seen.push(id);say(`Attraktion freigeschaltet: ${AT[id].n} in ${VD[AT[id].v].n}.`)}
@@ -427,8 +466,10 @@ function tick(){
   if(!S.won&&stat.pop>=3000){S.won=true;showOv('Metropole!','3.000 Einwohner auf der Schäl Sick. Drüben schauen sie neidisch rüber.')}
   if(!S.legend&&Object.keys(AT).every(built)){S.legend=true;showOv('Schäl Sick Legende!','Alle Attraktionen stehen. Der Dom steht zwar drüben, aber die Aussicht auf ihn ist hier am schönsten.')}
   S.m++;compute();checkStickers();
+  if(S.mode==='day'){(S.hist=S.hist||[]).push(stat.pop);if(S.m-S.m0>=DAY_MONTHS){endDay();render();save();return}}
   if(S.mode==='ch'&&S.m>=CH_MONTHS){S.done=true;setSpeed(0);award('challenger');S.pts=pts();const M=medal(S.pts);if(M&&M[1]==='Gold')award('gold');
-    const b=best(),nb=!b||S.pts>b.pts;if(nb)setBest(S.pts);const B2=best(),N=nextMed(B2.pts);
+    const b=best(),nb=!b||S.pts>b.pts;if(nb){setBest(S.pts);lbSend('woche',S.key,S.pts)}const B2=best(),N=nextMed(B2.pts);
+    {const val={Bronze:2,Silber:4,Gold:6}[medal(B2.pts)?.[1]]||0,got=LS('ssc-chkk',{});const had=got.key===S.key?got.n:0;if(val>had){addKK(val-had,'Wochen-Challenge');LW('ssc-chkk',{key:S.key,n:val})}}
     showOv(M?`${M[1]}-Kronkorken!`:'Challenge vorbei!',`${fmt(S.pts)} Punkte für ${ME.v||'dein Veedel'}.${nb?' Neuer Wochenrekord!':` Dein bester Versuch diese Woche: ${fmt(B2.pts)}.`}${N?` ${N[1]} gibt es ab ${fmt(N[0])} Punkten – „Challenge neu starten“ im Tab Stadt.`:''} Teil dein bestes Ergebnis in der Gruppe – am Sonntag wird der Bürgermeister der Woche gekürt.`,null,{share:chText(),story:1,cap:M?M[2]:null})}
   render();save();
 }
@@ -488,6 +529,11 @@ function sprite(c,x,y,g,conn,dom){
   case 'walk':return '<rect x="1.5" y="1.5" width="17" height="17" rx="4" fill="#8fc46a"/><rect x="3" y="4" width="14" height="12" rx="4" fill="none" stroke="#e8d9b0" stroke-width="2.2"/><path d="M7 9h4l1 3H7z" fill="#C82630"/><path d="M7 9a3 3 0 0 1 3-3" stroke="#C82630" stroke-width="1" fill="none"/><circle cx="8" cy="13" r=".9" fill="#12121a"/><circle cx="11.5" cy="13" r=".9" fill="#12121a"/><path d="M12 12l2-3" stroke="#12121a" stroke-width=".6"/>';
   case 'floh':return shadow+'<path d="M2 9l2-3h5l1 3z" fill="#EFA33A"/><rect x="2.5" y="9" width="7" height="7.5" fill="#f3ede2"/><path d="M10 9l2-3h5l1 3z" fill="#58A0B8"/><rect x="10.5" y="9" width="7" height="7.5" fill="#f3ede2"/><rect x="3.5" y="12" width="5" height="1.6" fill="#a0612f"/><circle cx="13" cy="12.5" r="1.3" fill="#C82630"/><rect x="15" y="11.5" width="1.6" height="3" fill="#4f93ad"/><path d="M8 2.6h4M10 2.6v3" stroke="#555" stroke-width="1.1"/>';
   case 'kvb':return '<rect x="1" y="13" width="18" height="3.5" fill="#b9b2a2"/><path d="M0 17.5h20" stroke="#3d4c58" stroke-width="1"/><rect x="3" y="5" width="14" height="8" rx="2" fill="#C82630"/><rect x="4.5" y="6.5" width="3" height="3" fill="#a8d8e8"/><rect x="8.5" y="6.5" width="3" height="3" fill="#a8d8e8"/><rect x="12.5" y="6.5" width="3" height="3" fill="#a8d8e8"/><rect x="3" y="10.5" width="14" height="1" fill="#fff"/><path d="M10 5V2M7 2h6" stroke="#333" stroke-width=".6"/>';
+  case 'brunnen':return '<ellipse cx="10" cy="15.5" rx="7.5" ry="2.6" fill="#9fb3bf"/><ellipse cx="10" cy="15" rx="6.2" ry="2" fill="#58A0B8"/><rect x="9" y="6.5" width="2" height="8.5" fill="#b9b2a2"/><path d="M7.4 4.6h5.2l-.8 3.2H8.2z" fill="#f5c542" stroke="#fff" stroke-width=".5"/><path d="M10 4q-3.4 3-4.4 10M10 4q3.4 3 4.4 10" stroke="#bfe3ef" stroke-width=".8" fill="none"/>';
+  case 'stamm':return shadow+'<rect x="3" y="9" width="14" height="2" fill="#8a5a2b"/><path d="M5 11v6M15 11v6" stroke="#6b4423" stroke-width="1.4"/><rect x="2" y="14" width="16" height="1.4" fill="#6b4423"/><rect x="6" y="5" width="1.6" height="4" fill="#f5c542"/><rect x="9.2" y="4.5" width="1.6" height="4.5" fill="#f5c542"/><rect x="12.4" y="5" width="1.6" height="4" fill="#f5c542"/><path d="M6 5.3h1.6M9.2 4.8h1.6M12.4 5.3h1.6" stroke="#fff" stroke-width=".8"/>';
+  case 'dom':return shadow+'<rect x="4" y="15" width="12" height="2.5" fill="#b9b2a2"/><path d="M5 15V7l1.5-5L8 7v8zM12 15V7l1.5-5L15 7v8z" fill="#5b5650"/><rect x="8" y="9" width="4" height="6" fill="#6b665f"/><path d="M9 12a1 1 0 0 1 2 0v3H9z" fill="#ffd27a"/>';
+  case 'wagen':return shadow+'<rect x="2" y="9" width="16" height="6" rx="1" fill="#C82630"/><path d="M2 9.5h16" stroke="#fff" stroke-width="1"/><circle cx="5" cy="16" r="1.8" fill="#333"/><circle cx="15" cy="16" r="1.8" fill="#333"/><path d="M6 9V5l4-2 4 2v4" fill="#EFA33A" stroke="#12121a" stroke-width=".5"/><circle cx="4" cy="6" r=".8" fill="#58A0B8"/><circle cx="16" cy="4" r=".8" fill="#8fc46a"/><circle cx="12" cy="2" r=".8" fill="#fff"/>';
+  case 'baum':return shadow+'<path d="M10 2l5 7h-2.5l3.5 5H4l3.5-5H5z" fill="#2f6b4a"/><rect x="9.2" y="14" width="1.6" height="3" fill="#6b4423"/><circle cx="8" cy="8" r=".8" fill="#C82630"/><circle cx="12" cy="11" r=".8" fill="#EFA33A"/><circle cx="9" cy="12.5" r=".8" fill="#ffd27a"/><path d="M10 .6l.6 1.2h1.2l-1 .8.4 1.2-1.2-.7-1.2.7.4-1.2-1-.8h1.2z" fill="#ffd27a"/>';
   case 'info':return '<circle cx="10" cy="10" r="7" fill="#4f93ad"/><path d="M10 9v5M10 6.3v.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
   }return'';
 }
@@ -526,14 +572,17 @@ const STK=[
  {id:'kvb',n:'Bahnfahrer',d:'3 Veedel mit KVB verbunden',c:()=>stat.kvbN>=3,i:()=>SP('kvb')},
  {id:'ausflug',n:'Ausflugsprofi',d:'5 Attraktionen eröffnet',c:()=>stat.built>=5,i:()=>({vb:'0 0 40 40',b:ART.rheinpark})},
  {id:'tausend',n:'Tausender',d:'1.000 Einwohner',c:()=>stat.pop>=1000,i:()=>SP('C',3)},
- {id:'tour',n:'Schäl-Sick-Tour',d:'Alle Veedel frei',c:()=>S.mode!=='ch'&&VO.every(v=>S.maps[v]),i:()=>({vb:'0 0 20 20',b:'<path d="M10 2a5 5 0 0 1 5 5c0 4-5 10-5 10S5 11 5 7a5 5 0 0 1 5-5z" fill="#C82630"/><circle cx="10" cy="7" r="2" fill="#fff"/>'})},
+ {id:'tour',n:'Schäl-Sick-Tour',d:'Alle Veedel frei',c:()=>!S.mode&&VO.every(v=>S.maps[v]),i:()=>({vb:'0 0 20 20',b:'<path d="M10 2a5 5 0 0 1 5 5c0 4-5 10-5 10S5 11 5 7a5 5 0 0 1 5-5z" fill="#C82630"/><circle cx="10" cy="7" r="2" fill="#fff"/>'})},
  {id:'gold',n:'Goldener Kronkorken',d:'Gold in einer Challenge',i:()=>({vb:'0 0 20 20',b:capSvg('#EFA33A')})},
+ {id:'kranz',n:'Voller Kölschkranz',d:'11 Spieltage',i:()=>({vb:'0 0 100 100',b:kranzBody(11)})},
+ {id:'tag7',n:'Tageskarten-Profi',d:'7 Tageskarten gespielt',c:()=>LS('ssc-daycount',0)>=7,i:()=>({vb:'0 0 20 20',b:'<rect x="3" y="4" width="14" height="13" rx="2" fill="#F5EBD7"/><rect x="3" y="4" width="14" height="3.5" rx="1" fill="#C82630"/><text x="10" y="15" font-size="7" text-anchor="middle" fill="#143446" font-family="Rubik" font-weight="700">7</text>'})},
+ {id:'shopper',n:'Erstes Extra',d:'Im Kronkorken-Laden gekauft',c:()=>OWN.length>0,i:()=>SP('brunnen')},
  {id:'challenger',n:'Challenger',d:'Wochen-Challenge beendet',i:()=>({vb:'0 0 20 20',b:'<path d="M6 3h8v4a4 4 0 0 1-8 0z" fill="#EFA33A"/><path d="M6 4H3.5a2.5 2.5 0 0 0 2.5 3M14 4h2.5a2.5 2.5 0 0 1-2.5 3" stroke="#EFA33A" stroke-width="1.2" fill="none"/><rect x="9" y="11" width="2" height="3" fill="#EFA33A"/><rect x="6.5" y="14" width="7" height="2.5" fill="#EFA33A"/>'})}];
 let B=[];try{B=JSON.parse(localStorage.getItem('ssc-sticker'))||[]}catch(e){}
 const anyT=f=>Object.values(S.maps).some(m=>m.g.some(f));
 const cnt=t=>Object.values(S.maps).reduce((n,m)=>n+m.g.filter(c=>c.t===t).length,0);
 function award(id){if(B.includes(id))return;const T=STK.find(x=>x.id===id);if(!T)return;B.push(id);try{localStorage.setItem('ssc-sticker',JSON.stringify(B))}catch(e){}
-  say(`Sticker verdient: „${T.n}“! Schau unter „Ziele“.`)}
+  KK++;LW('ssc-kk',KK);say(`Sticker verdient: „${T.n}“! +1 Kronkorken. Schau unter „Ziele“.`)}
 function checkStickers(){for(const T of STK)if(T.c&&!B.includes(T.id)&&T.c())award(T.id)}
 function stickerSvg(T){const I=T.i();return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F5EBD7" stroke="#12121a" stroke-width="1.6"/><circle cx="20" cy="20" r="15.5" fill="#143446"/><path d="M7 27q13 6 26 0" stroke="#EFA33A" stroke-width="1.4" fill="none"/><svg x="9.5" y="7" width="21" height="21" viewBox="${I.vb}">${I.b}</svg></svg>`}
 function drawStickers(){const h=STK.map(T=>{const ok=B.includes(T.id);return `<button class="sti${ok?'':' lock'}" data-st="${T.id}" ${ok?'':'tabindex="-1"'}>${stickerSvg(T)}${T.n}<small>${T.d}</small></button>`}).join('');
@@ -556,24 +605,26 @@ function render(){
   for(const[k,v]of[['dR',stat.dR],['dC',stat.dC],['dI',stat.dI]]){const e=$(k);e.style.width=Math.abs(v)*50+'%';e.style.left=(v>0?50:50-Math.abs(v)*50)+'%'}
   $('jobs').textContent=`Jobs: ${fmt(stat.cj+stat.ij)} · Arbeitskräfte: ${fmt(stat.pop*.6)} · Tourismus: ${fmt(stat.tour)} €/Monat · KVB-Netz: ${stat.kvbN} ${stat.kvbN===1?'Veedel':'Veedel verbunden'}${S.bridge?' · Brücke in Sanierung':''}${S.strike?' · Kita-Streik':''}`;
   $('taxV').textContent=S.tax+' %';$('tax').value=S.tax;
-  document.querySelectorAll('.tool').forEach(b=>{const t=TOOLS.find(t=>t.id===b.dataset.t);b.disabled=!!(t.need&&stat.pop<t.need);b.classList.toggle('on',b.dataset.t===tool)});
-  const th=VO.filter(v=>S.mode!=='ch'||S.maps[v]).map(v=>S.maps[v]?`<button class="tab${v===id?' on':''}" data-v="${v}"><b>${VD[v].n}</b><small>${fmt(stat.vp[v]||0)} EW</small></button>`:
+  document.querySelectorAll('.tool').forEach(b=>{const t=ALLT().find(t=>t.id===b.dataset.t);b.disabled=!!(t.need&&stat.pop<t.need);b.classList.toggle('on',b.dataset.t===tool)});
+  const th=VO.filter(v=>!S.mode||S.maps[v]).map(v=>S.maps[v]?`<button class="tab${v===id?' on':''}" data-v="${v}"><b>${VD[v].n}</b><small>${fmt(stat.vp[v]||0)} EW</small></button>`:
     `<button class="tab" disabled><b>${VD[v].n}</b><small>ab ${fmt(VD[v].need)} EW</small></button>`).join('');
   if($('tabs')._h!==th){$('tabs')._h=th;$('tabs').innerHTML=th}
   $('vName').textContent=VD[id].n;$('vInfo').textContent=`${VD[id].tag} · ${fmt(stat.vp[id]||0)} EW`;
   drawAtts();
   const tp=tip();if($('tickTip').textContent!==tp)$('tickTip').textContent=tp;
   drawStickers();
-  const ch=S.mode==='ch';$('chbar').hidden=!ch;$('chbox').hidden=ch;$('reset').textContent=ch?'Challenge neu starten':'Neues Spiel';
+  const ch=S.mode==='ch',dy=S.mode==='day';$('chbar').hidden=!(ch||dy);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy;if(!armed)$('reset').textContent=dy?'Nur ein Versuch':ch?'Challenge neu starten':'Neues Spiel';
+  if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Monate'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
+  drawDayBox();drawShop();drawKranz();
   if(ch){$('chT').textContent=`Wochen-Challenge KW ${S.kw}`;$('chTxt').textContent=`${TW[S.tw].n} · ${S.done?'vorbei':'noch '+(CH_MONTHS-S.m)+' Monate'} · ${fmt(S.done?S.pts:pts())} Punkte`}
   {const b=best();$('meLine').innerHTML=ME.v?`Du spielst für <b>${esc(ME.v)}</b>${ME.n?' als '+esc(ME.n):''}${b?` · Bester Versuch: ${fmt(b.pts)}${medal(b.pts)?' ('+medal(b.pts)[1]+')':''}`:''} <button id="meEdit">ändern</button>`:'Beim ersten Start wählst du, für welches Veedel du spielst.'}
   if(ch){const N=nextMed(S.done?S.pts:pts());$('chTxt').textContent+=N?` · ${N[1]} ab ${fmt(N[0])}`:' · Gold!'}
   else{const c=newChPreview();$('chInfo').textContent=`Diese Woche (KW ${c.kw}): ${VD[c.v].n} mit „${c.t.n}“. ${c.t.d} Alle spielen dieselbe Karte, ${CH_MONTHS} Monate lang. Bronze ab 250, Silber ab 500, Gold ab 800 Punkten. Am Sonntag: Bürgermeister der Woche und Veedel der Woche. Dein eigenes Spiel bleibt gespeichert.`}
-  const E=tool.startsWith('att:')?null:EFF[tool],eh=E?`<b>${TOOLS.find(t=>t.id===tool).n}:</b> ${E.l}`:(()=>{const A=AT[tool.slice(4)];return `<b>${A.n}:</b> ${A.d} ${A.joy<0?'Senkt':'Hebt'} die Wohnqualität bis 4 Felder entfernt um ${Math.abs(A.joy)} und bringt ${A.inc} € Tourismus im Monat.`})();
+  const E=tool.startsWith('att:')?null:EFF[tool],eh=E?`<b>${ALLT().find(t=>t.id===tool).n}:</b> ${E.l}`:(()=>{const A=AT[tool.slice(4)];return `<b>${A.n}:</b> ${A.d} ${A.joy<0?'Senkt':'Hebt'} die Wohnqualität bis 4 Felder entfernt um ${Math.abs(A.joy)} und bringt ${A.inc} € Tourismus im Monat.`})();
   if($('eff')._h!==eh){$('eff')._h=eh;$('eff').innerHTML=eh}
 }
 function drawAtts(){
-  const ids=Object.keys(AT).filter(k=>S.mode!=='ch'||S.maps[AT[k].v]);$('attCount').textContent=`${ids.filter(built).length}/${ids.length}`;
+  const ids=Object.keys(AT).filter(k=>!S.mode||S.maps[AT[k].v]);$('attCount').textContent=`${ids.filter(built).length}/${ids.length}`;
   const html=ids.map(k=>{const A=AT[k],V=VD[A.v];
     if(built(k))return `<div class="ai done">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} · +${A.inc} €/Monat</small></div><span class="tagok">Eröffnet</span></div>`;
     if(!S.maps[A.v])return `<div class="ai lock">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} ist noch gesperrt</small></div></div>`;
@@ -581,7 +632,7 @@ function drawAtts(){
     return `<div class="ai">${attSvg(k)}<div><b>${A.n}</b><small>${esc(A.d)}</small></div><button class="btn${tool==='att:'+k?' on':''}" data-a="${k}">${fmt(A.p)} €</button></div>`}).join('');
   if($('atts')._h!==html){$('atts')._h=html;$('atts').innerHTML=html}
 }
-function drawLog(){$('tick').textContent=S.log[0]||'';$('mayor').innerHTML||($('mayor').innerHTML=DAD);$('log').innerHTML=S.log.map(m=>`<li>${esc(m)}</li>`).join('')}
+function drawLog(){$('tick').textContent=S.log[0]||'';const dh=dadSvg();if($('mayor')._h!==dh){$('mayor')._h=dh;$('mayor').innerHTML=dh}$('log').innerHTML=S.log.map(m=>`<li>${esc(m)}</li>`).join('')}
 
 /* ---------- Bedienung ---------- */
 let painting=false,last=-1;
@@ -610,7 +661,7 @@ function apply(i,first){
     if(c.t==='att'||c.t==='part'){const a=anchorOf(g,i),A=AT[g[a].a];if(S.money<50)return say('Kein Geld für den Bagger.');S.money-=50;foot(a,A.s).forEach(k2=>g[k2]={t:'grass',l:0});say(`${A.n} wurde abgerissen.`)}
     else{const cost=c.t==='ruin'?20:5;if(S.money<cost)return say('Kein Geld für den Bagger.');S.money-=cost;g[i]={t:'grass',l:0}}
   }else{
-    const T=TOOLS.find(t=>t.id===tool);
+    const T=ALLT().find(t=>t.id===tool);
     if(c.t===tool)return;
     if(c.t!=='grass'&&c.t!=='tree'){if(first)say(c.t==='ruin'?'Erst die Industriebrache abreißen (20 €).':'Da steht schon was. Erst mit dem Bagger abreißen.');return}
     if(tool==='deich'&&(x!==3||!VD[id].river)){if(first)say('Deiche gehören direkt ans Rheinufer.');return}
@@ -657,9 +708,11 @@ function showOv(t,p,x,o={}){$('ovT').textContent=t;$('ovP').textContent=p;const 
   const I=$('ovI');I.hidden=!o.img;if(o.img)I.src=o.img;
   const L=$('ovL');L.hidden=!o.link;if(o.link){L.href=o.link;L.textContent=o.linkText||'Öffnen';if(o.dl)L.setAttribute('download',o.dl);else L.removeAttribute('download')}
   const Sh=$('ovS');Sh.hidden=!o.share;Sh._t=o.share||'';$('ovSt').hidden=!o.story;$('ovF').hidden=!o.form;
-  const C=$('ovC');C.hidden=!o.cap;if(o.cap)C.innerHTML=capSvg(o.cap);$('ovB').textContent=o.form?'Los geht’s':'Weiter';$('ov').classList.add('show')}
+  const C=$('ovC');C.toggleAttribute('hidden',!(o.cap||o.svg));C.setAttribute('viewBox',o.svg?'0 0 100 100':'0 0 20 20');if(o.cap)C.innerHTML=capSvg(o.cap);if(o.svg)C.innerHTML=o.svg;$('ovB').textContent=o.form?'Los geht’s':'Weiter';$('ov').classList.add('show')}
 function tip(){
   if(S.mode==='ch'&&S.done)return 'Challenge vorbei – teil dein Ergebnis und spiel nächste Woche wieder mit!';
+  if(S.mode==='day'&&S.done)return 'Tageskarte geschafft – morgen gibt es eine neue!';
+  if(S.mode==='day'&&S.m===S.m0)return 'Tageskarte: ein Versuch, 12 Monate. Erst Straße, dann Wohnen und Jobs!';
   const n={};for(const id in S.maps)S.maps[id].g.forEach(c=>n[c.t]=(n[c.t]||0)+1);
   let unc=false;for(const id in S.maps)S.maps[id].g.forEach((c,i)=>{if(ZONES.has(c.t)&&CONN[id]&&!CONN[id].has(i))unc=true});
   const av=Object.keys(AT).find(k=>avail(k)&&!built(k)),nv=VO.find(v=>!S.maps[v]);
@@ -670,7 +723,7 @@ function tip(){
   if(!n.park)return 'Tipp: Ein Spielplatz macht die Häuser drumherum beliebter.';
   if(stat.pop>=40&&!n.kita)return 'Tipp: Ohne Kita in der Nähe wachsen keine Altbauten.';
   if(S.money<0)return 'Tipp: Kasse im Minus – Steuer etwas hoch (Tab „Stadt“).';
-  if(stat.pop>=200&&stat.kvbN<2&&Object.keys(S.maps).length>1&&S.mode!=='ch')return 'Tipp: Bau in zwei Veedeln eine KVB-Haltestelle – dann pendeln die Leute hin und her.';
+  if(stat.pop>=200&&stat.kvbN<2&&Object.keys(S.maps).length>1&&!S.mode)return 'Tipp: Bau in zwei Veedeln eine KVB-Haltestelle – dann pendeln die Leute hin und her.';
   if(av)return `Freigeschaltet: ${AT[av].n} in ${VD[AT[av].v].n} – schau unter „Ziele“.`;
   if(nv)return `Nächstes Ziel: ${VD[nv].n} ab ${fmt(VD[nv].need)} Einwohnern (noch ${fmt(VD[nv].need-stat.pop)}).`;
   return stat.pop<3000?`Nächstes Ziel: Metropole mit 3.000 Einwohnern (noch ${fmt(3000-stat.pop)}).`:'Alles läuft. Jetzt noch alle Attraktionen!';
@@ -685,17 +738,17 @@ const ccode=(key,p,v)=>(hash(`${key}|${p}|${v||''}|kronkorken`)%1679616).toStrin
 function best(){try{const b=JSON.parse(localStorage.getItem('ssc-chbest'));if(b&&b.key===chKey().key)return b}catch(e){}return null}
 function setBest(p){try{localStorage.setItem('ssc-chbest',JSON.stringify({key:S.key,pts:p,v:ME.v||'',code:ccode(S.key,p,ME.v)}))}catch(e){}}
 const chText=()=>{const b=best(),p=b?b.pts:(S.pts??pts()),M=medal(p);return `Schäl Sick Challenge KW ${S.kw} (${VD[S.cur].n}, ${TW[S.tw].n}): ${fmt(p)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}${ME.n?' · '+ME.n:''} · Code ${ccode(S.key,p,ME.v)}. Wer schlägt das? ${gameUrl()}#challenge`};
-$('share').onclick=()=>shareText(S.mode==='ch'?chText():`Mein Schäl Sick hat ${fmt(stat.pop)} Einwohner, ${stat.built} von ${Object.keys(AT).length} Attraktionen, ${B.length} Sticker und ist jetzt „${$('rank').textContent}“. Schaffst du mehr? ${gameUrl()}`);
+$('share').onclick=()=>shareText(S.mode==='day'?dayText():S.mode==='ch'?chText():`Mein Schäl Sick hat ${fmt(stat.pop)} Einwohner, ${stat.built} von ${Object.keys(AT).length} Attraktionen, ${B.length} Sticker und ist jetzt „${$('rank').textContent}“. Schaffst du mehr? ${gameUrl()}`);
 $('stk').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!B.includes(b.dataset.st))return;const T=STK.find(x=>x.id===b.dataset.st);
   shareText(`Ich hab den Sticker „${T.n}“ (${T.d}) in Schäl Sick City verdient! Holst du ihn dir auch? ${gameUrl()}`)};
 $('ovS').onclick=()=>shareText($('ovS')._t);
 function newChPreview(){const{kw,key}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;return {kw,v,t:TW[ti]}}
 function switchTo(n){document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool='road';buildTools();start();setSpeed(S.done?0:1)}
-function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S&&S.mode!=='ch')save();let c=null;try{c=JSON.parse(localStorage.getItem('ssc-ch'))}catch(e){}
+function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S)save();let c=null;try{c=JSON.parse(localStorage.getItem('ssc-ch'))}catch(e){}
   const fresh=!(c&&c.key===chKey().key);if(fresh)c=newCh();switchTo(c);
   if(fresh)showOv(`Wochen-Challenge KW ${S.kw}`,`${VD[S.cur].n} · ${TW[S.tw].n}: ${TW[S.tw].d} Alle Papas spielen diese Woche dieselbe Karte, ${CH_MONTHS} Monate lang. Punkte = Einwohner + 100 je Attraktion. Kronkorken: Bronze ab 250, Silber ab 500, Gold ab 800. Du spielst für ${ME.v}. Neustarts sind erlaubt, dein bester Versuch zählt. Sonntag werden der Bürgermeister der Woche und das Veedel der Woche gekürt.`)}
 let meCb=null;
-function askMe(cb){meCb=cb;$('meV').innerHTML='<option value="">Bitte wählen …</option>'+PLACES.map(v=>`<option${v===ME.v?' selected':''}>${v}</option>`).join('');$('meN').value=ME.n||'';
+function askMe(cb){meCb=cb;$('meV').innerHTML='<option value="">Bitte wählen …</option>'+PLACES.map(v=>`<option${v===ME.v?' selected':''}>${v}</option>`).join('');$('meN').value=ME.n||'';$('meLB').checked=ME.lb!==false;
   showOv('Für welches Veedel spielst du?','Deine Punkte zählen in der Veedel-Wertung für dein Veedel. Der Name ist für den Ehrentitel „Bürgermeister der Woche“ – Vorname oder Spitzname reicht.',null,{form:1})}
 function backToMain(){save();switchTo(load()||fresh());try{history.replaceState(null,'',location.pathname)}catch(e){}}
 $('chGo').onclick=startChallenge;
@@ -726,12 +779,12 @@ async function story(){
   const t1='Schäl Sick ',t2='City',w1=c.measureText(t1).width,w2=c.measureText(t2).width,x0=540-(w1+w2)/2;
   c.textAlign='left';c.fillStyle='#F5EBD7';c.fillText(t1,x0,500);c.fillStyle='#EFA33A';c.fillText(t2,x0+w1,500);
   c.textAlign='center';c.font='500 40px Rubik, sans-serif';c.fillStyle='#F5EBD7';
-  c.fillText(S.mode==='ch'?`Wochen-Challenge KW ${S.kw} · ${VD[id].n}`:`${VD[id].n} · ${$('rank').textContent}`,540,560);
+  c.fillText(S.mode==='day'?`Tageskarte #${S.no} · ${VD[id].n}`:S.mode==='ch'?`Wochen-Challenge KW ${S.kw} · ${VD[id].n}`:`${VD[id].n} · ${$('rank').textContent}`,540,560);
   c.fillStyle='#0e2636';rrect(c,134,608,840,950,28);c.fill();
   c.fillStyle='#F5EBD7';c.strokeStyle='#12121a';c.lineWidth=6;rrect(c,118,592,844,952,28);c.fill();c.stroke();
   c.save();rrect(c,138,612,804,912,16);c.clip();c.drawImage(im,138,612,804,912);c.restore();
-  const chp=S.mode==='ch'?(best()?.pts??(S.done?S.pts:pts())):0,cm=medal(chp);
-  const box=S.mode==='ch'?[['Punkte',fmt(chp)],['Kronkorken',cm?cm[1]:'–'],['Für',ME.v||'–']]:[['Einwohner',fmt(stat.pop)],['Attraktionen',`${stat.built}/${Object.keys(AT).length}`],['Sticker',`${B.length}/${STK.length}`]];
+  const chp=S.mode==='day'?(S.done?S.pts:pts()):S.mode==='ch'?(best()?.pts??(S.done?S.pts:pts())):0,cm=S.mode==='day'?dmedal(chp):medal(chp);
+  const box=S.mode?[['Punkte',fmt(chp)],['Kronkorken',cm?cm[1]:'–'],['Für',ME.v||'–']]:[['Einwohner',fmt(stat.pop)],['Attraktionen',`${stat.built}/${Object.keys(AT).length}`],['Sticker',`${B.length}/${STK.length}`]];
   if(cm){const ci=new Image();await new Promise(ok=>{ci.onload=ok;ci.onerror=ok;ci.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 20 20">${capSvg(cm[2])}</svg>`)});
     c.save();c.translate(860,640);c.rotate(.18);c.shadowColor='#0e2636';c.shadowOffsetX=8;c.shadowOffsetY=10;c.drawImage(ci,-120,-120,240,240);c.restore()}
   box.forEach(([l,v],k)=>{const x=118+k*290;c.fillStyle='#F5EBD7';c.strokeStyle='#12121a';c.lineWidth=5;rrect(c,x,1584,264,120,20);c.fill();c.stroke();
@@ -747,7 +800,7 @@ async function story(){
 $('story').onclick=()=>story().catch(()=>say('Das Story-Bild hat leider nicht geklappt. Versuch es nochmal.'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterval(timer);else setSpeed(S.sp??1)});
 $('ovB').onclick=()=>{if(!$('ovF').hidden){const v=$('meV').value;if(!v){$('meV').focus();return}
-  ME={v,n:$('meN').value.trim().slice(0,20)};try{localStorage.setItem('ssc-me',JSON.stringify(ME))}catch(e){}$('ov').classList.remove('show');render();const f=meCb;meCb=null;if(f)f();return}
+  ME={v,n:$('meN').value.trim().slice(0,20),lb:$('meLB').checked};try{localStorage.setItem('ssc-me',JSON.stringify(ME))}catch(e){}$('ov').classList.remove('show');render();const f=meCb;meCb=null;if(f)f();return}
   $('ov').classList.remove('show')};
 $('ovSt').onclick=()=>{$('ov').classList.remove('show');story().catch(()=>say('Das Story-Bild hat leider nicht geklappt.'))};
 $('tax').oninput=e=>{S.tax=+e.target.value;compute();render();save()};
@@ -759,16 +812,89 @@ $('atts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=
 };
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('reset').textContent='Neues Spiel'},3000);return}
-  armed=false;if(S.mode==='ch'){switchTo(newCh());return}S=fresh();cells.forEach(c=>c._h=null);start()};
-function buildTools(){$('tools').innerHTML=TOOLS.map(t=>`<button class="tool" data-t="${t.id}" aria-label="${t.n}">${sv(sprite({t:t.id,l:t.id.length===1?1:0},-1,-1,[],new Set(),0))}<span>${t.n}</span><small>${t.p?fmt(t.p)+' €':'gratis'}${t.need?' · ab '+t.need+' EW':''}</small><em class="${EFF[t.id].v<0?'bad':EFF[t.id].v>0?'good':''}">${EFF[t.id].k}</em></button>`).join('')}
+  armed=false;if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}S=fresh();cells.forEach(c=>c._h=null);start()};
+function dadSvg(){return HOOD?DAD.replace('fill="#C82630"',`fill="${HOOD}"`):DAD}
+function addKK(n,why){KK+=n;LW('ssc-kk',KK);say(`+${n} Kronkorken für ${why}!`)}
+function kranzBody(n){let g='<circle cx="50" cy="50" r="33" fill="none" stroke="#8a5a2b" stroke-width="9"/><circle cx="50" cy="50" r="33" fill="none" stroke="#a87444" stroke-width="3"/>';
+  for(let i=0;i<11;i++){const a=i*360/11,f=i<n;g+=`<g transform="rotate(${a} 50 50)"><rect x="45.5" y="6" width="9" height="24" rx="1.5" fill="${f?'#f5c542':'#e5dac3'}" stroke="${f?'#12121a':'#143446'}" stroke-width="1.6"/>${f?'<rect x="45.5" y="6" width="9" height="5" rx="1.5" fill="#fff"/>':''}</g>`}
+  return g}
+let KR=LS('ssc-kranz',{last:'',n:0,full:0});
+function kranzVisit(){const t=dayKey();if(KR.last===t)return;KR.last=t;KR.n++;
+  if(KR.n>=11){KR.n=0;KR.full++;LW('ssc-kranz',KR);addKK(5,'den vollen Kölschkranz');award('kranz');
+    showOv('Kölschkranz voll!','Elf Spieltage, elf Stangen. Dafür gibt es 5 Kronkorken. Der neue Kranz beginnt heute.',null,{svg:kranzBody(11)})}
+  else{LW('ssc-kranz',KR);say(`Schön, dass du da bist! Stange ${KR.n} von 11 im Kölschkranz.`)}}
+function drawKranz(){const h=kranzBody(KR.n);if($('kranzMini')._h!==h){$('kranzMini')._h=h;$('kranzMini').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${h}</svg>`}
+  $('sKranzN').textContent=KR.n+'/11';$('sKKN').textContent=fmt(KK)}
+$('sKranz').onclick=()=>showOv('Kölschkranz',`Für jeden Tag, an dem du spielst, kommt eine Stange in den Kranz – egal ob mit Pausen dazwischen. Bei 11 Stangen gibt es 5 Kronkorken. Gerade: ${KR.n} von 11${KR.full?`, schon ${KR.full}× voll`:''}.`,null,{svg:kranzBody(KR.n)});
+$('sKK').onclick=()=>{document.querySelector('#ptabs [data-p=att]').click();$('shop').scrollIntoView({behavior:'smooth',block:'start'})};
+function drawShop(){const h=SHOP.map(x=>{const own=OWN.includes(x.id),wear=x.hood&&HOOD===x.hood;
+  const ic=x.hood?`<svg viewBox="0 0 60 60" aria-hidden="true" style="background:#58A0B8">${DAD.replace('<svg viewBox="0 0 60 60">','').replace('</svg>','').replace('fill="#C82630"',`fill="${x.hood}"`).replace('id="mc"','id="mc'+x.id+'"').replace('url(#mc)','url(#mc'+x.id+')')}</svg>`:sv(sprite({t:x.id,l:0},-1,-1,[],new Set(),0));
+  const btn=!own?`<button class="btn${KK>=x.kk?' on':''}" data-buy="${x.id}">${x.kk} KK</button>`:x.hood?`<button class="btn${wear?' on':''}" data-wear="${x.id}">${wear?'Trägt er':'Anziehen'}</button>`:'<span class="tagok">Gekauft</span>';
+  return `<div class="shopi">${ic}<div><b>${x.n}</b><small>${x.d}${x.v?` +${x.v} Wohnqualität`:''}</small></div>${btn}</div>`}).join('');
+  if($('shop')._h!==h){$('shop')._h=h;$('shop').innerHTML=h}$('kkCount').textContent=`· ${fmt(KK)} Kronkorken`}
+$('shop').onclick=e=>{const b=e.target.closest('[data-buy],[data-wear]');if(!b)return;
+  if(b.dataset.buy){const x=SHOP.find(y=>y.id===b.dataset.buy);if(KK<x.kk)return say(`Dafür brauchst du ${x.kk} Kronkorken. Spiel die Tageskarte oder die Wochen-Challenge!`);
+    KK-=x.kk;LW('ssc-kk',KK);OWN.push(x.id);LW('ssc-shop',OWN);if(x.hood){HOOD=x.hood;LW('ssc-hood',HOOD);say(`Der Bürgermeister-Papa trägt jetzt: ${x.n}!`)}
+    else{buildTools();say(`${x.n} gekauft! Du findest es im Tab „Bauen“ (50 € pro Stück, nur im eigenen Spiel).`)}checkStickers()}
+  else{const x=SHOP.find(y=>y.id===b.dataset.wear);HOOD=HOOD===x.hood?'':x.hood;LW('ssc-hood',HOOD)}
+  render();drawLog()};
+/* --- Tageskarte --- */
+function newDay(){const key=dayKey(),h=hash('day'+key),pool=Object.keys(VD),v=pool[(h>>>3)%pool.length],no=dayNo(),m0=new Date().getMonth();
+  return {mode:'day',key,no,maps:{[v]:genMap(v,h)},cur:v,money:4000,m:m0,m0,tax:9,carn:0,bridge:0,won:true,legend:true,seen:[],rs:h,done:false,hist:[],
+  log:[`Tageskarte #${no}: ${VD[v].n}. Ein Versuch, ${DAY_MONTHS} Monate – heute spielen alle dieselbe Karte.`]}}
+function startDay(){if(!ME.v){askMe(startDay);return}if(S)save();let d=LS('ssc-day',null);const fresh=!(d&&d.key===dayKey());if(fresh)d=newDay();switchTo(d);
+  if(S.done)showDayResult();else if(fresh)showOv(`Tageskarte #${S.no}`,`${VD[S.cur].n}: Alle spielen heute dieselbe Karte. Du hast nur einen Versuch und ${DAY_MONTHS} Monate. Bronze ab ${DAY_MED[2][0]}, Silber ab ${DAY_MED[1][0]}, Gold ab ${DAY_MED[0][0]} Punkten. Kronkorken gibt es für jede geschaffte Karte.`)}
+const dayGrid=()=>{const h=S.hist||[];return h.map((p,i)=>{const d=p-(i?h[i-1]:0);return d>=8?'🟩':d>=1?'🟨':d===0?'⬜':'🟥'})};
+const dayText=()=>{const g=dayGrid(),P=S.done?S.pts:pts(),M=dmedal(P);return `Schäl Sick Tageskarte #${S.no} (${VD[S.cur].n})\n${g.slice(0,6).join('')}\n${g.slice(6,12).join('')}\n${fmt(P)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}\n${gameUrl()}#tag`};
+function endDay(){S.done=true;setSpeed(0);S.pts=pts();const M=dmedal(S.pts);
+  addKK(1+({Bronze:1,Silber:2,Gold:3}[M?.[1]]||0),'die Tageskarte');LW('ssc-daycount',LS('ssc-daycount',0)+1);LW('ssc-dayres',{key:S.key,pts:S.pts,no:S.no});
+  lbSend('tag',S.key,S.pts);checkStickers();showDayResult()}
+function showDayResult(){const M=dmedal(S.pts);showOv(M?`${M[1]}-Kronkorken!`:'Tageskarte geschafft!',`${fmt(S.pts)} Punkte für ${ME.v||'dein Veedel'}. Teil dein Kästchen-Ergebnis in der Gruppe – morgen gibt es eine neue Karte.`,dayText(),{share:dayText(),story:1,cap:M?M[2]:null})}
+$('dayGo').onclick=startDay;
+function drawDayBox(){const r=LS('ssc-dayres',null),done=r&&r.key===dayKey();$('dayGo').textContent=done?'Ergebnis ansehen':'Tageskarte spielen';
+  $('dayInfo').textContent=done?`Heute geschafft: ${fmt(r.pts)} Punkte${dmedal(r.pts)?' ('+dmedal(r.pts)[1]+')':''}. Morgen gibt es eine neue Karte.`:`Tageskarte #${dayNo()}: Jeden Tag eine neue Karte für alle, ein Versuch, ${DAY_MONTHS} Monate (ca. 3 Minuten). Das Ergebnis teilst du als Kästchen-Bild in der Gruppe.`}
+/* --- Offline-Wachstum (nur positiv) --- */
+function offlineGrowth(t0){if(S.mode||!t0)return;const mins=(Date.now()-t0)/6e4,months=Math.min(8,Math.floor(mins/30));if(months<1)return;
+  compute();const p0=stat.pop,m0=S.money;
+  for(let k=0;k<months;k++){compute();grow(true);compute();let up=0;for(const id in S.maps)S.maps[id].g.forEach(c=>{if(UPKEEP[c.t])up+=UPKEEP[c.t]});
+    S.money+=Math.max(0,Math.round(stat.pop*S.tax/10*.5+(stat.cj+stat.ij)*S.tax/10*.4+stat.tour-up));S.m++}
+  compute();const dp=stat.pop-p0,dm=S.money-m0;
+  if(dp>0||dm>0)showOv('Willkommen zurück!',`Während du weg warst, sind ${months} Monate vergangen: ${dp>0?'+'+fmt(dp)+' Einwohner':'die Einwohner sind geblieben'} und +${fmt(dm)} € in der Kasse. Dein Veedel hat auf dich gewartet.`)}
+/* --- Bestenliste (Google-Formular + veröffentlichte Tabelle) --- */
+const LB={form:'',csv:'',f:{name:'',veedel:'',punkte:'',modus:'',datum:'',code:''}};
+const lbOn=()=>!!(LB.form&&LB.csv);
+function lbSend(modus,datum,p){if(!lbOn()||!ME.v||ME.lb===false)return;const key=modus==='tag'?'t'+datum:datum;
+  const b=new URLSearchParams();b.append(LB.f.name,ME.n||'Papa');b.append(LB.f.veedel,ME.v);b.append(LB.f.punkte,String(p));b.append(LB.f.modus,modus);b.append(LB.f.datum,datum);b.append(LB.f.code,ccode(key,p,ME.v));
+  fetch(LB.form,{method:'POST',mode:'no-cors',body:b}).then(()=>say('Ergebnis ist in der Bestenliste.')).catch(()=>{})}
+let LBROWS=null,lbView='tag';
+function csvRows(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'){row.push(f);out.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+function lbLoad(){if(!lbOn())return drawLB();fetch(LB.csv,{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  LBROWS=csvRows(t).slice(1).map(r=>({name:(r[1]||'').slice(0,20),v:r[2]||'',p:parseInt(r[3])||0,m:r[4],d:r[5],c:(r[6]||'').toUpperCase()}))
+    .filter(x=>x.p>0&&x.c===ccode(x.m==='tag'?'t'+x.d:x.d,x.p,x.v));drawLB()}).catch(()=>drawLB())}
+function drawLB(){const L=$('lbList');
+  if(!lbOn())return L.innerHTML='<li class="empty">Die Live-Bestenliste startet in Kürze. Bis dahin zählt die Sonntags-Auswertung in der WhatsApp-Gruppe.</li>';
+  if(!LBROWS)return L.innerHTML='<li class="empty">Lade Bestenliste …</li>';
+  const bestBy=rows=>{const m=new Map();for(const r of rows){const k=r.name+'|'+r.v+'|'+r.m+'|'+r.d;if(!m.has(k)||m.get(k).p<r.p)m.set(k,r)}return [...m.values()]};
+  let items;
+  if(lbView==='veedel'){const sum=new Map();for(const r of bestBy(LBROWS))sum.set(r.v,(sum.get(r.v)||0)+r.p);items=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([v,p])=>`<li><b>${esc(v)}</b><span>${fmt(p)}</span></li>`)}
+  else{const d=lbView==='tag'?dayKey():chKey().key;items=bestBy(LBROWS.filter(r=>r.m===lbView&&r.d===d)).sort((a,b)=>b.p-a.p).slice(0,10).map(r=>`<li><b>${esc(r.name)}<small>${esc(r.v)}</small></b><span>${fmt(r.p)}</span></li>`)}
+  L.innerHTML=items.length?items.join(''):`<li class="empty">${lbView==='tag'?'Heute hat noch keiner gespielt. Sei der Erste!':lbView==='woche'?'Diese Woche noch keine Ergebnisse.':'Noch keine Ergebnisse.'}</li>`}
+$('lbTabs').onclick=e=>{const b=e.target.closest('[data-lb]');if(!b)return;lbView=b.dataset.lb;document.querySelectorAll('#lbTabs .btn').forEach(x=>x.classList.toggle('on',x===b));drawLB()};
+function buildTools(){$('tools').innerHTML=ALLT().map(t=>`<button class="tool" data-t="${t.id}" aria-label="${t.n}">${sv(sprite({t:t.id,l:t.id.length===1?1:0},-1,-1,[],new Set(),0))}<span>${t.n}</span><small>${t.p?fmt(t.p)+' €':'gratis'}${t.need?' · ab '+t.need+' EW':''}</small><em class="${EFF[t.id].v<0?'bad':EFF[t.id].v>0?'good':''}">${EFF[t.id].k}</em></button>`).join('')}
 $('tools').onclick=e=>{const b=e.target.closest('.tool');if(!b||b.disabled)return;tool=b.dataset.t;render()};
 
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;d.setAttribute('role','gridcell');board.appendChild(d);cells.push(d)}
-function start(){if(S.mode!=='ch'){const k=chKey().key;let seen=null;try{seen=localStorage.getItem('ssc-chseen')}catch(e){}if(seen!==k){try{localStorage.setItem('ssc-chseen',k)}catch(e){}const c=newChPreview();S.log=S.log||[];S.log.unshift(`Neue Wochen-Challenge: ${VD[c.v].n} mit „${c.t.n}“. Tab „Stadt“ → Challenge spielen. Spiel für dein Veedel!`)}}
+function start(){if(!S.mode){const k=chKey().key;let seen=null;try{seen=localStorage.getItem('ssc-chseen')}catch(e){}if(seen!==k){try{localStorage.setItem('ssc-chseen',k)}catch(e){}const c=newChPreview();S.log=S.log||[];S.log.unshift(`Neue Wochen-Challenge: ${VD[c.v].n} mit „${c.t.n}“. Tab „Stadt“ → Challenge spielen. Spiel für dein Veedel!`)}}
   compute();S.seen=S.seen||[];for(const k in AT)if(avail(k)&&!S.seen.includes(k))S.seen.push(k);render();drawLog();
   if(!S.log.length){say('Willkommen in Deutz! Bau eine Straße von der Brücke aus, dann Wohnzonen daneben.');say('Mehr Einwohner schalten neue Veedel und Attraktionen frei – von Kalk bis Dünnwald.')}save()}
-S=load()||fresh();if(!S.maps[S.cur])S.cur='deutz';S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
+S=load()||fresh();if(!S.maps[S.cur])S.cur='deutz';const T0=S.ts;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
+offlineGrowth(T0);kranzVisit();render();save();lbLoad();
 if(location.hash==='#challenge')startChallenge();
+if(location.hash==='#tag')startDay();
+addEventListener('hashchange',()=>{if(location.hash==='#tag')startDay();else if(location.hash==='#challenge')startChallenge()});
 }
 </script>
 </body>
