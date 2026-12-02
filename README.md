@@ -33,3 +33,10 @@ Leer gelassen wählt der Absender den Chat selbst (Fabian oder Gruppe).
 - Eintragen, ändern und löschen geht auf `/termin/` im Reiter „📍 Orte“. „Suchen“ findet den Kartenpunkt über OpenStreetMap (Nominatim) und füllt Breite und Länge aus.
 - Ohne `lat`/`lon` steht ein Ort nur in der Liste, nicht auf der Karte.
 - Die Karte nutzt Leaflet (liegt unter `vendor/leaflet/`, wird erst beim Öffnen der Kartenansicht geladen) mit OpenStreetMap-Kacheln.
+
+## Papa baut op
+
+`/papa-baut-op/` ist ein Aufbauspiel nach dem Springfield-Prinzip: Nach dem Hochwasser die Schäl Sick wieder aufbauen, Leute auf Echtzeit-Aufgaben schicken, Gebäude einsammeln, Land freikaufen, andere Papas über ihren Nachbarn-Link besuchen.
+- `daten.js`: Gebäude, Leute, Aufgaben und Story (Zahlen hier anpassen).
+- `art.js`: Grafiken als SVG. `spiel.js`: Spiel-Logik.
+- Spielstand nur im Browser (localStorage), Umzug aufs neue Handy per Sicherungscode im Menü. Im Dezember gibt es Schnee und das Advent-Event.

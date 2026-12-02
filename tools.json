@@ -22,5 +22,11 @@
     "pfad": "/schaelsick-city/",
     "icon": "🏗️",
     "text": "Bau dein eigenes Schäl Sick – von Deutz bis Dünnwald. Wer schafft die Metropole?"
+  },
+  {
+    "name": "Papa baut op",
+    "pfad": "/papa-baut-op/",
+    "icon": "🏘️",
+    "text": "Nach dem Hochwasser: Bau die Schäl Sick wieder auf. Schick deine Leute los, besuch die anderen Papas."
   }
 ]

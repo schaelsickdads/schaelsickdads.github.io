@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Papa baut op</title>
+<meta name="description" content="Nach dem Hochwasser: Bau die Schäl Sick wieder auf. Mit Oma Trude, Kalle vom Büdchen und Krümel. Ein Spiel der Schälsick Dads.">
+<meta name="theme-color" content="#143446">
+<meta property="og:title" content="Papa baut op">
+<meta property="og:description" content="Nach dem Hochwasser: Bau die Schäl Sick wieder auf. Ein Spiel der Schälsick Dads.">
+<meta property="og:image" content="https://schaelsickdads.github.io/papa-baut-op/og.png">
+<meta property="og:url" content="https://schaelsickdads.github.io/papa-baut-op/">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#143446;--navy2:#0e2636;--cream:#F5EBD7;--cream2:#fbf5e8;--orange:#EFA33A;--teal:#58A0B8;--rust:#CD6A2A;--red:#C82630;--ink:#12121a;--green:#5fa83a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);font-family:Rubik,system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3,.ll{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;letter-spacing:.3px}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.kk{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;background:url("data:image/svg+xml,KKSVG") center/contain no-repeat}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+#lvl{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:2.5px solid var(--ink);border-radius:30px;padding:3px 12px 3px 3px;box-shadow:0 3px 0 var(--ink);max-width:56vw}
+#ring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+#ring b{width:33px;height:33px;border-radius:50%;background:var(--orange);color:var(--ink);display:grid;place-items:center;font-family:"Lilita One",Rubik,sans-serif;font-size:18px;border:2px solid var(--ink)}
+#lvl .nm{font-family:"Lilita One",Rubik,sans-serif;font-size:15px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvl small{display:block;font-size:11px;opacity:.8;font-family:Rubik}
+#money{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#kkp{background:var(--cream2);border:2.5px solid var(--ink);border-radius:30px;padding:6px 12px 6px 8px;font-family:"Lilita One",Rubik,sans-serif;font-size:19px;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:6px}
+#kkp .kk{width:24px;height:24px}
+#bon{background:var(--teal);color:#fff;border:2px solid var(--ink);border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700}
+#qbar{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 68px);display:flex;flex-direction:column;gap:10px;z-index:5}
+.qi{width:54px;height:54px;border-radius:50%;background:var(--cream2);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);position:relative;padding:0;overflow:visible}
+.qi img{width:100%;height:100%;border-radius:50%;background:#bfe0ea}
+.qi i{position:absolute;right:-4px;top:-4px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:50%;width:22px;height:22px;font-style:normal;font-family:"Lilita One",Rubik,sans-serif;font-size:14px;display:grid;place-items:center}
+.qi.ev img{background:#d8f0ff}.qi.ev i{background:#2f6b4a;font-size:12px}
+.qi.ok i{background:var(--green)}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;z-index:5}
+#bar button{width:74px;height:64px;border-radius:18px;background:var(--cream2);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;position:relative}
+#bar button span{font-size:24px;line-height:1}
+#bar button.main{background:var(--orange)}
+#bar button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#bar button em{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;font-style:normal;border:2px solid var(--ink);border-radius:12px;min-width:22px;height:22px;font-size:12px;display:grid;place-items:center;padding:0 4px}
+.pulse{animation:pu 1.1s infinite}
+@keyframes pu{0%,100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 #EFA33Acc}50%{box-shadow:0 4px 0 var(--ink),0 0 0 9px #EFA33A00}}
+#place{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;align-items:center;gap:10px;z-index:6;pointer-events:none}
+#place>*{pointer-events:auto}
+#place .tx{background:var(--navy);color:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:9px 12px;font-size:13.5px;max-width:52vw;line-height:1.25}
+.rb{width:58px;height:58px;border-radius:50%;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:26px;color:#fff;font-family:"Lilita One"}
+.rb.ok{background:var(--green)}.rb.no{background:var(--red)}.rb[disabled]{opacity:.45}
+#visit{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:6;background:var(--navy);color:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;display:flex;gap:10px;align-items:center}
+#visit b{font-family:"Lilita One",sans-serif,Rubik,sans-serif;font-size:17px;font-weight:400;display:block}
+#visit small{opacity:.85;font-size:12.5px}
+#visit button{margin-left:auto;background:var(--orange);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;white-space:nowrap}
+#sheet{position:fixed;inset:0;z-index:20;background:#12121a66;display:flex;align-items:flex-end;justify-content:center}
+#sheet .in{background:var(--cream);width:100%;max-width:560px;max-height:86vh;border-radius:24px 24px 0 0;border:2.5px solid var(--ink);border-bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);overflow:auto;position:relative;touch-action:pan-y;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sheet .x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:var(--cream2);border:2px solid var(--ink);font-size:18px;font-weight:700}
+#sheet h2{margin:0 44px 4px 0;font-size:24px;color:var(--navy)}
+.sub{margin:0 0 12px;color:#4a4a55;font-size:14px;line-height:1.35}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button{flex:1;padding:8px;border-radius:12px;background:var(--cream2);border:2px solid var(--ink);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--cream2);border:2.5px solid var(--ink);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 var(--ink);position:relative;min-height:100%}
+.card img{width:74px;height:74px;align-self:center;object-fit:contain}
+.card b{font-size:15px;line-height:1.15}
+.card .pr{font-family:"Lilita One",Rubik,sans-serif;font-size:17px;display:flex;align-items:center;gap:4px}
+.card .in2{font-size:12.5px;color:#4a4a55;line-height:1.3}
+.card.off{opacity:.55}
+.card .lock{position:absolute;top:7px;right:7px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:12.5px;padding:3px 8px}
+.card.pulse{animation:pc 1.1s infinite}
+@keyframes pc{50%{box-shadow:0 3px 0 var(--ink),0 0 0 7px #EFA33A88}}
+.row{display:flex;align-items:center;gap:12px;background:var(--cream2);border:2.5px solid var(--ink);border-radius:16px;padding:10px;margin-bottom:9px;box-shadow:0 3px 0 var(--ink);width:100%;text-align:left}
+.row .pt{width:50px;height:50px;border-radius:50%;background:#bfe0ea;border:2px solid var(--ink);flex:none}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:15.5px}
+.row .tx small{color:#4a4a55;font-size:13px}
+.row .go{font-family:"Lilita One",Rubik,sans-serif;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.row.off{opacity:.5}
+.row.pulse{animation:pc 1.1s infinite}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--orange);border:2.5px solid var(--ink);border-radius:14px;padding:11px 16px;font-weight:700;font-size:15.5px;box-shadow:0 3px 0 var(--ink);color:var(--ink);text-decoration:none}
+.btn.s{background:var(--cream2)}.btn.g{background:var(--green);color:#fff}.btn.r{background:var(--red);color:#fff}.btn.n{background:var(--navy);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar2{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:8px 0}
+.bar2 i{display:block;height:100%;background:var(--teal)}
+.hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.hd img{width:86px;height:86px;object-fit:contain;flex:none}
+.hd .pt{border-radius:50%;background:#bfe0ea;border:2.5px solid var(--ink)}
+.goal{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1.5px dashed #12121a33;font-size:14.5px}
+.goal:last-child{border:0}
+.goal i{font-style:normal;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;flex:none;background:#fff}
+.goal.ok i{background:var(--green);color:#fff}
+.goal span{flex:1}.goal em{font-style:normal;font-weight:700}
+.goal small{color:var(--rust);font-weight:700}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:2.5px solid var(--ink);border-radius:12px;padding:10px;background:#fff;user-select:text;-webkit-user-select:text;touch-action:auto}
+textarea{height:90px;font-size:12px;word-break:break-all}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+#dlg{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 10px calc(env(safe-area-inset-bottom) + 14px);display:flex;align-items:flex-end;gap:6px;background:linear-gradient(#12121a00,#12121a77 40%)}
+#dlg .pt{width:110px;height:150px;flex:none;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 0 #12121a55)}
+#dlg .bb{flex:1;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 14px 30px;margin-bottom:40px;position:relative;box-shadow:0 4px 0 var(--ink);min-height:96px}
+#dlg .bb:before{content:"";position:absolute;left:-15px;bottom:26px;border:9px solid transparent;border-right:14px solid var(--ink)}
+#dlg .bb:after{content:"";position:absolute;left:-9px;bottom:28px;border:7px solid transparent;border-right:11px solid #fff}
+#dlg .who{font-family:"Lilita One",Rubik,sans-serif;color:var(--red);font-size:17px}
+#dlg .tt{font-size:16.5px;line-height:1.38;margin-top:3px}
+#dlg .nx{position:absolute;right:12px;bottom:7px;font-size:12px;font-weight:700;color:var(--rust)}
+#start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 30%,#22506a,#0e2636);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;touch-action:pan-y}
+#start .bx{max-width:400px;width:100%;text-align:center}
+#start img{width:132px;filter:drop-shadow(0 6px 0 #0006)}
+#start h1{font-size:46px;margin:6px 0 0;color:var(--orange);text-shadow:0 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink);transform:rotate(-3deg)}
+#start p{opacity:.92;line-height:1.45;margin:10px 0 16px}
+#start label{text-align:left;color:#fff}
+#start .note{background:#EFA33A33;border:2px solid var(--orange);border-radius:12px;padding:8px 10px;font-size:14px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:90vw}
+#toast div{background:var(--navy);color:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px 14px;font-size:14.5px;box-shadow:0 3px 0 var(--ink);animation:tin .25s ease-out;text-align:center;max-width:100%}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}}
+#lvup{position:fixed;inset:0;z-index:35;background:#12121a88;display:flex;align-items:center;justify-content:center;padding:20px}
+#lvup .bx{background:var(--cream);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:20px;text-align:center;max-width:360px;width:100%;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#lvup .big{font-family:"Lilita One",Rubik,sans-serif;font-size:64px;color:var(--orange);text-shadow:0 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink);line-height:1}
+#lvup .nw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+#lvup .nw div{background:var(--cream2);border:2px solid var(--ink);border-radius:12px;padding:6px;width:84px;font-size:12px;font-weight:700}
+#lvup .nw img{width:56px;height:56px;display:block;margin:0 auto}
+[hidden]{display:none!important}
+@media (min-width:700px){#bar button{width:90px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden>
+  <div id="lvl"><div id="ring"><b id="lvn">1</b></div><div class="nm"><span id="vn">Mein Veedel</span><small id="xpt">0 / 30 XP</small></div></div>
+  <div id="money"><div id="kkp"><i class="kk"></i><span id="kkn">0</span></div><div id="bon" hidden></div></div>
+</div>
+<div id="qbar" hidden></div>
+<nav id="bar" hidden>
+  <button class="main" id="bBau"><span>🏗️</span>Bauen</button>
+  <button id="bLeute"><span>👨‍👧</span>Leute<em id="idleN" hidden></em></button>
+  <button id="bNach"><span>🤝</span>Nachbarn</button>
+  <button id="bMenu"><span>☰</span>Menü</button>
+</nav>
+<div id="place" hidden><button class="rb no" id="pNo">✕</button><div class="tx" id="pTx">Tipp auf die Stelle, wo es hin soll.</div><button class="rb ok" id="pOk">✓</button></div>
+<div id="visit" hidden><div><b id="vTitle"></b><small id="vSub"></small></div><button id="vBack">Nach Hause</button></div>
+<div id="sheet" hidden><div class="in"><button class="x" id="shX">✕</button><div id="shc"></div></div></div>
+<div id="dlg" hidden><img class="pt" id="dPt" alt=""><div class="bb"><div class="who" id="dWho"></div><div class="tt" id="dTx"></div><div class="nx" id="dNx">Weiter ▸</div></div></div>
+<div id="lvup" hidden></div>
+<div id="toast"></div>
+<div id="start" hidden><div class="bx">
+  <img src="../logo.png" alt="Schälsick Dads">
+  <h1>Papa baut op</h1>
+  <p>Das Hochwasser hat die Schäl Sick weggespült. Nur dein Haus steht noch. Und Oma Trude.<br><b>Bau alles wieder auf.</b> Schick deine Leute los, sammel Kronkorken, kauf Land frei und besuch die anderen Papas.</p>
+  <div class="note" id="sNote" hidden></div>
+  <label for="sName">Wie heißt dein Veedel?</label><input type="text" id="sName" maxlength="24" placeholder="z. B. Klein-Porz">
+  <label for="sPapa">Und wie nennen dich die anderen?</label><input type="text" id="sPapa" maxlength="16" placeholder="z. B. Fabi">
+  <div class="btns" style="justify-content:center;margin-top:18px"><button class="btn" id="sGo" style="font-size:19px;padding:13px 26px">Los geht's!</button></div>
+  <p style="font-size:12.5px;opacity:.7;margin-top:18px">Dein Spielstand bleibt nur auf diesem Handy. Kein Konto, keine Daten an uns. Ein Spiel der <a href="../" style="color:#EFA33A">Schälsick Dads</a>.</p>
+</div></div>
+<script src="art.js"></script>
+<script src="daten.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
