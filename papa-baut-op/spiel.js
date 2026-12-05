@@ -7,7 +7,11 @@ const now=()=>Date.now();
 const today=()=>new Date().toLocaleDateString('sv');
 const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 document.head.insertAdjacentHTML('beforeend',`<style>.kk{background-image:url("${svgURL(KK_SVG)}")}</style>`);
-const KKI='<i class="kk"></i>';
+const GOLD_SVG=KK_SVG.replace('#EFA33A','#e0ad1f').replace('#f7c65a','#fff3a6').replace('#cd6a2a','#b8860b');
+document.head.insertAdjacentHTML('beforeend',`<style>.kk.gold{background-image:url("${svgURL(GOLD_SVG)}")}</style>`);
+const KKI='<i class="kk"></i>',GKI='<i class="kk gold"></i>';
+const KAFFEE=3600*1000,KSKIP=15*60*1000;
+const speedCost=ms=>Math.round(4*Math.pow(Math.max(1,ms/60000),.75))+5;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>{s=Math.max(0,Math.round(s));if(s<60)return s+' Sek';if(s<3600)return Math.round(s/60)+' Min';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return m?`${h} Std ${m} Min`:`${h} Std`};
 const clock=ms=>{let s=Math.max(0,Math.ceil(ms/1000));if(s>=3600){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return `${h}:${String(m).padStart(2,'0')} Std`}return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -38,7 +42,7 @@ let S=null;
 function fresh(name,papa){
   const seed=(Math.random()*1e9)|0,r=rng(seed);
   const st={v:1,name,papa,kk:120,xp:0,lvl:1,seed,id:Math.random().toString(36).slice(2,10),un:[4,5,8,9],bought:0,deb:{},nid:1,
-    b:[{i:0,t:'haus',x:5,y:9,ts:now(),bd:0,f:1}],c:{papa:{},oma:{}},q:{a:[],d:[]},fr:{},snd:1,last:now(),stat:{clear:0,col:0,task:0}};
+    b:[{i:0,t:'haus',x:5,y:9,ts:now(),bd:0,f:1}],c:{papa:{},oma:{}},q:{a:[],d:[]},fr:{},snd:1,gold:2,kf:0,last:now(),stat:{clear:0,col:0,task:0}};
   const free=(x,y)=>!(x>=5&&x<=6&&y>=9&&y<=10)&&x>=2&&!isRoad(x,y);
   for(let cy=0;cy<4;cy++)for(let cx=0;cx<4;cx++){
     const ci=cy*4+cx,own=st.un.includes(ci);let n=own?4:5;
@@ -91,18 +95,19 @@ function hud(){
   $('vn').textContent=S.name;$('lvn').textContent=S.lvl;$('kkn').textContent=num(S.kk);
   const need=xpNeed(S.lvl);$('xpt').textContent=`${num(S.xp)} / ${num(need)} XP`;
   $('ring').style.background=`conic-gradient(#58A0B8 ${S.xp/need*360}deg,#ffffff33 0)`;
+  $('gn').textContent=S.gold;const kl=S.kf+KAFFEE-now();$('kfL').textContent=kl>0?clock(kl):'Kaffee!';$('bKaffee').classList.toggle('pulse',kl<=0&&Object.values(S.c).some(c=>c.task&&now()<c.end));
   const bo=bonus();$('bon').hidden=!bo;$('bon').textContent=`+${bo} % Deko-Bonus`;
   const idle=Object.keys(S.c).filter(id=>cIdle(id)||cDone(id)).length;$('idleN').hidden=!idle;$('idleN').textContent=idle;
   qbar();
 }
 function addKK(n,wx,wy){S.kk+=n;if(wx!=null)float(wx,wy,'+'+num(n),'#EFA33A',true)}
 function addXP(n,wx,wy){S.xp+=n;if(wx!=null&&n)float(wx,wy-18,'+'+n+' XP','#58A0B8');
-  while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const L=S.lvl,bon=25*L;S.kk+=bon;queue(done=>levelUp(L,bon,done))}
+  while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const L=S.lvl,bon=25*L;S.kk+=bon;S.gold++;queue(done=>levelUp(L,bon,done))}
 }
 function levelUp(L,bon,done){
   snd('lvl');const nw=Object.entries(BLD).filter(([k,b])=>b.lvl===L&&(!b.ev||b.ev===EVENT));
   $('lvup').innerHTML=`<div class="bx"><div class="ll" style="font-size:20px;color:#143446">Level</div><div class="big">${L}</div>
-  <p style="margin:10px 0 0">Bonus: <b>${KKI} ${bon}</b></p>${nw.length?`<div class="nw">${nw.map(([k,b])=>`<div><img src="${bURL(k)}" alt="">${esc(b.n)}</div>`).join('')}</div><p class="sub" style="margin:0">Neu im Bauen-Menü</p>`:''}
+  <p style="margin:10px 0 0">Bonus: <b>${KKI} ${bon}</b> und <b>${GKI} 1 goldener Kronkorken</b></p>${nw.length?`<div class="nw">${nw.map(([k,b])=>`<div><img src="${bURL(k)}" alt="">${esc(b.n)}</div>`).join('')}</div><p class="sub" style="margin:0">Neu im Bauen-Menü</p>`:''}
   <div class="btns" style="justify-content:center"><button class="btn" id="lvOk">Weiter</button></div></div>`;
   $('lvup').hidden=false;$('lvOk').onclick=()=>{$('lvup').hidden=true;hud();done()};
 }
@@ -346,7 +351,8 @@ function tapC(id){const c=S.c[id];if(c.task&&now()>=c.end){const tk=taskOf(id,c.
 function clearDeb(x,y){if(!unlocked(x,y)){const ci=chunkOf(x,y);canBuy(ci)?openChunk(ci):toast('Das Land gehört dir noch nicht.');return}
   const cost=5;if(S.kk<cost){toast('Dir fehlen Kronkorken. Sammel erst bei deinen Gebäuden.');return}
   const [X,Y]=iso(x,y);S.kk-=cost;delete S.deb[y*N+x];float(X,Y,'−5','#fff',true);snd('clear');
-  if(Math.random()<.3){setTimeout(()=>{addKK(15,X,Y-10);toast('Fundstück im Schlamm: 15 Kronkorken!');hud()},250)}
+  if(Math.random()<.05){S.gold++;setTimeout(()=>{float(X,Y-10,'+1 Gold','#e0ad1f');toast(`${GKI} Ein goldener Kronkorken im Treibgut!`);hud()},250)}
+  else if(Math.random()<.3){setTimeout(()=>{addKK(15,X,Y-10);toast('Fundstück im Schlamm: 15 Kronkorken!');hud()},250)}
   addXP(3,X,Y);S.stat.clear++;emit('clear');hud();save()}
 
 // ===== Bauen =====
@@ -401,6 +407,13 @@ function openShop(tab){
       if(S.lvl<b.lvl)return toast(`${esc(b.n)} gibt's ab Level ${b.lvl}.`);if(b.max&&owned(k)>=b.max)return toast('Davon hast du schon genug.');
       if(S.kk<b.cost)return toast(`Dir fehlen noch ${num(b.cost-S.kk)} Kronkorken.`);startPlace(k)})});
 }
+function speedHTML(){return `<div class="btns"><button class="btn" id="spK">⚡ Jetzt fertig: ${KKI}<span id="spC"></span></button><button class="btn s" id="spG">${GKI} Gold einsetzen (<span id="spN"></span>)</button></div><p class="sub" style="margin-top:8px">Goldene Kronkorken machen alles sofort fertig. Es gibt sie beim Level-Aufstieg, für Nachbarn-Besuche und manchmal im Treibgut.</p>`}
+function speedBind(left,finish){
+  const upd=()=>{const c=$('spC');if(!c)return;c.textContent=num(speedCost(left()));$('spN').textContent=S.gold;$('spG').classList.toggle('off',!S.gold);$('spG').style.opacity=S.gold?1:.5};
+  upd();
+  $('spK').onclick=()=>{const c=speedCost(left());if(S.kk<c)return toast(`Dir fehlen ${num(c-S.kk)} Kronkorken.`);S.kk-=c;snd('coin');finish()};
+  $('spG').onclick=()=>{if(!S.gold)return toast('Du hast gerade keinen goldenen Kronkorken.');S.gold--;snd('lvl');finish()};
+  return upd}
 function openBuilding(b){
   const B=BLD[b.t];
   const draw=()=>{const tn=now();let st='';
@@ -411,24 +424,29 @@ function openBuilding(b){
     return st};
   const canSell=!B.fix&&!B.who;
   sheet(`<div class="hd"><img src="${bURL(b.t,b.v||0)}" alt=""><div><h2>${esc(B.n)}</h2><p class="sub" style="margin:0">${esc(B.txt)}</p></div></div><div id="bst">${draw()}</div>
-  <div class="btns">${b.f&&ready(b)?`<button class="btn g" id="bCol">Einsammeln</button>`:''}${b.f&&!B.fix?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${b.t==='haus'?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${canSell&&b.f?`<button class="btn s" id="bSell">Abreißen (${KKI} ${Math.floor(B.cost/2)} zurück)</button>`:''}</div>`,el=>{
+  ${!b.f?speedHTML():''}<div class="btns">${b.f&&ready(b)?`<button class="btn g" id="bCol">Einsammeln</button>`:''}${b.f&&!B.fix?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${b.t==='haus'?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${canSell&&b.f?`<button class="btn s" id="bSell">Abreißen (${KKI} ${Math.floor(B.cost/2)} zurück)</button>`:''}</div>`,el=>{
+    let su=null;if(!b.f)su=speedBind(()=>b.bd-now(),()=>{b.bd=now()-1;closeSheet();onBuilt(b);save();hud()});
+    SHT=()=>{const e=$('bst');if(e)e.innerHTML=draw();su&&su()};
     $('bCol')&&($('bCol').onclick=()=>{collect(b);closeSheet()});$('bMove')&&($('bMove').onclick=()=>startPlace(b.t,b));
     $('bSell')&&($('bSell').onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';t.classList.add('r');return}S.b=S.b.filter(x=>x!==b);S.kk+=Math.floor(B.cost/2);buildOcc();closeSheet();hud();save()})});
-  SHT=()=>{const e=$('bst');if(e)e.innerHTML=draw()};
 }
 function openChar(id){
   const C=CHR[id];
   const draw=()=>{const c=S.c[id],tn=now();
     if(c.task){const tk=taskOf(id,c.task);if(tn>=c.end)return `<p><b>${esc(tk[1])}</b> ist erledigt!</p><div class="btns"><button class="btn g" id="cCol">Einsammeln: ${KKI} ${tk[3]} · ${tk[4]} XP</button></div>`;
-      return `<p>Gerade bei: <b>${esc(tk[1])}</b><br>Fertig in <b>${clock(c.end-tn)}</b></p><div class="bar2"><i style="width:${100-(c.end-tn)/(tk[2]*10)}%"></i></div><p class="sub">Danach kommt ${KKI} ${tk[3]} und ${tk[4]} XP. Du kannst das Spiel ruhig zumachen, die Zeit läuft weiter.</p>`}
+      return `<p>Gerade bei: <b>${esc(tk[1])}</b><br>Fertig in <b id="cLeft">${clock(c.end-tn)}</b>. Danach gibt es ${KKI} ${tk[3]} und ${tk[4]} XP.</p><div class="bar2"><i id="cBar" style="width:${100-(c.end-tn)/(tk[2]*10)}%"></i></div>`+speedHTML()}
     const g=hintGoal();
     return `<p class="sub">Schick ${id==='papa'?'dich':esc(C.n)} los. Die Zeit läuft echt weiter, auch wenn das Spiel zu ist.</p>`+C.tasks.map(tk=>{const need=tk[5]&&!built(tk[5]);const hl=g&&g.t==='task'&&g.c===id&&g.task===tk[0];
       return `<button class="row${need?' off':''}${hl?' pulse':''}" data-t="${tk[0]}"><div class="tx"><b>${esc(tk[1])}</b><small>${need?`braucht: ${esc(BLD[tk[5]].n)}`:'⏱ '+fmt(tk[2])}</small></div><div class="go">${KKI}${tk[3]}<small style="font-family:Rubik;font-size:12px;color:#58A0B8">&nbsp;+${tk[4]} XP</small></div></button>`}).join('')};
+  let su=null,lastKey='';
   sheet(`<div class="hd"><img class="pt" src="${cURL(id)}" alt=""><div><h2>${esc(pname(id))}</h2><p class="sub" style="margin:0">${{papa:'Das bist du. Papa, Bauherr, Windel-Profi.',oma:'Hat schon drei Hochwasser erlebt. Weiß alles.',kalle:'Betreibt das Büdchen. Kennt jeden.',kruemel:'Ein Jahr alt. Chef im Haus.',jule:'Erzieherin in der Kita Rabauken.',mia:'Postet alles. Wirklich alles.',ben:'Läuft mit dem Kinderwagen am Rhein. Jeden Tag.',uwe:'Schwimmpapa. Hat immer eine Trillerpfeife dabei.'}[id]}</p></div></div><div id="cst">${draw()}</div>`,bind);
   function bind(){const e=$('cst');e.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>{const tk=taskOf(id,r.dataset.t);if(tk[5]&&!built(tk[5]))return toast(`Dafür brauchst du erst: ${esc(BLD[tk[5]].n)}`);
       S.c[id]={task:tk[0],end:now()+tk[2]*1000};CPOS[id]=null;snd('task');hud();save();closeSheet();toast(`${esc(pname(id))}: ${esc(tk[1])} (${fmt(tk[2])})`)});
-    $('cCol')&&($('cCol').onclick=()=>{closeSheet();tapC(id)})}
-  let lastKey='';SHT=()=>{const c=S.c[id],k=c.task?(now()>=c.end?'d':'b'):'i';const e=$('cst');if(!e)return;if(k==='b'||k!==lastKey){e.innerHTML=draw();bind()}lastKey=k};
+    $('cCol')&&($('cCol').onclick=()=>{closeSheet();tapC(id)});
+    su=$('spK')?speedBind(()=>S.c[id].end-now(),()=>{S.c[id].end=now()-1;closeSheet();tapC(id)}):null}
+  lastKey=S.c[id].task?(cDone(id)?'d':'b'):'i';SHT=()=>{const c=S.c[id],k=c.task?(now()>=c.end?'d':'b'):'i';const e=$('cst');if(!e)return;
+    if(k!==lastKey){lastKey=k;e.innerHTML=draw();bind();return}
+    if(k==='b'){const tk=taskOf(id,c.task);$('cLeft').textContent=clock(c.end-now());$('cBar').style.width=(100-(c.end-now())/(tk[2]*10))+'%';su&&su()}};
 }
 function openPeople(){
   const ids=Object.keys(S.c);const locked=Object.keys(CHR).filter(id=>!S.c[id]);
@@ -503,9 +521,9 @@ function visitTap(b){const f=S.fr[VIS.key],B=BLD[b.t];if(B.deko)return;
   const first=f.left===3;f.left--;f.tapped.push(b.i);const n=Math.max(5,Math.round(B.inc*.15));const [X,base,s]=bAnchor(b);b.pop=now();
   S.kk+=n;S.xp+=2;float(X,base-s*50,'+'+n,'#EFA33A',true);snd('coin');
   if(first)emit('visit');visitUI();save();
-  if(f.left===0)setTimeout(()=>toast(`Danke! ${esc(f.p||f.n)} freut sich bestimmt.`),400)}
+  if(f.left===0){S.gold++;save();setTimeout(()=>toast(`Danke fürs Helfen! Dafür gibt's ${GKI} 1 goldenen Kronkorken.`,3400),400)}}
 $('vBack').onclick=()=>{VIS=null;$('visit').hidden=true;$('hud').hidden=false;$('qbar').hidden=false;$('bar').hidden=false;buildOcc();centerHome();
-  let lvl=false;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const L=S.lvl,bon=25*L;S.kk+=bon;queue(done=>levelUp(L,bon,done))}hud();save()};
+  let lvl=false;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const L=S.lvl,bon=25*L;S.kk+=bon;S.gold++;queue(done=>levelUp(L,bon,done))}hud();save()};
 
 // ===== Menü =====
 function openMenu(){
@@ -525,6 +543,13 @@ function openMenu(){
       $('mLoad').onclick=async()=>{try{const s=await unpack($('mIn').value);if(!s||s.v!==1||!s.b)throw 0;localStorage.setItem(KEY,JSON.stringify(s));location.reload()}catch(e){toast('Der Code passt nicht.')}}};
     $('mNew').onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Wirklich alles löschen? Nochmal tippen';return}localStorage.removeItem(KEY);S=null;location.reload()}});
 }
+function kaffee(){const kl=S.kf+KAFFEE-now();
+  if(kl>0)return toast(`Die nächste Kaffeepause gibt's in ${clock(kl)}.`);
+  const run=Object.values(S.c).filter(c=>c.task&&now()<c.end),bau=S.b.filter(b=>!b.f);
+  if(!run.length&&!bau.length)return toast('Gerade läuft nichts. Schick erst jemanden los, dann lohnt sich der Kaffee.');
+  run.forEach(c=>c.end-=KSKIP);bau.forEach(b=>{b.bd-=KSKIP;b.ts-=KSKIP});S.kf=now();snd('lvl');
+  toast(`☕ Kaffeepause! ${run.length?run.length+(run.length>1?' Aufgaben':' Aufgabe'):''}${run.length&&bau.length?' und ':''}${bau.length?bau.length+(bau.length>1?' Baustellen':' Baustelle'):''} 15 Minuten weiter.`,3400);hud();save()}
+$('bKaffee').onclick=kaffee;
 $('bBau').onclick=()=>openShop();$('bLeute').onclick=openPeople;$('bNach').onclick=openNeighbors;$('bMenu').onclick=openMenu;
 
 // ===== Ablauf =====
@@ -544,7 +569,7 @@ let PENDING=null;
 (function init(){
   const m=location.hash.match(/nachbar=([^&]+)/);if(m){PENDING=m[1];history.replaceState(null,'',location.pathname)}
   S=load();
-  if(S){for(const k in S.deb){const i=+k;if(isRoad(i%N,(i/N)|0))delete S.deb[k]}
+  if(S){if(S.gold==null)S.gold=2;if(S.kf==null)S.kf=0;for(const k in S.deb){const i=+k;if(isRoad(i%N,(i/N)|0))delete S.deb[k]}
     // Willkommen zurück
     const away=now()-(S.last||now());
     let fin=0;for(const b of S.b)if(!b.f&&now()>=b.bd)fin++;

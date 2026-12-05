@@ -32,6 +32,7 @@ button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
 #money{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 #kkp{background:var(--cream2);border:2.5px solid var(--ink);border-radius:30px;padding:6px 12px 6px 8px;font-family:"Lilita One",Rubik,sans-serif;font-size:19px;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:6px}
 #kkp .kk{width:24px;height:24px}
+#gp{background:#fff6cf;border:2px solid var(--ink);border-radius:20px;padding:2px 9px 2px 5px;font-family:"Lilita One",Rubik,sans-serif;font-size:15px;display:flex;align-items:center;gap:4px;box-shadow:0 2px 0 var(--ink)}#gp .kk{width:18px;height:18px}
 #bon{background:var(--teal);color:#fff;border:2px solid var(--ink);border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700}
 #qbar{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 68px);display:flex;flex-direction:column;gap:10px;z-index:5}
 .qi{width:54px;height:54px;border-radius:50%;background:var(--cream2);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);position:relative;padding:0;overflow:visible}
@@ -39,8 +40,8 @@ button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
 .qi i{position:absolute;right:-4px;top:-4px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:50%;width:22px;height:22px;font-style:normal;font-family:"Lilita One",Rubik,sans-serif;font-size:14px;display:grid;place-items:center}
 .qi.ev img{background:#d8f0ff}.qi.ev i{background:#2f6b4a;font-size:12px}
 .qi.ok i{background:var(--green)}
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;z-index:5}
-#bar button{width:74px;height:64px;border-radius:18px;background:var(--cream2);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;position:relative}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:6px;z-index:5}
+#bar button{width:min(74px,17.5vw);height:64px;border-radius:18px;background:var(--cream2);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;position:relative}
 #bar button span{font-size:24px;line-height:1}
 #bar button.main{background:var(--orange)}
 #bar button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -133,13 +134,14 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 <canvas id="cv"></canvas>
 <div id="hud" hidden>
   <div id="lvl"><div id="ring"><b id="lvn">1</b></div><div class="nm"><span id="vn">Mein Veedel</span><small id="xpt">0 / 30 XP</small></div></div>
-  <div id="money"><div id="kkp"><i class="kk"></i><span id="kkn">0</span></div><div id="bon" hidden></div></div>
+  <div id="money"><div id="kkp"><i class="kk"></i><span id="kkn">0</span></div><div id="gp"><i class="kk gold"></i><span id="gn">0</span></div><div id="bon" hidden></div></div>
 </div>
 <div id="qbar" hidden></div>
 <nav id="bar" hidden>
   <button class="main" id="bBau"><span>🏗️</span>Bauen</button>
   <button id="bLeute"><span>👨‍👧</span>Leute<em id="idleN" hidden></em></button>
   <button id="bNach"><span>🤝</span>Nachbarn</button>
+  <button id="bKaffee"><span>☕</span><b id="kfL" style="font-weight:700">Kaffee!</b></button>
   <button id="bMenu"><span>☰</span>Menü</button>
 </nav>
 <div id="place" hidden><button class="rb no" id="pNo">✕</button><div class="tx" id="pTx">Tipp auf die Stelle, wo es hin soll.</div><button class="rb ok" id="pOk">✓</button></div>
