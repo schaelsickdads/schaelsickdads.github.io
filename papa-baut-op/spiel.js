@@ -386,8 +386,9 @@ $('shX').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.
 
 let shopTab='geb';
 function openShop(tab){
-  if(tab)shopTab=tab;const g=hintGoal();const want=g&&(g.t==='build'?g.id:g.t==='deko'?'_deko':null);
-  if(want==='_deko'||want&&BLD[want]&&BLD[want].deko)shopTab='deko';else if(want&&BLD[want]&&BLD[want].ev)shopTab='ev';else if(want)shopTab='geb';
+  const g=hintGoal();const want=g&&(g.t==='build'?g.id:g.t==='deko'?'_deko':null);
+  // Reiter nur beim Öffnen automatisch wählen, nicht beim Antippen eines Reiters
+  if(tab)shopTab=tab;else if(want==='_deko'||want&&BLD[want]&&BLD[want].deko&&!BLD[want].ev)shopTab='deko';else if(want&&BLD[want]&&BLD[want].ev)shopTab='ev';else if(want)shopTab='geb';
   const list=Object.entries(BLD).filter(([k,b])=>!b.fix&&(!b.ev||b.ev===EVENT)&&(shopTab==='ev'?b.ev:shopTab==='deko'?b.deko&&!b.ev:!b.deko&&!b.ev));
   const tabs=[['geb','Gebäude'],['deko','Deko'],...(EVENT?[['ev','🎄 Advent']]:[])];
   sheet(`<h2>Bauen</h2><p class="sub">Du hast ${KKI} <b>${num(S.kk)}</b>${bonus()?` · Deko-Bonus +${bonus()} %`:''}</p>
@@ -395,7 +396,7 @@ function openShop(tab){
   <div class="grid">${list.map(([k,b])=>{const lock=S.lvl<b.lvl,full=b.max&&owned(k)>=b.max,poor=S.kk<b.cost;
     const info=b.deko?`+${b.bonus} % auf alle Einnahmen`:`${KKI} ${incOf(k)} alle ${fmt(b.t)}${b.bt?`<br>Bauzeit ${fmt(b.bt)}`:''}`;
     return `<button class="card${lock||full||poor?' off':''}${want===k||want==='_deko'&&!lock&&!poor?' pulse':''}" data-b="${k}"><img src="${bURL(k)}" alt=""><b>${esc(b.n)}</b><span class="pr">${KKI}${num(b.cost)}</span><span class="in2">${info}${b.who&&!S.c[b.who]?`<br>Bringt <b>${esc(CHR[b.who].n)}</b> mit`:''}</span>${lock?`<div class="lock">🔒 Level ${b.lvl}</div>`:full?`<div class="lock">✓ Gebaut</div>`:''}</button>`}).join('')}</div>`,el=>{
-    el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;openShop()});
+    el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openShop(b.dataset.tab));
     el.querySelectorAll('[data-b]').forEach(c=>c.onclick=()=>{const k=c.dataset.b,b=BLD[k];
       if(S.lvl<b.lvl)return toast(`${esc(b.n)} gibt's ab Level ${b.lvl}.`);if(b.max&&owned(k)>=b.max)return toast('Davon hast du schon genug.');
       if(S.kk<b.cost)return toast(`Dir fehlen noch ${num(b.cost-S.kk)} Kronkorken.`);startPlace(k)})});
