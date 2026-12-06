@@ -469,7 +469,9 @@ let shOpen=0;
 function sheet(html,onOpen){shOpen=now();$('shc').innerHTML=html;$('sheet').hidden=false;$('sheet').querySelector('.in').scrollTop=0;onOpen&&onOpen($('shc'))}
 function closeSheet(){$('sheet').hidden=true;SHT=null}
 let SHT=null;// Funktion zum Auffrischen (Timer)
-$('shX').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&now()-shOpen>450)closeSheet()});
+$('shX').onclick=closeSheet;
+// Der Finger, der das Fenster geöffnet hat, darf nicht gleich etwas darin antippen
+$('sheet').addEventListener('click',e=>{if(now()-shOpen<450){e.stopPropagation();e.preventDefault()}},true);$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&now()-shOpen>450)closeSheet()});
 
 let shopTab='geb';
 function openShop(tab){
