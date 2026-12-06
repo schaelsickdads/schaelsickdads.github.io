@@ -121,7 +121,7 @@ function hud(){
   $('ring').style.background=`conic-gradient(#58A0B8 ${S.xp/need*360}deg,#ffffff33 0)`;
   $('gn').textContent=S.gold;const kl=S.kf+KAFFEE-now();$('kfL').textContent=kl>0?clock(kl):'Kaffee!';$('bKaffee').classList.toggle('pulse',kl<=0&&Object.values(S.c).some(c=>c.task&&now()<c.end));
   const bo=bonus();$('bon').hidden=!bo;$('bon').textContent=`+${bo} % Deko-Bonus`;
-  const tr=$('bTr');tr.hidden=!S.k||!!VIS;if(S.k){const da=zugDa();const th=S.ar==='kalk'?'🚋 Schäl Sick':'🚋 Kalk'+(da?' <i>🚂</i>':'');if(tr._h!==th){tr._h=th;tr.innerHTML=th}}
+  const tr=$('bTr');tr.hidden=!S.k||!!VIS||!built('sbahnhof');if(S.k){const da=zugDa();const th=S.ar==='kalk'?'🚋 Schäl Sick':'🚋 Kalk'+(da?' <i>🚂</i>':'');if(tr._h!==th){tr._h=th;tr.innerHTML=th}}
   const idle=Object.keys(S.c).filter(id=>cIdle(id)||cDone(id)).length;$('idleN').hidden=!idle;$('idleN').textContent=idle;
   qbar();
 }
@@ -157,7 +157,7 @@ function emit(type,o={}){
   qCheck();
 }
 function qActivate(id,silent){if(S.q.d.includes(id)||S.q.a.some(a=>a.id===id))return;S.q.a.push({id,p:[]});const q=QBY[id];
-  if(q.ch===2&&!S.k){S.k=freshKalk();S.c.willi=S.c.willi||{};toast('Neu: Linie 9 nach Kalk! Oben rechts einsteigen.',4000)}
+  if(q.ch===2&&!S.k){S.k=freshKalk();S.c.willi=S.c.willi||{};toast('Neu: Bau einen Bahnhof für die Linie 9!',4000)}
   if(!silent)queue(done=>say(q.by,q.lines,done))}
 function qCheck(){
   let changed=false;
@@ -188,7 +188,7 @@ function qbar(){
   const g=hintGoal();
   const ga=goalArea(g),here=!ga||ga===S.ar;
   $('bBau').classList.toggle('pulse',!!g&&here&&(g.t==='build'&&owned(g.id)<g.n||g.t==='deko'&&dekoN(g.ar)<g.n));
-  $('bTr').classList.toggle('pulse',!!g&&!!S.k&&!here||!!S.k&&S.ar==='sick'&&zugDa());
+  $('bTr').classList.toggle('pulse',!!g&&!!S.k&&!here&&g.t!=='build'||!!S.k&&S.ar==='sick'&&zugDa());
   $('bNach').classList.toggle('pulse',!!g&&g.t==='share');
 }
 
@@ -508,10 +508,10 @@ function openBuilding(b){
     return st};
   const canSell=!B.fix&&!B.who;
   sheet(`<div class="hd"><img src="${bURL(b.t,b.v||0)}" alt=""><div><h2>${esc(B.n)}</h2><p class="sub" style="margin:0">${esc(B.txt)}</p></div></div><div id="bst">${draw()}</div>
-  ${!b.f?speedHTML():''}<div class="btns">${b.f&&ready(b)?`<button class="btn g" id="bCol">Einsammeln</button>`:''}${b.f&&!B.fix?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${b.t==='haus'?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${S.k&&(b.t==='kvb'||b.t==='bahnhof')?`<button class="btn n" id="bTrav">🚋 ${b.t==='kvb'?'Nach Kalk':'Zur Schäl Sick'}</button>`:''}${canSell&&b.f?`<button class="btn s" id="bSell">Abreißen (${KKI} ${Math.floor(B.cost/2)} zurück)</button>`:''}</div>`,el=>{
+  ${!b.f?speedHTML():''}<div class="btns">${b.f&&ready(b)?`<button class="btn g" id="bCol">Einsammeln</button>`:''}${b.f&&!B.fix?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${b.t==='haus'?`<button class="btn s" id="bMove">↔ Verschieben</button>`:''}${S.k&&b.f&&(b.t==='sbahnhof'||b.t==='bahnhof')?`<button class="btn n" id="bTrav">🚋 ${b.t==='sbahnhof'?'Nach Kalk fahren':'Zur Schäl Sick fahren'}</button>`:''}${canSell&&b.f?`<button class="btn s" id="bSell">Abreißen (${KKI} ${Math.floor(B.cost/2)} zurück)</button>`:''}</div>`,el=>{
     let su=null;if(!b.f)su=speedBind(()=>b.bd-now(),()=>{b.bd=now()-1;closeSheet();onBuilt(b);save();hud()});
     SHT=()=>{const e=$('bst');if(e)e.innerHTML=draw();su&&su()};
-    $('bTrav')&&($('bTrav').onclick=()=>{closeSheet();travel(b.t==='kvb'?'kalk':'sick')});
+    $('bTrav')&&($('bTrav').onclick=()=>{closeSheet();travel(b.t==='sbahnhof'?'kalk':'sick')});
     $('bCol')&&($('bCol').onclick=()=>{collect(b);closeSheet()});$('bMove')&&($('bMove').onclick=()=>startPlace(b.t,b));
     $('bSell')&&($('bSell').onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';t.classList.add('r');return}{const o=arObj(areaOfB(b));o.b=o.b.filter(x=>x!==b)}S.kk+=Math.floor(B.cost/2);buildOcc();closeSheet();hud();save()})});
 }
@@ -541,7 +541,7 @@ function hallTick(){if(!S.k)return;let ch=false;for(const b of S.k.b){if(b.t==='
 function collectZug(){if(!zugDa())return;S.k.zg=zugIdx();const n=150+S.lvl*15,[X,Y]=iso(1,2);addKK(n,X,Y-40);addXP(20,X,Y-40);snd('coin');
   if(Math.random()<.15){S.gold++;toast(`Güterzug abgeladen! Dabei: ${GKI} 1 goldener Kronkorken.`,3400)}else toast('Güterzug abgeladen! Der nächste kommt in 3 Stunden.',3000);
   emit('zug');hud();save()}
-function travel(to){if(!S.k||to===S.ar)return;const ov=$('tram');$('tramTx').textContent=to==='kalk'?'Linie 9 → Kalk':'Linie 9 → Schäl Sick';ov.hidden=false;ov.classList.remove('go');void ov.offsetWidth;ov.classList.add('go');snd('task');
+function travel(to){if(!S.k||to===S.ar)return;if(!built('sbahnhof'))return toast('Erst den Bahnhof für die Linie 9 bauen.');const ov=$('tram');$('tramTx').textContent=to==='kalk'?'Linie 9 → Kalk':'Linie 9 → Schäl Sick';ov.hidden=false;ov.classList.remove('go');void ov.offsetWidth;ov.classList.add('go');snd('task');
   setTimeout(()=>{S.ar=to;CPOS={};CARS=null;PL&&endPlace();buildOcc();centerHome();emit('travel');hud();save()},650);setTimeout(()=>{ov.hidden=true},1400)}
 function openChar(id){
   const C=CHR[id];

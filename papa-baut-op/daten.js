@@ -101,6 +101,7 @@ const AREAS={
  kalk:{n:'Kalk',rx:[4,11,17],ry:[5,12],rail:2,home:'bahnhof',deb:['schrott','reifen','kiste'],exp:700},
 };
 Object.assign(BLD,{
+ sbahnhof:{n:'Bahnhof Linie 9',s:2,cost:3000,lvl:10,inc:120,t:1800,xp:15,bt:600,max:1,txt:'Hier fährt die Linie 9 nach Kalk. Antippen und einsteigen.'},
  bahnhof:{n:'Bahnhof Kalk',s:2,inc:60,t:600,xp:4,lvl:0,cost:0,fix:1,ar:'kalk',txt:'Hier hält die Linie 9. Und manchmal der Güterzug.'},
  schornstein:{n:'Alter Schornstein',s:2,lvl:0,cost:0,fix:1,deko:1,bonus:0,ar:'kalk',txt:'Das Wahrzeichen der Fabrik. Opa Willi hat ihn 40 Jahre rauchen sehen.'},
  halle:{n:'Alte Halle',s:3,lvl:0,cost:0,fix:1,hall:1,ar:'kalk',txt:'Leer, kaputt, voller Tauben. Und voller Möglichkeiten.'},
@@ -134,8 +135,8 @@ Object.assign(CHR,{
   tasks:[['pause','Hofpause',300,40,8],['hausaufg','Hausaufgaben',1800,140,20,'schule'],['leseclub','Leseclub',7200,360,46,'schule']]},
 });
 QUESTS.push(
- {id:'linie9',by:'kalle',ch:2,t:'Linie 9 fährt wieder',lines:['Hast du schon gehört? Die Linie 9 fährt wieder! Bis nach Kalk.','Da drüben steht die alte Fabrik leer. Riesige Hallen, alles hinterm Bauzaun.','Fahr mal hin! Tipp oben rechts auf die Bahn.'],
-  goals:[{t:'travel',n:1,l:'Fahr mit der Linie 9 nach Kalk'}],rew:{kk:300,xp:50}},
+ {id:'linie9',by:'kalle',ch:2,t:'Linie 9 fährt wieder',lines:['Hast du schon gehört? Die Linie 9 fährt wieder! Bis nach Kalk.','Aber hier hält sie nur, wenn wir einen richtigen Bahnhof haben.','Bau einen Bahnhof, dann fahr mal rüber. Da drüben soll noch eine alte Fabrik leer stehen.'],
+  goals:[{t:'build',id:'sbahnhof',n:1,l:'Bau den Bahnhof für die Linie 9'},{t:'travel',n:1,l:'Fahr mit der Linie 9 nach Kalk'}],rew:{kk:600,xp:80}},
  {id:'willi',by:'willi',ch:2,t:'Opa Willi',lines:['Na, Jung? Willi mein Name. Ich hab hier 40 Jahre in der Fabrik geschafft.','Seit die zu ist, rostet alles vor sich hin.','Lass uns erst mal den Schrott wegräumen.'],
   goals:[{t:'clear',ar:'kalk',n:4,l:'Räum 4× Schrott in Kalk weg'}],rew:{kk:300,xp:40}},
  {id:'pommes',by:'willi',ch:2,t:'Rot-weiß',lines:['Wer schafft, muss essen.','Ohne Pommesbude läuft hier gar nix.'],

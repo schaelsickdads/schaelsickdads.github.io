@@ -159,4 +159,5 @@ Object.assign(ART,{
  bahn:`<rect x="1" y="5" width="18" height="11" rx="2.4" fill="#C82630" ${O}/>`+win(3,7,3.6,3.4)+win(8.2,7,3.6,3.4)+win(13.4,7,3.6,3.4)+`<rect x="1" y="12.4" width="18" height="1.2" fill="#fff"/><path d="M10 5V2M7 2h6" stroke="#333" stroke-width=".7"/><circle cx="5" cy="16.6" r="1.2" fill="#333"/><circle cx="15" cy="16.6" r="1.2" fill="#333"/>`,
  auto:`<ellipse cx="10" cy="17" rx="8" ry="1.4" fill="#0003"/><path d="M2 15v-4l3-1 2-3.4h6.4L16 10l2 1v4z" fill="$C" ${O}/><path d="M7.6 7.6h2.4v2.4H5.6zM11 7.6h2l1.8 2.4H11z" fill="#a8d8e8" ${O}/><circle cx="6" cy="15.4" r="1.7" fill="#2b2b2b" ${O}/><circle cx="14" cy="15.4" r="1.7" fill="#2b2b2b" ${O}/><rect x="17" y="11.4" width="1.2" height="1" fill="#ffe27a"/>`,
 });
+ART.sbahnhof=ART.bahnhof.replaceAll(BRICK,'#e9dcc0').replaceAll('#7a3022','#c9b994').replaceAll('#58646e','#2f6b4a').replace('>KALK<','>LINIE 9<').replace('font-size="3.4"','font-size="3"');
 const CAR_COLS=['#C82630','#58A0B8','#EFA33A','#f3ede2','#5fa83a'];
