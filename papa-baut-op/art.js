@@ -56,40 +56,97 @@ kiste:`<ellipse cx="10" cy="17" rx="7" ry="1.4" fill="#0003"/><path d="M4 10l6-2
 const KK_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 .8l1.5 1.1 1.8-.4.8 1.7 1.8.7-.2 1.8 1.2 1.4-.9 1.6.5 1.8-1.7.8-.5 1.8-1.8-.1-1.3 1.3-1.6-.9-1.6.9-1.3-1.3-1.8.1-.5-1.8-1.7-.8.5-1.8-.9-1.6 1.2-1.4-.2-1.8 1.8-.7.8-1.7 1.8.4z" fill="#EFA33A" stroke="#12121a" stroke-width=".9" stroke-linejoin="round"/><circle cx="10" cy="10" r="5" fill="#f7c65a" stroke="#cd6a2a" stroke-width=".8"/><path d="M7.6 8.4a3.2 3.2 0 0 1 3.4-1.8" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 
 // Figuren im Chibi-Stil: großer runder Kopf, große Augen mit Glanzpunkt, kurzer Körper
-function charSvg(d,crop){
+// pose: '' | 'blink' | 'w1' | 'w2' (Laufen) | 'wave' (Winken)
+function charSvg(d,crop,pose=''){
   const L='stroke="#3a2a22" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"';
   const k=d.kid,hc=d.hc;
+  const rot=(a,cx,cy)=>a?` transform="rotate(${a} ${cx} ${cy})"`:'';
+  const lg=pose==='w1'?14:pose==='w2'?-14:0, am=pose==='w1'?-22:pose==='w2'?22:0;
+  const ra=pose==='wave'?-150:-am;
   let back='';
   if(d.hair==='long')back=`<path d="M3.8 9c0-4.4 2.6-6.6 6.2-6.6s6.2 2.2 6.2 6.6v6.6h-2.8V10H6.6v5.6H3.8z" fill="${hc}" ${L}/>`;
   if(d.hair==='pony')back=`<path d="M15 6.4c3.4.2 3.8 4.6 1.8 7.4-.3-2.4-1-4-2.6-5z" fill="${hc}" ${L}/><circle cx="15.6" cy="6.6" r=".9" fill="#C82630"/>`;
-  const body=`<rect x="7" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/><rect x="10.3" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/>
-<ellipse cx="8.2" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/><ellipse cx="11.8" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/>
-<ellipse cx="5.2" cy="18.6" rx="1.25" ry="2.9" transform="rotate(16 5.2 18.6)" fill="${d.shirt}" ${L}/><ellipse cx="14.8" cy="18.6" rx="1.25" ry="2.9" transform="rotate(-16 14.8 18.6)" fill="${d.shirt}" ${L}/>
-<circle cx="4.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/>`+(d.cup?'':`<circle cx="15.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/>`)+
-`<path d="M6.2 15.4q3.8-1.4 7.6 0l1 7.4q-4.8 1.3-9.6 0z" fill="${d.shirt}" ${L}/>`+
+  if(d.hair==='braids')back=`<path d="M4 9c-1.6 2-1.4 4.6-.2 6.2M16 9c1.6 2 1.4 4.6.2 6.2" stroke="${hc}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="3.9" cy="15.6" r=".8" fill="#C82630"/><circle cx="16.1" cy="15.6" r=".8" fill="#C82630"/>`;
+  const legs=`<g${rot(lg,8.3,22.6)}><rect x="7" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/><ellipse cx="8.2" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/></g>
+<g${rot(-lg,11.7,22.6)}><rect x="10.3" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/><ellipse cx="11.8" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/></g>`;
+  const armL=`<g${rot(am,6,16.2)}><ellipse cx="5.2" cy="18.6" rx="1.25" ry="2.9" transform="rotate(16 5.2 18.6)" fill="${d.shirt}" ${L}/><circle cx="4.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/></g>`;
+  const armR=`<g${rot(ra,14,16.2)}><ellipse cx="14.8" cy="18.6" rx="1.25" ry="2.9" transform="rotate(-16 14.8 18.6)" fill="${d.shirt}" ${L}/>`+
+    (d.cup&&pose!=='wave'?`<rect x="14.4" y="19.4" width="2.4" height="2.8" rx=".4" fill="#fff" ${L}/><rect x="14.4" y="19.9" width="2.4" height=".8" fill="#58A0B8"/><circle cx="15.2" cy="22.3" r="1.05" fill="${d.skin}" ${L}/>`:`<circle cx="15.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/>`)+(d.tool&&pose!=='wave'?`<path d="M15.6 21.6l2 2.6" stroke="#8a8f96" stroke-width="1.1" stroke-linecap="round"/><rect x="16.8" y="23.2" width="2.2" height="1.3" rx=".3" fill="#C82630" ${L} transform="rotate(38 17.9 23.8)"/>`:'')+`</g>`;
+  const torso=`<path d="M6.2 15.4q3.8-1.4 7.6 0l1 7.4q-4.8 1.3-9.6 0z" fill="${d.shirt}" ${L}/>`+
 (d.belly?`<ellipse cx="10" cy="19.4" rx="4.4" ry="3.6" fill="${d.shirt}" ${L}/>`:'')+
 (d.stripe?`<path d="M6.3 18.2h7.4" stroke="${d.stripe}" stroke-width="1"/>`:'')+
+(d.overall?`<path d="M7.2 16.6h5.6l.8 6.3q-3.6 1-7.2 0z" fill="${d.overall}" ${L}/><path d="M7.6 16.6l-.6-1.2M12.4 16.6l.6-1.2" stroke="${d.overall}" stroke-width=".9"/><rect x="9" y="18.2" width="2" height="1.4" rx=".2" fill="#ffffff55"/>`:'')+
 (d.apron?`<path d="M7.4 17.4h5.2l.4 5.4H7z" fill="#fff" ${L}/><circle cx="10" cy="19.6" r=".7" fill="#f3d36b"/>`:'')+
-(d.whistle?`<path d="M8.2 15.2l1.8 2.6 1.8-2.6" stroke="#EFA33A" stroke-width=".5" fill="none"/><rect x="9.3" y="17.6" width="1.6" height="1.1" rx=".3" fill="#d8d8d8" ${L}/>`:'')+
-(d.cup?`<rect x="14.4" y="19.4" width="2.4" height="2.8" rx=".4" fill="#fff" ${L}/><rect x="14.4" y="19.9" width="2.4" height=".8" fill="#58A0B8"/><circle cx="15.2" cy="22.3" r="1.05" fill="${d.skin}" ${L}/>`:'');
+(d.harness?`<path d="M7 17l6 4M13 17l-6 4" stroke="${d.harness}" stroke-width=".8"/><circle cx="10" cy="19" r=".8" fill="#ccc" ${L}/>`:'')+
+(d.satchel?`<rect x="6.6" y="17" width="6.8" height="4.6" rx="1" fill="${d.satchel}" ${L}/><path d="M6.6 18.4h6.8" stroke="#3a2a22" stroke-width=".4"/>`:'')+
+(d.whistle?`<path d="M8.2 15.2l1.8 2.6 1.8-2.6" stroke="#EFA33A" stroke-width=".5" fill="none"/><rect x="9.3" y="17.6" width="1.6" height="1.1" rx=".3" fill="#d8d8d8" ${L}/>`:'');
   let head=`<circle cx="10" cy="9" r="6.2" fill="${d.skin}" ${L}/><ellipse cx="3.9" cy="9.6" rx=".9" ry="1.2" fill="${d.skin}" ${L}/><ellipse cx="16.1" cy="9.6" rx=".9" ry="1.2" fill="${d.skin}" ${L}/>`;
   if(d.beard)head+=`<path d="M4.3 10.2c.3 3.9 2.8 5.3 5.7 5.3s5.4-1.4 5.7-5.3c-.9 1.3-2.2 1.7-3.2 1.7-.6-.8-1.5-1.1-2.5-1.1s-1.9.3-2.5 1.1c-1 0-2.3-.4-3.2-1.7z" fill="${d.beard}" ${L}/>`;
   head+=`<circle cx="6.9" cy="11.4" r="1.05" fill="#f2949488"/><circle cx="13.1" cy="11.4" r="1.05" fill="#f2949488"/>`;
-  head+=`<ellipse cx="7.9" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><ellipse cx="12.1" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><circle cx="8.25" cy="9.05" r=".36" fill="#fff"/><circle cx="12.45" cy="9.05" r=".36" fill="#fff"/>`;
+  head+=pose==='blink'?`<path d="M7 9.6q.9.6 1.8 0M11.2 9.6q.9.6 1.8 0" stroke="#2a1d18" stroke-width=".6" fill="none" stroke-linecap="round"/>`:`<ellipse cx="7.9" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><ellipse cx="12.1" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><circle cx="8.25" cy="9.05" r=".36" fill="#fff"/><circle cx="12.45" cy="9.05" r=".36" fill="#fff"/>`;
   if(d.moustache)head+=`<path d="M8 11.6q1-.9 2 0q1-.9 2 0q-.6.9-2 .5-1.4.4-2-.5z" fill="${d.moustache}" ${L}/>`;
-  head+=d.moustache?`<path d="M9.2 12.8q.8.5 1.6 0" stroke="#7a3a2a" stroke-width=".5" fill="none" stroke-linecap="round"/>`:`<path d="M8.9 12q1.1.9 2.2 0" stroke="#7a3a2a" stroke-width=".55" fill="none" stroke-linecap="round"/>`;
+  const happy=pose==='wave';
+  head+=happy?`<path d="M8.7 12q1.3 1.4 2.6 0z" fill="#7a3a2a"/>`:d.moustache?`<path d="M9.2 12.8q.8.5 1.6 0" stroke="#7a3a2a" stroke-width=".5" fill="none" stroke-linecap="round"/>`:`<path d="M8.9 12q1.1.9 2.2 0" stroke="#7a3a2a" stroke-width=".55" fill="none" stroke-linecap="round"/>`;
   if(d.glasses)head+=`<circle cx="7.9" cy="9.5" r="1.9" fill="#ffffff22" stroke="#3a2a22" stroke-width=".45"/><circle cx="12.1" cy="9.5" r="1.9" fill="#ffffff22" stroke="#3a2a22" stroke-width=".45"/><path d="M9.8 9.4h.4" stroke="#3a2a22" stroke-width=".45"/>`;
   let hair='';
   switch(d.hair){
     case 'short':hair=`<path d="M3.9 8.8c-.5-4.2 2.4-6.4 6.1-6.4s6.6 2.2 6.1 6.4c-1-1.8-2.6-2.6-4-2.6-.4.8-1.4 1.2-2.4 1-1.6-.4-3.2.1-5.8 1.6z" fill="${hc}" ${L}/>`;break;
     case 'bun':hair=`<circle cx="10" cy="2.6" r="2" fill="${hc}" ${L}/><path d="M3.9 8.6c0-3.8 2.6-5.8 6.1-5.8s6.1 2 6.1 5.8c-1.6-1.6-3.6-2.2-6.1-2.2s-4.5.6-6.1 2.2z" fill="${hc}" ${L}/>`;break;
-    case 'long':case 'pony':hair=`<path d="M3.9 8.8c0-4 2.6-6.2 6.1-6.2s6.1 2.2 6.1 5.8c-3-.1-5.6-1.3-7-3.1-.8 1.6-2.6 3-5.2 3.5z" fill="${hc}" ${L}/>`;break;
+    case 'long':case 'pony':case 'braids':hair=`<path d="M3.9 8.8c0-4 2.6-6.2 6.1-6.2s6.1 2.2 6.1 5.8c-3-.1-5.6-1.3-7-3.1-.8 1.6-2.6 3-5.2 3.5z" fill="${hc}" ${L}/>`;break;
     case 'tuft':hair=`<path d="M9.4 3.1c-.6-1.6.8-2.6 1.8-1.8.8.6.2 1.8-.6 1.4" stroke="${hc}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;break;
     case 'cap':hair=`<path d="M3.9 7.4c0-3.4 2.6-5 6.1-5s6.1 1.6 6.1 5z" fill="${hc}" ${L}/><path d="M14 6.8h3.6c.6 0 .6 1.2 0 1.2H14z" fill="${hc}" ${L}/><circle cx="10" cy="2.6" r=".6" fill="${hc}" ${L}/>`;break;
+    case 'flatcap':hair=`<path d="M4.4 10q-.4-1.6.4-2.4M15.6 10q.4-1.6-.4-2.4" stroke="#e6e6e6" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M3.6 7.2c0-3 2.8-4.6 6.6-4.6 3.4 0 6.2 1.4 6.4 4z" fill="${hc}" ${L}/><path d="M3.4 7.2q6.6 1.4 13.6-.6l.4 1q-7.4 1.6-14.2 0z" fill="${hc}" ${L}/>`;break;
     case 'bald':hair=`<path d="M4.1 10q-.2-2 .8-2.8M15.9 10q.2-2-.8-2.8" stroke="${hc}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M7.4 4.6q1.2-.6 2.2-.4" stroke="#fff8" stroke-width=".7" fill="none" stroke-linecap="round"/>`;break;
   }
-  let s=back+body+head+hair;
+  let s=back+legs+armL+torso+armR+head+hair;
   if(k)s=`<g transform="translate(10 28.4) scale(.72) translate(-10 -28.4)">${s}</g>`;
-  const vb=crop?(k?'4.6 9 10.8 10.8':'2.4 1 15.2 15.2'):'0 0 20 30';
+  const vb=crop?(k?'4.6 9 10.8 10.8':'2.4 1 15.2 15.2'):'-3 -3 26 33';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${s}</svg>`;
 }
+
+// ===== Kalk: Fabrikgelände =====
+const BRICK='#b5523b',BRICK2='#9c4430';
+function bricks(x,y,w,h){let o='';for(let r=0;r<h;r+=1.6)o+=`<path d="M${x} ${y+r}h${w}" stroke="#7a3022" stroke-width=".25" opacity=".55"/>`;return o}
+// Halle 3x3 Felder (60x60). Zustand: 0 Ruine, 1 Dach neu, 2 Fenster & Wände, sonst fertig mit eigener Front
+function hallSvg(st,front=''){
+  let roof='';const teeth=[0,1,2,3,4];
+  if(st===0)roof=teeth.map(i=>i%2?`<path d="M${6+i*10} 24l4-9 6 9z" fill="#6b6f75" ${O} opacity=".9"/>`:`<path d="M${6+i*10} 24l10-13v13z" fill="#7d838b" ${O}/><path d="M${8+i*10} 22l5-6" stroke="#3a3f45" stroke-width="1"/>`).join('');
+  else roof=teeth.map(i=>`<path d="M${6+i*10} 24l10-12v12z" fill="${st===1?'#58646e':'#4f93ad'}" ${O}/><path d="M${16+i*10} 12v12" stroke="#12121a" stroke-width=".55"/><path d="M${7+i*10} 22.8l8-9.6" stroke="#ffffff55" stroke-width=".8"/>`).join('');
+  const wall=st===0?BRICK2:BRICK;
+  let wins='';for(let i=0;i<5;i++){const x=8+i*9.6;
+    wins+=st===0?`<rect x="${x}" y="30" width="6" height="9" fill="#3d2a22" ${O}/><path d="M${x} ${32}l6 3M${x} ${36}l6-2" stroke="#a0784f" stroke-width="1.3"/>`:
+      st===1?`<rect x="${x}" y="30" width="6" height="9" fill="#a0784f" ${O}/><path d="M${x} 33h6M${x} 36h6" stroke="#7a5a3a" stroke-width=".5"/>`:
+      `<path d="M${x} 39v-6a3 3 0 0 1 6 0v6z" fill="#a8d8e8" ${O}/><path d="M${x+3} 30v9M${x} 35h6" stroke="#f3ede2" stroke-width=".6"/>`}
+  const weeds=st===0?`<path d="M4 56l1-4 1 4M12 57l1.4-5 1 5M50 56l1-4 1.2 4M40 57l1-3 1 3" fill="#6b8f3a" ${O}/><path d="M2 55h56" stroke="#7a7a7a" stroke-width=".6" stroke-dasharray="2 1.4"/>`:'';
+  const door=front?'':`<rect x="25" y="44" width="10" height="13" fill="${st===0?'#5a4a3a':'#2f6b4a'}" ${O}/>`;
+  return `<ellipse cx="30" cy="56.4" rx="28" ry="3.6" fill="#0003"/>`+roof+`<rect x="4" y="24" width="52" height="33" fill="${wall}" ${O2}/>`+bricks(4.3,25,51.4,31)+
+   `<rect x="4" y="24" width="52" height="2.4" fill="${st===0?'#6b4a3a':'#c9c2b4'}" ${O}/>`+wins+door+(st>=2?`<rect x="4" y="42" width="52" height="1.4" fill="#c9c2b4"/>`:'')+weeds+front;
+}
+Object.assign(ART,{
+ halle0:hallSvg(0),halle1:hallSvg(1),halle2:hallSvg(2),
+ indoor:hallSvg(3,`<rect x="20" y="44" width="20" height="13" fill="#EFA33A" ${O}/><rect x="14" y="27" width="32" height="6.5" rx="1.5" fill="#fff" ${O}/><text x="30" y="32.2" font-size="4.6" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#C82630">TOBELAND</text><path d="M40 56q8-2 12-14" stroke="#58A0B8" stroke-width="3" fill="none"/><circle cx="12" cy="52" r="2" fill="#f6c945" ${O}/><circle cx="16" cy="53.4" r="2" fill="#C82630" ${O}/><circle cx="9" cy="54.6" r="2" fill="#58A0B8" ${O}/>`),
+ kletter:hallSvg(3,`<rect x="22" y="44" width="16" height="13" fill="#1f5e5b" ${O}/><rect x="12" y="27" width="36" height="6.5" rx="1.5" fill="#fff" ${O}/><text x="30" y="32.2" font-size="4.6" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#1f5e5b">KLETTERHALLE</text>`+[[8,46,'#C82630'],[13,50,'#f6c945'],[46,47,'#58A0B8'],[51,52,'#EFA33A'],[48,42,'#5fa83a'],[10,40,'#e48bb0']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${c}" ${O}/>`).join('')+`<path d="M44 24v20" stroke="#EFA33A" stroke-width=".8"/>`),
+ markt:hallSvg(3,`<rect x="12" y="27" width="36" height="6.5" rx="1.5" fill="#fff" ${O}/><text x="30" y="32.2" font-size="4.6" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#a8202a">MARKTHALLE</text>`+[6,22,38].map((x,i)=>`<path d="M${x} 46h16l-1.6 3.4H${x+1.6}z" fill="${['#C82630','#5fa83a','#EFA33A'][i]}" ${O}/><path d="M${x+4} 46v3.4M${x+8} 46v3.4M${x+12} 46v3.4" stroke="#fff" stroke-width="1"/><rect x="${x+1.6}" y="49.4" width="12.8" height="7.4" fill="#d7b98a" ${O}/><circle cx="${x+5}" cy="49" r="1.3" fill="#e24a3a"/><circle cx="${x+9}" cy="49" r="1.3" fill="#f3d36b"/><circle cx="${x+12}" cy="49" r="1.3" fill="#8fbf5f"/>`).join('')),
+ schule:hallSvg(3,`<rect x="24" y="44" width="12" height="13" fill="#4f93ad" ${O}/><rect x="16" y="27" width="28" height="6.5" rx="1.5" fill="#fff" ${O}/><text x="30" y="32.2" font-size="4.6" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#143446">SCHULE</text><circle cx="30" cy="19" r="4" fill="#fff" ${O}/><path d="M30 19v-2.6M30 19l2 1" stroke="#12121a" stroke-width=".7"/><path d="M4 57h52" stroke="#e6e0d0" stroke-width="1"/>`+[8,12,16,44,48,52].map(x=>`<path d="M${x} 57v-3" stroke="#e6e0d0" stroke-width="1.2"/>`).join('')+`<path d="M6 54h12M42 54h12" stroke="#e6e0d0" stroke-width=".8"/>`),
+ bau3:`<g opacity=".95"><path d="M6 57V14M20 57V14M34 57V14M48 57V14M6 22h42M6 34h42M6 46h42M6 22l14 12M34 34l14 12" stroke="#8a6f3c" stroke-width="1.1"/><rect x="5" y="21" width="44" height="1.6" fill="#d7b98a"/><rect x="5" y="33" width="44" height="1.6" fill="#d7b98a"/><path d="M52 57V4M38 4h18M54 4v9" stroke="#EFA33A" stroke-width="1.6"/><rect x="53" y="13" width="3" height="2.4" fill="#555"/></g>`,
+ bahnhof:`<ellipse cx="20" cy="37" rx="18" ry="2.8" fill="#0003"/><rect x="4" y="14" width="32" height="23" fill="${BRICK}" ${O2}/>`+bricks(4.3,15,31.4,21)+`<path d="M2 15L20 5l18 10z" fill="#58646e" ${O2}/><circle cx="20" cy="10.6" r="3" fill="#fff" ${O}/><path d="M20 10.6V9M20 10.6l1.4.8" stroke="#12121a" stroke-width=".6"/>
+<path d="M7 37v-8a3 3 0 0 1 6 0v8zM27 37v-8a3 3 0 0 1 6 0v8z" fill="#a8d8e8" ${O}/><rect x="16" y="26" width="8" height="11" fill="#143446" ${O}/><rect x="12" y="17.6" width="16" height="5" rx="1" fill="#fff" ${O}/><text x="20" y="21.4" font-size="3.4" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#C82630">KALK</text>
+<path d="M1 26h38l-2 3H3z" fill="#C82630" ${O}/><path d="M5 29v8M35 29v8" stroke="#333" stroke-width=".8"/>`,
+ schornstein:`<ellipse cx="20" cy="37.4" rx="10" ry="2.2" fill="#0003"/><rect x="11" y="30" width="18" height="7.6" fill="${BRICK2}" ${O}/><path d="M15 30L17 1h6l2 29z" fill="${BRICK}" ${O}/><path d="M16.2 12h7.6M15.6 20h8.8" stroke="#f3ede2" stroke-width="1.6"/><rect x="16.4" y="0" width="7.2" height="2.4" fill="#5a3a2a" ${O}/>`+bricks(15.4,3,9.2,26),
+ pommes:`<ellipse cx="10" cy="18.4" rx="8.4" ry="1.5" fill="#0003"/><rect x="3" y="8.6" width="14" height="9.8" fill="#f6e08a" ${O}/><path d="M2 8.6h16l-1.2 3H3.2z" fill="#C82630" ${O}/><path d="M5.4 8.6l-.3 3M8.2 8.6v3M11.8 8.6v3M14.6 8.6l.3 3" stroke="#fff" stroke-width=".9"/>`+win(4.4,12.4,7,4)+`<rect x="12.6" y="12.4" width="3.2" height="5.9" fill="#7a4a24" ${O}/><path d="M6.2 1.4l.6 4.6M8 1l.4 5M9.8 1.2l.2 4.8M11.6 1.4l-.2 4.6M13.4 1.8l-.6 4.2" stroke="#f3c13a" stroke-width="1.2" stroke-linecap="round"/><path d="M5.4 4.4h9l-1 4h-7z" fill="#C82630" ${O}/><circle cx="10" cy="6.2" r=".8" fill="#fff"/>`,
+ werkstatt:`<ellipse cx="10" cy="18.4" rx="8.4" ry="1.5" fill="#0003"/><rect x="2.6" y="7.4" width="14.8" height="11" fill="#8a96a0" ${O}/><path d="M2 7.6l8-4 8 4z" fill="#58646e" ${O}/><rect x="4.4" y="10" width="8" height="8.4" fill="#d7d3c8" ${O}/>`+[11.4,13.2,15,16.8].map(y=>`<path d="M4.4 ${y}h8" stroke="#8a8f96" stroke-width=".5"/>`).join('')+win(13.6,10,2.6,3)+`<path d="M14 14.6l2.6 2.6M16.6 14.6L14 17.2" stroke="#C82630" stroke-width="1"/><rect x="5" y="5.2" width="10" height="2.4" rx=".5" fill="#EFA33A" ${O}/><text x="10" y="7" font-size="1.9" text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#12121a">WERKSTATT</text>`,
+ kalkwohn:`<ellipse cx="10" cy="18.4" rx="8.4" ry="1.5" fill="#0003"/><rect x="4.4" y="5" width="11.2" height="13.4" fill="$W" ${O}/>`+bricks(4.6,6,10.8,12)+`<path d="M3.6 5.4L10 1.4l6.4 4z" fill="$R" ${O}/>`+win(5.8,7.4,2.8,3)+win(11.4,7.4,2.8,3)+win(5.8,12,2.8,3)+`<rect x="11.4" y="12.4" width="2.8" height="6" fill="#2f6b4a" ${O}/><rect x="5.2" y="10.6" width="3.6" height=".9" fill="#5fa83a"/><circle cx="6" cy="10.4" r=".6" fill="#C82630"/><circle cx="8" cy="10.4" r=".6" fill="#f3d36b"/>`,
+ bolz:`<rect x="1" y="9" width="38" height="29" rx="2" fill="#6cbf4a" ${O2}/>`+[0,1,2,3,4,5].map(i=>`<rect x="${2+i*6}" y="10" width="3" height="27" fill="#ffffff14"/>`).join('')+`<rect x="4" y="12" width="32" height="23" fill="none" stroke="#fff" stroke-width=".8"/><path d="M20 12v23" stroke="#fff" stroke-width=".8"/><circle cx="20" cy="23.5" r="4" fill="none" stroke="#fff" stroke-width=".8"/>
+<path d="M4 19h3v9H4M36 19h-3v9h3" fill="none" stroke="#fff" stroke-width=".9"/><circle cx="25" cy="27" r="1.4" fill="#fff" ${O}/><path d="M1 9V4h38v5" fill="none" stroke="#7a7f86" stroke-width=".7"/>`+[1,7,13,19,25,31,39].map(x=>`<path d="M${x} 9V4" stroke="#7a7f86" stroke-width=".9"/>`).join(''),
+ buehne:`<ellipse cx="20" cy="37" rx="18" ry="2.8" fill="#0003"/><rect x="3" y="26" width="34" height="11" fill="#6b4423" ${O2}/><path d="M3 29h34M3 33h34" stroke="#4a2f1e" stroke-width=".6"/><rect x="4" y="8" width="2" height="18" fill="#333" ${O}/><rect x="34" y="8" width="2" height="18" fill="#333" ${O}/><path d="M4 8h32" stroke="#333" stroke-width="2"/>
+<path d="M6 10q14 8 28 0" stroke="#C82630" stroke-width="1.6" fill="none"/>`+[8,12,16,20,24,28,32].map((x,i)=>`<path d="M${x} ${10+Math.sin(i/6*Math.PI)*3.4}l1.4 3h-2.8z" fill="${['#EFA33A','#58A0B8','#C82630','#f3d36b'][i%4]}"/>`).join('')+`<circle cx="9" cy="11" r="1.6" fill="#ffe27a" ${O}/><circle cx="31" cy="11" r="1.6" fill="#ffe27a" ${O}/><rect x="17" y="20" width="1.4" height="6" fill="#333"/><circle cx="17.7" cy="19.6" r="1" fill="#555"/><rect x="24" y="21" width="5" height="5" fill="#2b2b2b" ${O}/><circle cx="26.5" cy="23.5" r="1.6" fill="#555"/>`,
+ lore:`<ellipse cx="10" cy="18" rx="7" ry="1.3" fill="#0003"/><path d="M3 9h14l-2 7H5z" fill="#7d838b" ${O}/><path d="M3 9h14" stroke="#555" stroke-width="1"/><circle cx="6.4" cy="17" r="1.4" fill="#333" ${O}/><circle cx="13.6" cy="17" r="1.4" fill="#333" ${O}/>`+[[6,7,'#C82630'],[9,6,'#f3d36b'],[12,7,'#e48bb0'],[14,8,'#58A0B8'],[7.6,8.4,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${c}" ${O}/>`).join('')+`<path d="M5 8.6q5-3 10 0" stroke="#3f9147" stroke-width="1" fill="none"/>`,
+ kran:`<ellipse cx="10" cy="18.4" rx="6" ry="1.2" fill="#0003"/><path d="M7 18.4l1.6-12h2.8l1.6 12z" fill="none" stroke="#e6563a" stroke-width="1"/><path d="M7.6 14h4.8M8.2 10h3.6M7.2 18.4l4.4-4.4M12.8 18.4l-4.4-4.4" stroke="#e6563a" stroke-width=".6"/><rect x="7.4" y="3.6" width="5.2" height="3" fill="#e6563a" ${O}/><path d="M12.6 4.6L19 2.6M12.6 6l6.4-3.4" stroke="#e6563a" stroke-width=".9"/><path d="M18.4 2.8v5" stroke="#333" stroke-width=".4"/><rect x="17.4" y="7.8" width="2" height="1.6" fill="#EFA33A" ${O}/><rect x="8.6" y="4.2" width="1.6" height="1.4" fill="#a8d8e8"/>`,
+ schrott:`<ellipse cx="10" cy="16" rx="8" ry="2" fill="#0003"/><path d="M3 16l3-5 4 2 3-4 4 7z" fill="#8a8f96" ${O}/><path d="M6 11l1 5M10 13l1 3M13 9l-.4 7" stroke="#5a5f66" stroke-width=".6"/><rect x="11" y="12.4" width="5" height="2.2" fill="#a0612f" ${O} transform="rotate(-20 13 13)"/><circle cx="6" cy="14.4" r="1.2" fill="none" stroke="#555" stroke-width=".7"/>`,
+ reifen:`<ellipse cx="10" cy="16.4" rx="7" ry="1.6" fill="#0003"/><ellipse cx="10" cy="14.6" rx="6" ry="2.2" fill="#2b2b2b" ${O}/><ellipse cx="10" cy="14.6" rx="2.6" ry=".9" fill="#7a7a7a"/><ellipse cx="10" cy="11.6" rx="5.6" ry="2" fill="#333" ${O}/><ellipse cx="10" cy="11.6" rx="2.4" ry=".8" fill="#8a8a8a"/><path d="M14.6 9.4l1.6-3" stroke="#6b8f3a" stroke-width=".8"/>`,
+ wagon:`<rect x="1" y="7" width="18" height="9" fill="#7a3a2a" ${O}/><path d="M1 10h18M1 13h18" stroke="#5a2a1e" stroke-width=".5"/><rect x="3" y="4.6" width="14" height="2.6" fill="#a0612f" ${O}/><circle cx="5" cy="17" r="1.6" fill="#333" ${O}/><circle cx="15" cy="17" r="1.6" fill="#333" ${O}/>`,
+ lok:`<rect x="1" y="6" width="18" height="10" rx="1" fill="#2f6b4a" ${O}/><rect x="11" y="2.6" width="7" height="6" fill="#2f6b4a" ${O}/>`+win(12.4,3.8,4,2.6)+`<rect x="3" y="3" width="2.4" height="3" fill="#333"/><path d="M1 12h18" stroke="#f3d36b" stroke-width="1"/><circle cx="5" cy="17" r="1.6" fill="#333" ${O}/><circle cx="15" cy="17" r="1.6" fill="#333" ${O}/>`,
+ bahn:`<rect x="1" y="5" width="18" height="11" rx="2.4" fill="#C82630" ${O}/>`+win(3,7,3.6,3.4)+win(8.2,7,3.6,3.4)+win(13.4,7,3.6,3.4)+`<rect x="1" y="12.4" width="18" height="1.2" fill="#fff"/><path d="M10 5V2M7 2h6" stroke="#333" stroke-width=".7"/><circle cx="5" cy="16.6" r="1.2" fill="#333"/><circle cx="15" cy="16.6" r="1.2" fill="#333"/>`,
+ auto:`<ellipse cx="10" cy="17" rx="8" ry="1.4" fill="#0003"/><path d="M2 15v-4l3-1 2-3.4h6.4L16 10l2 1v4z" fill="$C" ${O}/><path d="M7.6 7.6h2.4v2.4H5.6zM11 7.6h2l1.8 2.4H11z" fill="#a8d8e8" ${O}/><circle cx="6" cy="15.4" r="1.7" fill="#2b2b2b" ${O}/><circle cx="14" cy="15.4" r="1.7" fill="#2b2b2b" ${O}/><rect x="17" y="11.4" width="1.2" height="1" fill="#ffe27a"/>`,
+});
+const CAR_COLS=['#C82630','#58A0B8','#EFA33A','#f3ede2','#5fa83a'];

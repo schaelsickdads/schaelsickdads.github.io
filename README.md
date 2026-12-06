@@ -39,4 +39,5 @@ Leer gelassen wählt der Absender den Chat selbst (Fabian oder Gruppe).
 `/papa-baut-op/` ist ein Aufbauspiel nach dem Springfield-Prinzip: Nach dem Hochwasser die Schäl Sick wieder aufbauen, Leute auf Echtzeit-Aufgaben schicken, Gebäude einsammeln, Land freikaufen, andere Papas über ihren Nachbarn-Link besuchen.
 - `daten.js`: Gebäude, Leute, Aufgaben und Story (Zahlen hier anpassen).
 - `art.js`: Grafiken als SVG. `spiel.js`: Spiel-Logik.
-- Spielstand nur im Browser (localStorage), Umzug aufs neue Handy per Sicherungscode im Menü. Im Dezember gibt es Schnee und das Advent-Event.
+- Kapitel 2 „Kalk“: eigene Karte, erreichbar mit der Linie 9 (Knopf oben rechts). Vier alte Fabrikhallen werden in je 3 Bauphasen umgebaut (`HALLS` in `daten.js`), alle 3 Stunden hält ein Güterzug für 30 Minuten.
+- Spielstand nur im Browser (localStorage), Umzug aufs neue Handy per Sicherungscode im Menü. Im Dezember gibt es Schnee und das Advent-Event, abends gehen die Lichter an.
