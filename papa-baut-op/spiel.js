@@ -157,7 +157,7 @@ function emit(type,o={}){
   qCheck();
 }
 function qActivate(id,silent){if(S.q.d.includes(id)||S.q.a.some(a=>a.id===id))return;S.q.a.push({id,p:[]});const q=QBY[id];
-  if(q.ch===2&&!S.k){S.k=freshKalk();S.c.willi=S.c.willi||{};toast('Neu: Bau einen Bahnhof für die Linie 9!',4000)}
+  if(q.ch===2&&!S.k){S.k=freshKalk();toast('Neu: Bau einen Bahnhof für die Linie 9!',4000)}
   if(!silent)queue(done=>say(q.by,q.lines,done))}
 function qCheck(){
   let changed=false;
@@ -542,7 +542,7 @@ function collectZug(){if(!zugDa())return;S.k.zg=zugIdx();const n=150+S.lvl*15,[X
   if(Math.random()<.15){S.gold++;toast(`Güterzug abgeladen! Dabei: ${GKI} 1 goldener Kronkorken.`,3400)}else toast('Güterzug abgeladen! Der nächste kommt in 3 Stunden.',3000);
   emit('zug');hud();save()}
 function travel(to){if(!S.k||to===S.ar)return;if(!built('sbahnhof'))return toast('Erst den Bahnhof für die Linie 9 bauen.');const ov=$('tram');$('tramTx').textContent=to==='kalk'?'Linie 9 → Kalk':'Linie 9 → Schäl Sick';ov.hidden=false;ov.classList.remove('go');void ov.offsetWidth;ov.classList.add('go');snd('task');
-  setTimeout(()=>{S.ar=to;CPOS={};CARS=null;PL&&endPlace();buildOcc();centerHome();emit('travel');hud();save()},650);setTimeout(()=>{ov.hidden=true},1400)}
+  setTimeout(()=>{if(to==='kalk'&&!S.k.seen){S.k.seen=1;S.c.willi=S.c.willi||{}}S.ar=to;CPOS={};CARS=null;PL&&endPlace();buildOcc();centerHome();emit('travel');hud();save()},650);setTimeout(()=>{ov.hidden=true},1400)}
 function openChar(id){
   const C=CHR[id];
   const draw=()=>{const c=S.c[id],tn=now();
@@ -562,7 +562,7 @@ function openChar(id){
     if(k==='b'){const tk=taskOf(id,c.task);$('cLeft').textContent=clock(c.end-now());$('cBar').style.width=(100-(c.end-now())/(tk[2]*10))+'%';su&&su()}};
 }
 function openPeople(){
-  const ids=Object.keys(S.c);const locked=Object.keys(CHR).filter(id=>!S.c[id]);
+  const ids=Object.keys(S.c);const locked=Object.keys(CHR).filter(id=>!S.c[id]&&(CHR[id].ar!=='kalk'||S.k&&S.k.seen));
   const draw=()=>ids.map(id=>{const c=S.c[id],tn=now();let st,go='';
     if(!c.task){st='Hat nichts zu tun';go='Losschicken ▸'}else if(tn>=c.end){st='Fertig!';go=`<span style="color:#5fa83a">Einsammeln ✓</span>`}else{const tk=taskOf(id,c.task);st=`${tk[1]} · noch ${clock(c.end-tn)}`}
     return `<button class="row" data-c="${id}"><img class="pt" src="${cURL(id)}" alt=""><div class="tx"><b>${esc(pname(id))}</b><small data-s="${id}">${esc(st)}</small></div><div class="go">${go}</div></button>`}).join('')+
@@ -684,7 +684,8 @@ let PENDING=null;
 (function init(){
   const m=location.hash.match(/nachbar=([^&]+)/);if(m){PENDING=m[1];history.replaceState(null,'',location.pathname)}
   S=load();
-  if(S){if(S.gold==null)S.gold=2;if(S.kf==null)S.kf=0;if(!S.ar||!S.k)S.ar='sick';for(const k in S.deb){const i=+k;if(isRoad(i%N,(i/N)|0,AREAS.sick))delete S.deb[k]}
+  if(S){if(S.k&&!S.k.seen){if(S.ar==='kalk')S.k.seen=1;else if(S.c.willi&&!S.c.willi.task)delete S.c.willi}
+    if(S.gold==null)S.gold=2;if(S.kf==null)S.kf=0;if(!S.ar||!S.k)S.ar='sick';for(const k in S.deb){const i=+k;if(isRoad(i%N,(i/N)|0,AREAS.sick))delete S.deb[k]}
     // Willkommen zurück
     const away=now()-(S.last||now());
     let fin=0;for(const b of allB())if(!b.f&&now()>=b.bd)fin++;
