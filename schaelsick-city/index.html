@@ -234,6 +234,21 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
 #fsSheet .panel{box-shadow:none}
 @media(prefers-reduced-motion:reduce){#fsToast div,#fsSheet .in{animation:none}}
 #fsSide #drag{display:none}
+ #region{position:fixed;inset:0;z-index:50;background:#8fbf5f;display:flex;flex-direction:column}
+#region .rTop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--navy);color:#fff;border-bottom:3px solid var(--ink)}
+#region .rTop b{font:400 22px/1.1 "Lilita One",Rubik,sans-serif;color:var(--orange);display:block}#region .rTop small{font-size:13px;opacity:.9}
+#region .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--cream2);border:2px solid var(--ink);font-size:18px;font-weight:700;cursor:pointer;flex:none}
+#rSvg{flex:1;width:100%;min-height:0;touch-action:none;display:block;cursor:grab}
+#rSvg .rd{stroke:#143446;stroke-width:6;cursor:pointer;transition:fill .2s}
+#rSvg .rd.own{fill:#b9dc8a}#rSvg .rd.cur{fill:#EFA33A;stroke-width:9}
+#rSvg .rd.can{fill:#F5EBD7;stroke:#CD6A2A;stroke-dasharray:22 14;stroke-width:7}
+#rSvg .rd.lock{fill:#d6cfbf;stroke:#8a8476}
+#rSvg .rd.sel{stroke:#C82630;stroke-width:14;stroke-dasharray:none}
+#rSvg .rl{font:400 40px "Lilita One",Rubik,sans-serif;text-anchor:middle;fill:#143446;paint-order:stroke;stroke:#fff;stroke-width:8px;pointer-events:none}
+#rSvg .rl.o{fill:#0e2636}#rSvg .rs{font:700 30px Rubik,sans-serif}#rSvg .rn{fill:#CD6A2A}#rSvg .rlL{fill:#5b5650;font-size:60px}
+#rCard{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:var(--cream);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;max-width:560px;margin:0 auto}
+#rCard b{font:400 22px/1.1 "Lilita One",Rubik,sans-serif;color:var(--navy);grid-column:1}#rCard small{grid-column:1;font-size:13.5px;color:#4a4a55}
+#rCard .btn{grid-column:2;grid-row:1/3;white-space:nowrap}
 .ov{position:fixed;inset:0;background:#0e2636cc;display:none;place-items:center;padding:20px;z-index:60}
 .ov.show{display:grid}
 .ov>div{background:var(--cream);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--orange);border-radius:18px;padding:24px;max-width:420px;text-align:center;color:var(--navy)}
@@ -248,11 +263,12 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
     <div class="st"><small>Kasse</small><b id="sMoney">5.000 €</b></div>
     <div class="st"><small>Einwohner</small><b id="sPop">0</b></div>
     <div class="st"><small>Laune</small><b id="sHappy">50 %</b></div>
-    <div class="st"><small>Monat</small><b id="sDate">Jan 27</b></div>
+    <div class="st"><small>Datum</small><b id="sDate">1. Jan 27</b></div>
     <button class="st stb" id="sKranz"><small>Kölschkranz</small><b><span id="kranzMini"></span><span id="sKranzN">0/11</span></b></button>
     <button class="st stb" id="sKK"><small>Kronkorken</small><b id="sKKN">0</b></button>
   </div>
   <div class="boardbox">
+    <button class="btn fsgo" id="mapGo">Schäl-Sick-Karte: Veedel freischalten</button>
     <button class="btn on fsgo" id="fsGo">Im Spielmodus öffnen – Karte wischen, zoomen, bauen</button>
     <div id="chbar" hidden><div><b id="chT"></b><small id="chTxt"></small></div><button class="spd" id="chBack">Zurück</button></div>
     <div class="tabs" id="tabs"></div>
@@ -279,7 +295,7 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
       <p class="hint" id="jobs" style="margin:6px 0 0"></p>
       <div class="row" style="margin-top:4px"><span style="font-size:14px">Steuer <b id="taxV">9 %</b></span><input id="tax" type="range" min="4" max="16" value="9" aria-label="Steuersatz"></div>
       <div class="row">
-        <button class="btn" data-sp="0">Pause</button><button class="btn on" data-sp="1">Normal</button><button class="btn" data-sp="3">Schnell</button>
+        <button class="btn" data-sp="0">Pause</button><button class="btn on" data-sp="1">1×</button><button class="btn" data-sp="2">2×</button><button class="btn" data-sp="3">3×</button>
         <button class="btn" id="reset" style="margin-left:auto">Neues Spiel</button>
       </div>
       <div class="row"><button class="btn on" id="share">Veedel teilen</button><button class="btn on" id="story">Story-Bild</button></div>
@@ -293,6 +309,9 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
     </div>
   </div>
 </div>
+<div id="region" hidden><div class="rTop"><div><b>Schäl-Sick-Karte</b><small id="rInfo"></small></div><button class="x" id="rX" aria-label="Schließen">✕</button></div>
+  <svg id="rSvg" aria-label="Karte der rechtsrheinischen Veedel"></svg>
+  <div id="rCard" hidden></div></div>
 <div id="fs" hidden>
   <div id="fsView"><div id="fsCam"></div></div>
   <div id="fsTop">
@@ -303,7 +322,7 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
     <div id="fsMid"></div>
     <div id="fsSide"></div>
   </div>
-  <nav id="fsBar"><button class="main" data-fs="bauen"><span>🏗️</span>Bauen</button><button data-fs="att"><span>🏆</span>Ziele</button><button data-fs="spiele"><span>🎯</span>Spiele</button><button data-fs="log"><span>📣</span>Neues</button><button data-fs="stadt"><span>☰</span>Menü</button></nav>
+  <nav id="fsBar"><button class="main" data-fs="bauen"><span>🏗️</span>Bauen</button><button data-fs="att"><span>🏆</span>Ziele</button><button data-fs="spiele"><span>🎯</span>Spiele</button><button data-fs="karte"><span>🗺️</span>Karte</button><button data-fs="stadt"><span>☰</span>Menü</button></nav>
   <div id="fsPlace" hidden><button class="rb dr" id="fsDrag" aria-pressed="false" aria-label="Ziehen">✏️</button><div class="tx" id="fsPTx"></div><button class="rb ok" id="fsDone" aria-label="Fertig">✓</button></div>
   <div id="fsToast"></div>
   <div id="fsSheet" hidden><div class="in"><button class="x" id="fsX" aria-label="Schließen">✕</button><div id="fsShc"></div></div></div>
@@ -315,6 +334,8 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
 {
 const W=14,H=16;
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const CAL=n=>new Date(2027,0,1+n);const mon=()=>CAL(S.m).getMonth();const dom=()=>CAL(S.m).getDate();
+const dateStr=()=>{const d=CAL(S.m);return d.getDate()+'. '+MON[d.getMonth()]+' '+String(d.getFullYear()).slice(2)};
 const TOOLS=[
  {id:'info',n:'Info',p:0},{id:'road',n:'Straße',p:10},{id:'R',n:'Wohnen',p:40},{id:'C',n:'Büdchen & Läden',p:60},
  {id:'I',n:'Industrie',p:80},{id:'park',n:'Spielplatz',p:120},{id:'kita',n:'Kita',p:350},
@@ -328,10 +349,10 @@ const EFF={
  I:{k:'Viele Jobs · Lärm −15',r:2,v:-15,l:'Industrie bringt die meisten Jobs, macht aber Lärm: Häuser bis 2 Felder entfernt verlieren 15 Wohnqualität. Lieber etwas abseits bauen.'},
  park:{k:'Wohnqualität +8',r:2,v:8,l:'Spielplätze machen Familien glücklich: +8 Wohnqualität für Häuser bis 2 Felder entfernt (zwei Spielplätze zählen doppelt).'},
  kita:{k:'+12 · Altbau-Pflicht',r:3,v:12,l:'Kitas geben +12 Wohnqualität im Umkreis von 3 Feldern. Ohne Kita in der Nähe wachsen Häuser nicht zum Altbau (Stufe 3).'},
- brau:{k:'+6 · bringt Geld',r:3,v:6,l:'Das Brauhaus bringt jeden Monat Geld in die Kasse und +6 Wohnqualität im Umkreis von 3 Feldern.'},
+ brau:{k:'+6 · bringt Geld',r:3,v:6,l:'Das Brauhaus bringt jeden Tag Geld in die Kasse und +6 Wohnqualität im Umkreis von 3 Feldern.'},
  papa:{k:'+15 im großen Umkreis',r:4,v:15,l:'Der Papa-Treff ist der stärkste Laune-Macher: +15 Wohnqualität bis 4 Felder entfernt. Kostet etwas Unterhalt.'},
  walk:{k:'Wohnqualität +6',r:3,v:6,l:'Die Kinderwagen-Runde der Walking Dads: +6 Wohnqualität bis 3 Felder entfernt. Tipp mit „Info“ drauf führt zum echten Runden-Planer.'},
- floh:{k:'+5 · bringt Geld',r:2,v:5,l:'Der Hammer-Deals-Flohmarkt bringt jeden Monat Standgeld und +5 Wohnqualität bis 2 Felder entfernt. Mit „Info“ geht es zur echten Tauschbörse.'},
+ floh:{k:'+5 · bringt Geld',r:2,v:5,l:'Der Hammer-Deals-Flohmarkt bringt jeden Tag Standgeld und +5 Wohnqualität bis 2 Felder entfernt. Mit „Info“ geht es zur echten Tauschbörse.'},
  cafe:{k:'Wohnqualität +10',r:2,v:10,l:'Ein Kindercafé für den Papa-Frühschoppen: +10 Wohnqualität bis 2 Felder entfernt und ein paar Euro Umsatz.'},
  kvb:{k:'Verbindet Veedel',r:3,v:5,l:'Eine KVB-Haltestelle mit Straßenanschluss verbindet ihr Veedel mit allen anderen Veedeln, die auch eine haben. Jedes verbundene Veedel bringt mehr Pendler und Fahrgeld. Dazu +5 Wohnqualität bis 3 Felder.'},
  deich:{k:'Schutz vor Hochwasser',l:'Ein Deich direkt am Ufer schützt seine Reihe vor Rhein-Hochwasser.'},
@@ -350,7 +371,20 @@ const VD={
  duennwald:{n:'Dünnwald',need:800,entry:[6,15],trees:.25,east:1,tag:'Wald, Wild und Freibad'},
  troisdorf:{n:'Troisdorf',need:1000,entry:[0,9],trees:.14,tag:'Bonus-Veedel an der Sieg'},
  lohmar:{n:'Lohmar',need:1300,entry:[0,4],trees:.26,east:1,tag:'Bonus-Veedel im Grünen'}};
-const VO=Object.keys(VD);
+const GEO={"w":2602,"h":2939,"d":[{"id":"flittard","n":"Flittard","d":"M610 255 579 250 574 272 533 285 534 290 481 318 490 324 493 344 484 345 488 369 431 363 409 373 386 363 370 373 342 377 342 356 317 343 258 461 251 498 253 540 317 537 335 581 354 576 356 569 380 583 402 586 399 577 410 583 437 580 441 586 463 573 522 562 516 524 520 522 521 530 549 544 600 544 614 399 597 258Z","cx":446,"cy":418,"river":true,"nb":["duennwald","hoehenhaus","stammheim"],"km2":7.7},{"id":"dellbrueck","n":"Dellbrück","d":"M987 570 942 586 860 651 894 728 893 740 881 744 883 752 896 770 900 768 908 776 929 825 938 823 945 857 950 864 965 857 974 862 910 922 924 944 947 919 964 962 994 937 1015 1010 1048 996 1048 987 1073 972 1078 981 1117 965 1129 956 1127 950 1159 936 1160 924 1179 906 1199 900 1223 854 1222 831 1213 799 1210 802 1195 776 1188 777 1187 757 1193 734 1216 710 1213 704 1192 706 1187 698 1172 694 1186 690 1194 674 1189 660 1142 650 1131 659 1131 633 1104 635 1085 625 998 616 1004 596Z","cx":1060,"cy":790,"river":false,"nb":["brueck","duennwald","hoehenhaus","holweide","merheim"],"km2":9.9},{"id":"brueck","n":"Brück","d":"M1015 1010 994 937 969 952 937 1006 919 1010 917 1076 952 1131 959 1129 968 1138 966 1156 994 1204 1043 1266 1074 1289 1072 1284 1135 1246 1156 1244 1159 1237 1206 1218 1210 1203 1269 1161 1277 1146 1288 1140 1294 1126 1220 1068 1201 1062 1188 1032 1201 1041 1210 1039 1208 1029 1183 1016 1187 1002 1164 996 1128 970 1121 972 1117 965 1078 981 1073 972 1048 987 1047 996Z","cx":1107,"cy":1114,"river":false,"nb":["dellbrueck","merheim","neubrueck","rath-heumar"],"km2":7.4},{"id":"urbach","n":"Urbach","d":"M1167 1724 1090 1725 1073 1730 1077 1746 1034 1749 1034 1756 1026 1760 1031 1765 1029 1813 1017 1812 1011 1834 1013 1852 993 1861 1007 1898 1082 1876 1081 1872 1092 1873 1092 1867 1097 1872 1117 1866 1181 1867 1172 1746Z","cx":1104,"cy":1810,"river":false,"nb":["eil","elsdorf","grengel","porz"],"km2":2.3},{"id":"duennwald","n":"Dünnwald","d":"M919 290 816 287 804 266 770 298 693 304 666 323 653 303 623 307 614 284 598 274 614 420 600 544 699 521 705 557 730 592 777 541 794 557 816 556 829 584 846 580 861 650 942 586 982 571 1023 504 1044 488 1048 478 1013 441 947 353 997 311 994 297 955 289 925 304Z","cx":820,"cy":458,"river":false,"nb":["dellbrueck","flittard","hoehenhaus","stammheim"],"km2":10.8},{"id":"neubrueck","n":"Neubrück","d":"M969 1140 953 1132 948 1135 951 1140 938 1144 907 1186 897 1229 872 1248 895 1284 939 1298 943 1287 957 1289 955 1274 963 1258 963 1239 1008 1220 974 1173 966 1154Z","cx":951,"cy":1213,"river":false,"nb":["brueck","merheim","ostheim","rath-heumar"],"km2":1.1},{"id":"elsdorf","n":"Elsdorf","d":"M1181 1867 1117 1866 1097 1872 1092 1867 1092 1873 1081 1872 1082 1876 1007 1898 1037 1978 1102 1981 1102 1972 1135 1971 1136 1992 1188 1994Z","cx":1101,"cy":1927,"river":false,"nb":["grengel","porz","urbach","wahn","wahnheide","zuendorf"],"km2":1.7},{"id":"hoehenhaus","n":"Höhenhaus","d":"M705 557 699 521 600 544 597 586 617 663 639 697 695 756 712 787 892 736 856 639 846 580 830 584 816 556 794 557 777 541 730 592 724 591 723 578Z","cx":737,"cy":654,"river":false,"nb":["buchheim","dellbrueck","duennwald","flittard","holweide","muelheim","stammheim"],"km2":5.0},{"id":"lind","n":"Lind","d":"M1277 2090 1277 2118 1241 2115 1216 2135 1199 2139 1199 2155 1177 2148 1130 2175 1215 2286 1254 2259 1287 2251 1305 2238 1310 2206 1353 2171 1339 2145 1329 2145 1329 2135 1323 2134 1314 2115 1300 2113 1299 2097Z","cx":1236,"cy":2187,"river":false,"nb":["grengel","libur","troisdorf","wahn","wahnheide"],"km2":2.2},{"id":"rath-heumar","n":"Rath/Heumar","d":"M1507 1088 1493 1094 1490 1103 1482 1098 1473 1108 1462 1107 1438 1123 1433 1118 1423 1123 1417 1117 1387 1118 1374 1109 1355 1114 1335 1111 1337 1143 1319 1154 1309 1124 1294 1134 1292 1130 1274 1157 1209 1203 1206 1218 1159 1237 1156 1244 1135 1246 1072 1284 1074 1289 1043 1266 1008 1220 963 1239 963 1258 955 1274 957 1289 943 1287 939 1298 930 1294 924 1309 938 1338 929 1362 942 1362 958 1391 952 1405 940 1406 942 1426 980 1424 1000 1438 1039 1494 1087 1493 1088 1456 1130 1445 1135 1438 1207 1453 1202 1384 1254 1383 1284 1373 1333 1387 1407 1392 1495 1384 1495 1353 1473 1300 1495 1247 1534 1110 1529 1093 1519 1097Z","cx":1214,"cy":1291,"river":false,"nb":["brueck","eil","gremberghoven","neubrueck","ostheim"],"km2":12.8},{"id":"buchforst","n":"Buchforst","d":"M605 1038 600 998 588 992 576 1003 551 1008 511 1000 505 1016 510 1019 508 1025 482 1062 524 1074 525 1085 629 1071Z","cx":550,"cy":1037,"river":false,"nb":["buchheim","deutz","hoehenberg","kalk","muelheim"],"km2":0.8},{"id":"ensen","n":"Ensen","d":"M803 1596 729 1526 731 1534 722 1544 726 1547 721 1586 716 1595 709 1591 691 1626 688 1645 681 1645 682 1668 775 1671 806 1681 836 1701 847 1688 859 1700 847 1679 854 1675 850 1668 867 1676 873 1663 889 1662 891 1654 837 1611 803 1603Z","cx":769,"cy":1614,"river":true,"nb":["gremberghoven","porz","westhoven"],"km2":1.6},{"id":"holweide","n":"Holweide","d":"M886 757 881 744 892 736 712 787 769 1025 799 1019 786 991 831 978 830 969 856 964 853 960 865 953 861 947 916 918 974 862 965 857 950 864 938 823 929 825 908 776Z","cx":845,"cy":880,"river":false,"nb":["buchheim","dellbrueck","hoehenberg","hoehenhaus","merheim","muelheim"],"km2":4.1},{"id":"buchheim","n":"Buchheim","d":"M769 1025 712 787 667 801 653 820 662 845 659 871 645 895 631 941 625 939 621 944 601 980 605 985 599 1016 605 1038 629 1071 715 1038Z","cx":691,"cy":929,"river":false,"nb":["buchforst","hoehenberg","hoehenhaus","holweide","kalk","merheim","muelheim"],"km2":2.8},{"id":"ostheim","n":"Ostheim","d":"M759 1199 748 1178 739 1184 740 1244 707 1281 714 1286 707 1293 702 1290 694 1303 684 1350 741 1407 746 1411 931 1360 938 1343 924 1310 930 1294 895 1284 827 1178 778 1188 774 1197Z","cx":814,"cy":1295,"river":false,"nb":["gremberghoven","hoehenberg","humboldt-gremberg","merheim","neubrueck","rath-heumar","vingst"],"km2":3.7},{"id":"westhoven","n":"Westhoven","d":"M716 1595 726 1551 722 1544 731 1534 729 1526 634 1441 583 1460 536 1497 448 1614 492 1642 538 1659 604 1668 682 1668 681 1645 688 1645 691 1626 709 1591Z","cx":608,"cy":1555,"river":true,"nb":["ensen","gremberghoven","humboldt-gremberg","poll"],"km2":4.2},{"id":"wahnheide","n":"Wahnheide","d":"M1271 1922 1270 1909 1211 1908 1214 1939 1191 1945 1191 1939 1184 1939 1199 2139 1216 2135 1241 2115 1277 2118 1276 2090 1299 2097 1300 2113 1315 2115 1322 2093 1315 2090 1341 2072 1351 2026 1328 1940 1310 1923Z","cx":1270,"cy":2023,"river":false,"nb":["elsdorf","grengel","lind","wahn"],"km2":2.8},{"id":"wahn","n":"Wahn","d":"M1136 1992 1135 1971 1102 1972 1102 1981 1034 1979 1069 2089 1130 2175 1177 2148 1199 2155 1188 1994Z","cx":1129,"cy":2073,"river":false,"nb":["elsdorf","libur","lind","wahnheide","zuendorf"],"km2":2.2},{"id":"porz","n":"Porz","d":"M916 1677 891 1654 889 1662 873 1663 867 1676 850 1668 854 1675 847 1679 861 1698 847 1688 836 1701 857 1726 873 1764 874 1805 864 1839 884 1851 912 1857 911 1866 929 1857 991 1934 1007 1946 1020 1931 993 1861 1013 1852 1011 1834 1017 1812 1029 1813 1031 1765 1026 1760 1034 1756 1038 1745 1036 1740 1014 1745 1009 1732 1014 1731 1012 1716 997 1688 980 1693 976 1687 934 1699 920 1662Z","cx":952,"cy":1798,"river":true,"nb":["eil","elsdorf","ensen","finkenberg","gremberghoven","urbach","zuendorf"],"km2":3.1},{"id":"zuendorf","n":"Zündorf","d":"M912 1857 864 1839 826 1886 701 1951 635 2026 652 2037 729 2136 755 2118 756 2169 822 2167 916 2148 1000 2049 1035 1989 1037 1978 1020 1931 1007 1946 991 1934 929 1857 911 1866Z","cx":838,"cy":2005,"river":true,"nb":["elsdorf","langel","libur","porz","wahn"],"km2":8.0},{"id":"poll","n":"Poll","d":"M422 1284 402 1321 401 1363 394 1382 377 1396 327 1415 384 1539 411 1578 448 1614 536 1497 583 1460 634 1441 614 1422 603 1400 601 1341 576 1330 524 1335 500 1332Z","cx":473,"cy":1450,"river":true,"nb":["deutz","gremberghoven","humboldt-gremberg","westhoven"],"km2":5.1},{"id":"deutz","n":"Deutz","d":"M361 1087 394 1055 342 1001 298 1056 272 1120 269 1165 276 1221 327 1415 377 1396 394 1382 404 1314 457 1228 465 1200 472 1195 429 1169 452 1152 468 1131 477 1097 459 1103 483 1060 474 1059 443 1091 413 1081 398 1108Z","cx":368,"cy":1209,"river":true,"nb":["buchforst","humboldt-gremberg","kalk","muelheim","poll"],"km2":5.2},{"id":"kalk","n":"Kalk","d":"M524 1074 481 1062 459 1103 477 1097 468 1131 452 1152 429 1169 627 1299 622 1294 625 1288 630 1295 635 1232 630 1167 644 1135 635 1081 629 1071 525 1085Z","cx":541,"cy":1180,"river":false,"nb":["buchforst","buchheim","deutz","hoehenberg","humboldt-gremberg","muelheim","vingst"],"km2":2.9},{"id":"humboldt-gremberg","n":"Humboldt-Gremberg","d":"M638 1306 468 1196 457 1228 422 1284 500 1332 524 1335 576 1330 601 1341 603 1400 614 1422 634 1441 686 1429 718 1449 722 1446 726 1420 746 1411Z","cx":568,"cy":1322,"river":false,"nb":["deutz","gremberghoven","kalk","ostheim","poll","vingst","westhoven"],"km2":2.8},{"id":"stammheim","n":"Stammheim","d":"M600 544 543 543 521 530 520 522 516 524 522 562 463 573 441 586 437 580 410 583 399 577 402 586 380 583 356 569 354 576 335 581 317 537 253 540 271 590 302 629 334 651 451 710 475 730 494 757 512 748 519 732 515 724 527 720 510 671 509 639 529 650 539 674 552 666 558 649 581 630 589 645 610 646 598 597Z","cx":412,"cy":640,"river":true,"nb":["duennwald","flittard","hoehenhaus","muelheim"],"km2":3.7},{"id":"gremberghoven","n":"Gremberghoven","d":"M942 1425 940 1406 952 1405 958 1391 942 1362 929 1362 730 1416 718 1449 686 1429 634 1441 737 1531 749 1550 803 1596 803 1603 837 1611 916 1677 941 1565 1006 1503 1039 1494 1000 1438 980 1424Z","cx":853,"cy":1519,"river":false,"nb":["eil","ensen","finkenberg","humboldt-gremberg","ostheim","poll","porz","rath-heumar","westhoven"],"km2":5.9},{"id":"finkenberg","n":"Finkenberg","d":"M970 1605 957 1580 941 1567 919 1661 934 1699 976 1687 980 1693 997 1688 980 1637 987 1636 986 1628 998 1626Z","cx":956,"cy":1631,"river":false,"nb":["eil","gremberghoven","porz"],"km2":0.6},{"id":"eil","n":"Eil","d":"M1284 1373 1254 1383 1202 1384 1207 1453 1135 1438 1130 1445 1088 1456 1087 1493 1065 1491 1011 1500 967 1535 941 1565 958 1581 971 1607 998 1626 986 1628 987 1636 980 1637 995 1685 1007 1701 1004 1707 1009 1706 1012 1716 1010 1737 1014 1745 1036 1740 1039 1749 1077 1746 1073 1730 1090 1725 1167 1724 1175 1763 1212 1768 1251 1784 1247 1760 1266 1749 1324 1721 1376 1708 1410 1734 1479 1812 1478 1791 1503 1742 1503 1720 1492 1679 1495 1640 1488 1604 1475 1577 1451 1567 1460 1540 1473 1540 1473 1515 1488 1450 1483 1404 1495 1384 1407 1392 1333 1387Z","cx":1223,"cy":1593,"river":false,"nb":["finkenberg","gremberghoven","grengel","porz","rath-heumar","urbach"],"km2":16.1},{"id":"muelheim","n":"Mülheim","d":"M589 645 583 629 571 635 552 666 539 674 529 650 509 639 510 671 527 720 515 724 519 732 512 748 494 757 507 809 505 834 490 877 450 933 342 1001 394 1055 379 1063 361 1087 398 1108 413 1081 443 1091 474 1059 483 1060 508 1025 510 1019 505 1016 511 1000 551 1008 576 1003 588 992 599 998 605 985 601 980 621 944 625 939 631 941 662 862 654 815 670 800 712 787 693 753 636 693 610 646Z","cx":577,"cy":870,"river":true,"nb":["buchforst","buchheim","deutz","hoehenhaus","holweide","kalk","stammheim"],"km2":7.0},{"id":"langel","n":"Langel","d":"M635 2026 552 2122 401 2225 417 2241 409 2253 420 2263 424 2278 461 2300 470 2291 502 2309 506 2295 531 2302 543 2303 545 2296 556 2301 597 2269 609 2292 623 2293 633 2273 678 2277 704 2227 705 2192 755 2196 755 2118 729 2136 652 2037Z","cx":621,"cy":2167,"river":true,"nb":["zuendorf"],"km2":5.3},{"id":"grengel","n":"Grengel","d":"M1518 1851 1388 1713 1369 1708 1323 1722 1247 1760 1251 1784 1212 1768 1175 1763 1184 1939 1191 1939 1191 1945 1214 1939 1211 1908 1237 1908 1270 1909 1270 1921 1310 1923 1328 1940 1350 2033 1340 2075 1315 2090 1322 2093 1314 2120 1329 2135 1329 2145 1339 2145 1353 2171 1481 2068 1634 1970 1650 1941 1631 1897 1618 1891 1581 1896 1558 1874Z","cx":1489,"cy":1940,"river":false,"nb":["eil","elsdorf","lind","troisdorf","urbach","wahnheide"],"km2":10.6},{"id":"libur","n":"Libur","d":"M1086 2116 1064 2077 1036 1984 1000 2049 916 2148 873 2157 873 2165 920 2166 945 2223 952 2374 1070 2371 1118 2360 1181 2324 1200 2295 1215 2286Z","cx":1028,"cy":2179,"river":false,"nb":["lind","troisdorf","wahn","zuendorf"],"km2":6.3},{"id":"hoehenberg","n":"Höhenberg","d":"M806 1137 769 1025 715 1038 629 1071 637 1085 644 1134 630 1167 633 1209 665 1211 661 1199 672 1201 680 1194 710 1201 756 1171 770 1157 773 1145Z","cx":721,"cy":1121,"river":false,"nb":["buchforst","buchheim","holweide","kalk","merheim","ostheim","vingst"],"km2":2.2},{"id":"vingst","n":"Vingst","d":"M739 1185 710 1201 680 1194 672 1201 661 1199 665 1211 633 1209 630 1295 625 1288 622 1294 684 1350 694 1303 702 1290 707 1293 714 1286 707 1281 740 1244Z","cx":675,"cy":1266,"river":false,"nb":["hoehenberg","humboldt-gremberg","kalk","ostheim"],"km2":1.1},{"id":"merheim","n":"Merheim","d":"M964 962 947 919 924 944 910 922 861 947 865 953 853 960 856 964 829 969 831 978 786 991 799 1019 769 1025 791 1104 806 1137 773 1145 770 1157 748 1178 759 1199 774 1197 778 1188 827 1178 873 1248 897 1229 907 1186 953 1132 921 1088 916 1063 919 1010 942 1001Z","cx":853,"cy":1085,"river":false,"nb":["brueck","buchheim","dellbrueck","hoehenberg","holweide","neubrueck","ostheim"],"km2":3.8},{"id":"troisdorf","n":"Troisdorf","d":"M1216 2434 1391 2655 1637 2689 1812 2545 1847 2269 1742 2070 1574 2009 1481 2068 1310 2206 1305 2238 1295 2245 1254 2259 1200 2295 1181 2324Z","cx":1515,"cy":2379,"river":false,"nb":["grengel","libur","lind","lohmar"],"km2":31.0},{"id":"lohmar","n":"Lohmar","d":"M1812 2545 2022 2600 2268 2490 2352 2213 2233 1937 1987 1871 1742 2070 1847 2269Z","cx":2088,"cy":2241,"river":false,"nb":["troisdorf"],"km2":30.9}],"rhine":"M342 371 L342 356 L317 343 L263 447 L252 485 L250 510 L259 563 L280 605 L314 639 L444 706 L473 728 L497 764 L507 809 L498 858 L467 914 L432 947 L365 984 L337 1006 L300 1052 L276 1103 L269 1147 L273 1204 L296 1312 L327 1416 L345 1463 L393 1554 L429 1597 L469 1630 L517 1652 L570 1664 L620 1668 L747 1667 L795 1677 L827 1693 L852 1719 L867 1744 L876 1784 L867 1834 L838 1876 L812 1894 L717 1940 L686 1964 L562 2113 L401 2225 L417 2241 L409 2253 L417 2260M845 1690 L847 1688 L845 1690 L845 1690M855 1696 L855 1696 L855 1696 L855 1696M274 539 L288 537M288 537 L271 540 L274 539","left":"M-300 1497 -122 1624 -132 1640 -95 1647 -47 1680 -97 1798 -89 1804 -89 1860 -37 1948 -25 1988 -42 2003 -73 2063 -67 2091 -55 2089 -43 2126 -58 2157 -47 2153 -48 2168 -23 2168 -13 2228 12 2225 8 2256 21 2254 26 2296 92 2287 104 2266 80 2221 127 2209 196 2327 284 2281 329 2223 350 2255 378 2258 409 2218 565 2110 693 1958 838 1876 871 1822 876 1784 867 1744 819 1688 759 1668 604 1668 515 1652 440 1607 375 1524 321 1398 277 1229 270 1135 295 1060 283 1053 295 1060 346 998 462 921 494 868 507 809 497 764 473 728 314 639 280 605 259 563 252 485 325 322 331 282 324 239 292 181 242 127 -206 -218 -265 -141 -299 -29Z","dom":[219,1147]};
+const slugV=n=>String(n).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/\//g,'-').replace(/[^a-z-]/g,'');
+const CH_POOL=['deutz','kalk','muelheim','porz','merheim','duennwald','troisdorf','lohmar'];
+{const FOREST={duennwald:.25,'rath-heumar':.3,brueck:.22,dellbrueck:.2,eil:.18,grengel:.25,libur:.2,langel:.18,flittard:.15,troisdorf:.14,lohmar:.26,merheim:.18,wahnheide:.2,lind:.15};
+ const RUIN={kalk:.08,'humboldt-gremberg':.06,gremberghoven:.06,buchforst:.04,muelheim:.03};
+ const dz=GEO.d.find(x=>x.id==='deutz');
+ for(const D of GEO.d){const old=VD[D.id];if(old&&CH_POOL.includes(D.id)){old.river=D.river?1:old.river;continue}
+   const dx=dz.cx-D.cx,dy=dz.cy-D.cy;let entry;
+   if(!D.river&&Math.abs(dx)>Math.abs(dy))entry=dx<0?[0,8]:[13,8];else if(D.river&&Math.abs(dx)>Math.abs(dy)&&dx<0)entry=dy<0?[7,0]:[7,15];else if(Math.abs(dx)>Math.abs(dy))entry=[13,8];else entry=dy<0?[7,0]:[7,15];
+   const tr=FOREST[D.id];
+   VD[D.id]={n:D.n,need:0,river:D.river?1:0,br:D.id==='poll'?6:undefined,entry:D.id==='poll'?undefined:entry,trees:tr||.1,east:tr?1:0,ruins:RUIN[D.id]||0,
+     tag:D.river?'Veedel am Rhein':tr?'Veedel im Grünen':'Veedel der Schäl Sick'}}
+ if(VD.porz)VD.porz.tag='Am Rhein im Süden';}
+const VO=GEO.d.map(x=>x.id).sort((a,b)=>VD[a].n.localeCompare(VD[b].n,'de'));
 const AT={
  boulevard:{v:'deutz',n:'Rheinboulevard',s:2,need:60,p:800,inc:30,joy:12,shore:1,d:'Die große Treppe am Rhein, mit dem besten Blick auf den Dom.'},
  rheinpark:{v:'deutz',n:'Rheinpark',s:2,need:150,p:1200,inc:40,joy:15,d:'Großer Park mit Seilbahn über den Rhein.'},
@@ -360,17 +394,17 @@ const AT={
  odysseum:{v:'kalk',n:'Odysseum',s:2,need:200,p:2000,inc:70,joy:14,d:'Mitmach-Museum: Kinder rennen, Papas staunen.'},
  ewerk:{v:'muelheim',n:'E-Werk',s:2,need:100,p:1400,inc:90,joy:6,d:'Konzerthalle im alten Backstein-Kraftwerk.'},
  hafen:{v:'muelheim',n:'Mülheimer Hafen',s:2,need:180,p:1600,inc:50,joy:12,shore:1,d:'Boote gucken, Pommes, Sonnenuntergang.'},
- groov:{v:'porz',n:'Groov Zündorf',s:2,need:100,p:1300,inc:50,joy:14,d:'Altrhein-Idylle mit Booten und Spielplatz.'},
- airport:{v:'porz',n:'Flughafen',s:2,need:250,p:5000,inc:320,joy:-12,d:'Bringt richtig Geld – und Fluglärm.'},
+ groov:{v:'zuendorf',n:'Groov Zündorf',s:2,need:100,p:1300,inc:50,joy:14,d:'Altrhein-Idylle mit Booten und Spielplatz.'},
+ airport:{v:'grengel',n:'Flughafen',s:2,need:250,p:5000,inc:320,joy:-12,d:'Bringt richtig Geld – und Fluglärm.'},
  heide:{v:'merheim',n:'Merheimer Heide',s:2,need:80,p:900,inc:20,joy:15,d:'Weite Wiese zum Drachensteigen.'},
- forst:{v:'merheim',n:'Königsforst-Trail',s:2,need:160,p:1100,inc:30,joy:12,d:'Kinderwagen-Runde durch den Wald.'},
+ forst:{v:'rath-heumar',n:'Königsforst-Trail',s:2,need:160,p:1100,inc:30,joy:12,d:'Kinderwagen-Runde durch den Wald.'},
  wildpark:{v:'duennwald',n:'Wildpark Dünnwald',s:2,need:80,p:1200,inc:45,joy:16,d:'Hirsche und Wildschweine aus nächster Nähe.'},
  waldbad:{v:'duennwald',n:'Waldbad',s:2,need:160,p:1500,inc:60,joy:13,d:'Freibad mitten im Grünen.'},
  wissem:{v:'troisdorf',n:'Burg Wissem',s:2,need:80,p:1400,inc:50,joy:14,d:'Burg mit Wassergraben und Bilderbuchmuseum.'},
  aggua:{v:'troisdorf',n:'AGGUA',s:2,need:160,p:1800,inc:80,joy:10,d:'Freizeitbad – Rutsche, Wellen, nasse Papas.'},
  wahner:{v:'lohmar',n:'Wahner Heide',s:2,need:80,p:900,inc:25,joy:15,d:'Heide, Sand und weiter Himmel.'},
  agger:{v:'lohmar',n:'Agger-Ufer',s:2,need:160,p:1000,inc:30,joy:13,d:'Steine flitschen und Füße ins Wasser.'}};
-const TW=[{n:'Hochwasser-Woche',d:'Der Rhein steigt viel öfter.',flood:1},{n:'Sparwoche',d:'Nur 3.000 € Startgeld.',money:3000},{n:'Baby-Boom',d:'Alle wollen herziehen: mehr Wohn-Nachfrage.',dem:.2},{n:'Kita-Engpass',d:'Kitas kosten das Doppelte.',kita:2},{n:'Brückensanierung',d:'Das erste Jahr ist die Brücke gesperrt.',bridge:12}];
+const TW=[{n:'Hochwasser-Woche',d:'Der Rhein steigt viel öfter.',flood:1},{n:'Sparwoche',d:'Nur 3.000 € Startgeld.',money:3000},{n:'Baby-Boom',d:'Alle wollen herziehen: mehr Wohn-Nachfrage.',dem:.2},{n:'Kita-Engpass',d:'Kitas kosten das Doppelte.',kita:2},{n:'Brückensanierung',d:'Die ersten 12 Tage ist die Brücke gesperrt.',bridge:12}];
 const CH_MONTHS=36,DAY_MONTHS=12;
 const DAY_MED=[[260,'Gold','#EFA33A'],[180,'Silber','#c4ccd6'],[100,'Bronze','#CD6A2A']];
 const dmedal=p=>DAY_MED.find(m=>p>=m[0])||null;
@@ -430,11 +464,11 @@ function genMap(id,sd){
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const k=(ry+j)*W+rx+i,c=g[k];if(c&&(c.t==='tree'||c.t==='ruin')&&rx+i>=land(id))g[k]={t:'grass',l:0}}
   return {g};
 }
-function fresh(){return {maps:{deutz:genMap('deutz')},cur:'deutz',money:5000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,log:[],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
+function fresh(home){const h=home&&VD[home]?home:'deutz';return {maps:{[h]:genMap(h)},cur:h,money:5000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,log:[],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
 function chKey(){const[y,w]=isoWeek(new Date());return {key:y+'-'+w,kw:w}}
-function newCh(){const{key,kw}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;
+function newCh(){const{key,kw}=chKey(),h=hash('ssc'+key),pool=CH_POOL,v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;
   const T=TW[ti];return {mode:'ch',key,kw,tw:ti,maps:{[v]:genMap(v,h)},cur:v,money:T.money||5000,m:0,tax:9,carn:0,bridge:T.bridge||0,won:true,legend:true,seen:[],rs:h,done:false,
-  log:[`Wochen-Challenge KW ${kw}: ${VD[v].n}, ${T.n}. ${T.d} Du hast ${CH_MONTHS} Monate.`]}}
+  log:[`Wochen-Challenge KW ${kw}: ${VD[v].n}, ${T.n}. ${T.d} Du hast ${CH_MONTHS} Tage.`]}}
 function save(){if(!S.mode)S.ts=Date.now();try{localStorage.setItem({ch:'ssc-ch',day:S.practice?'ssc-dayp':'ssc-day'}[S.mode]||'ssc2',JSON.stringify(S))}catch(e){}}
 function load(){
   try{const s=JSON.parse(localStorage.getItem('ssc2'));if(s&&s.maps&&s.maps.deutz)return s}catch(e){}
@@ -508,7 +542,7 @@ function grow(up){
     });}
 }
 const has=(id,t)=>!!S.maps[id]&&S.maps[id].g.some(c=>c.t===t);
-const built=id=>{const A=AT[id];return !!S.maps[A.v]&&S.maps[A.v].g.some(c=>c.t==='att'&&c.a===id)};
+const built=id=>Object.values(S.maps).some(m=>m.g.some(c=>c.t==='att'&&c.a===id));
 function avail(id){const A=AT[id];if(!S.maps[A.v])return false;if(A.needB)return has(A.v,A.needB);return (stat.vp[A.v]||0)>=A.need}
 function flood(){let hit=0;const dz=Object.keys(S.maps).some(id=>has(id,'deich'));
   for(const id in S.maps){if(!VD[id].river)continue;const g=S.maps[id].g;
@@ -516,29 +550,27 @@ function flood(){let hit=0;const dz=Object.keys(S.maps).some(id=>has(id,'deich')
   if(dz)award('deich');
   say(hit?`Rhein-Hochwasser! ${hit} Gebäude am Ufer haben nasse Füße. Deiche am Ufer helfen.`:'Rhein-Hochwasser – aber am Ufer ist alles trocken geblieben.')}
 function events(){
-  const mo=S.m%12,river=Object.keys(S.maps).some(id=>VD[id].river);
-  if(mo===1&&stat.pop>20){S.carn=2;S.money-=Math.round(stat.pop*.5);award('jeck');say('Karneval! Kamelle, Strüßjer und eine Laune wie nie. Die Aufräumkosten zahlt die Stadtkasse.');return}
-  if(mo===10&&stat.pop>30){S.carn=Math.max(S.carn,1);say('Sankt Martin: Laternenumzug durchs Veedel. Alle Kinder singen, alle Papas frieren – die Laune steigt.');return}
-  if(mo===11&&stat.pop>50){const w=Math.round(stat.pop*.4);S.money+=w;say(`Weihnachtsmarkt im Veedel: Glühwein, Reibekuchen und ${fmt(w)} € Standgebühren.`);return}
+  const mo=mon(),river=Object.keys(S.maps).some(id=>VD[id].river);
+  if(mo===1&&dom()===12&&stat.pop>20){S.carn=7;S.money-=Math.round(stat.pop*.5);award('jeck');say('Karneval! Kamelle, Strüßjer und eine Laune wie nie. Die Aufräumkosten zahlt die Stadtkasse.');return}
+  if(mo===10&&dom()===11&&stat.pop>30){S.carn=Math.max(S.carn,4);say('Elfter im Elften und Sankt Martin: Laternenumzug durchs Veedel. Alle Kinder singen, alle Papas frieren – die Laune steigt.');return}
+  if(mo===11&&dom()===1&&stat.pop>50){const w=Math.round(stat.pop*.4);S.money+=w;say(`Weihnachtsmarkt im Veedel: Glühwein, Reibekuchen und ${fmt(w)} € Standgebühren.`);return}
   if(TWk().flood&&river&&mo<4&&rr()<.3){flood();return}
   if(rr()>.08)return;
   const r=rr(),hasT=t=>Object.keys(S.maps).some(id=>has(id,t));
   if(r<.16&&mo<4&&river)flood();
-  else if(r<.27&&!S.bridge){S.bridge=6;say('Die Brücke wird saniert. Mal wieder. Weniger Pendler, schlechtere Laune.')}
-  else if(r<.37){S.tired=2;say('Zahnungsnacht im ganzen Veedel: Keiner hat geschlafen. Die Laune sinkt für zwei Monate.')}
-  else if(r<.45&&hasT('kita')){S.strike=2;say('Kita-Streik! Die Papas machen Homeoffice mit Kleinkind. Weniger Steuern, schlechtere Laune.')}
+  else if(r<.27&&!S.bridge){S.bridge=10;say('Die Brücke wird ein paar Tage saniert. Mal wieder. Weniger Pendler, schlechtere Laune.')}
+  else if(r<.37){S.tired=4;say('Zahnungsnacht im ganzen Veedel: Keiner hat geschlafen. Die Laune sinkt für ein paar Tage.')}
+  else if(r<.45&&hasT('kita')){S.strike=5;say('Kita-Streik! Die Papas machen Homeoffice mit Kleinkind. Weniger Steuern, schlechtere Laune.')}
   else if(r<.53&&(mo===11||mo<2)){S.money-=150;say('Schneechaos! Der Räumdienst kostet 150 €, die Kinder bauen Schneemänner.')}
   else if(r<.63){S.money+=200;say('Ein Besucher von der anderen Rheinseite hat sich verlaufen und lässt 200 € im Büdchen.')}
   else if(r<.71&&built('arena')){S.money+=300;say('Ausverkauftes Konzert in der Arena! 300 € extra.')}
   else if(r<.78&&S.maps.merheim){S.money-=60;say('Wildschweine aus dem Königsforst haben in Merheim die Mülltonnen geplündert. 60 € fürs Aufräumen.')}
   else if(r<.86&&hasT('floh')){S.money+=120;say('Großer Hammer-Deals-Flohmarkt: Bobbycar gegen Kinderwagen getauscht, 120 € Standgeld.')}
-  else if(r<.93&&hasT('papa')){S.carn=Math.max(S.carn,1);say('Papa-Stammtisch: alle reden über Schlaf, keiner hat welchen. Die Laune steigt trotzdem.')}
+  else if(r<.93&&hasT('papa')){S.carn=Math.max(S.carn,3);say('Papa-Stammtisch: alle reden über Schlaf, keiner hat welchen. Die Laune steigt trotzdem.')}
   else if(hasT('brau')){S.money+=150;say('Das Brauhaus meldet Rekordumsatz. 150 € extra Steuern.')}
 }
 function unlocks(){
-  if(!S.mode)for(const id of VO){const v=VD[id];
-    if(!S.maps[id]&&stat.pop>=v.need){S.maps[id]=genMap(id);compute();
-      say(`Neues Veedel freigeschaltet: ${v.n}!`);showOv(`${v.n} ist frei!`,`${v.tag}. Oben über der Karte kannst du jetzt nach ${v.n} wechseln. Dort warten neue Attraktionen.`)}}
+  if(!S.mode&&typeof nextNeed==='function'){const nd=nextNeed();if(stat.pop>=nd&&(S.notified||0)<nd&&VO.some(canUnlock)){S.notified=nd;say('Du kannst ein neues Veedel freischalten! Tipp unten auf „Karte“.')}}
   for(const id in AT)if(!S.seen.includes(id)&&avail(id)){S.seen.push(id);say(`Attraktion freigeschaltet: ${AT[id].n} in ${VD[AT[id].v].n}.`)}
 }
 function tick(){
@@ -562,10 +594,10 @@ function tick(){
     showOv(M?`${M[1]}-Kronkorken!`:'Challenge vorbei!',`${fmt(S.pts)} Punkte für ${ME.v||'dein Veedel'}.${nb?' Neuer Wochenrekord!':` Dein bester Versuch diese Woche: ${fmt(B2.pts)}.`}${N?` ${N[1]} gibt es ab ${fmt(N[0])} Punkten – „Challenge neu starten“ im Tab Stadt.`:''} Teil dein bestes Ergebnis in der Gruppe – am Sonntag wird der Bürgermeister der Woche gekürt.`,null,{share:chText(),story:1,cap:M?M[2]:null})}
   render();save();
 }
-function setSpeed(sp){clearInterval(timer);if(sp)timer=setInterval(tick,sp===3?600:1800);
+function setSpeed(sp){clearInterval(timer);if(sp)timer=setInterval(tick,{1:1800,2:900,3:450}[sp]);
   S.sp=sp;document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===sp));
   const q=$('spd');q.textContent=sp?sp+'×':'Pause';q.classList.toggle('run',!!sp)}
-$('spd').onclick=()=>setSpeed(S.sp===0?1:S.sp===1?3:0);
+$('spd').onclick=()=>setSpeed(S.sp===0?1:S.sp===1?2:S.sp===2?3:0);
 $('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
   document.querySelectorAll('#ptabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+b.dataset.p)};
@@ -678,7 +710,7 @@ function drawStickers(){const h=STK.map(T=>{const ok=B.includes(T.id);return `<b
   if($('stk')._h!==h){$('stk')._h=h;$('stk').innerHTML=h}$('stCount').textContent=`${B.length}/${STK.length}`}
 
 function render(){
-  {const mo=S.m%12;SEASON=mo===11||mo<2?'w':mo>=8&&mo<=10?'h':'s';ADV=mo===11;board.classList.toggle('winter',SEASON==='w');board.classList.toggle('herbst',SEASON==='h')}
+  {const mo=mon();SEASON=mo===11||mo<2?'w':mo>=8&&mo<=10?'h':'s';ADV=mo===11;board.classList.toggle('winter',SEASON==='w');board.classList.toggle('herbst',SEASON==='h')}
   const id=S.cur,g=S.maps[id].g,conn=CONN[id]||new Set(),dom=VD[id].dom;
   g.forEach((c,i)=>{const x=i%W,y=(i/W)|0;let h,cls='c';
     if(c.t==='att'){h=attSvg(c.a);cls+=AT[c.a].s===2?' big':' up'}
@@ -689,13 +721,13 @@ function render(){
       cells[i].setAttribute('aria-label',c.t==='att'?AT[c.a].n:c.t==='part'?'':NAMES[c.t]+(c.l?' Stufe '+c.l:''))}});
   $('sMoney').textContent=fmt(S.money)+' €';$('sMoney').classList.toggle('neg',S.money<0);
   $('sPop').textContent=fmt(stat.pop);$('sHappy').textContent=Math.round(stat.happy)+' %';
-  $('sDate').textContent=MON[S.m%12]+' '+(27+Math.floor(S.m/12));
+  $('sDate').textContent=dateStr();
   let rk=RANKS[0][1];for(const[n,r]of RANKS)if(stat.pop>=n)rk=r;$('rank').textContent=rk;
   for(const[k,v]of[['dR',stat.dR],['dC',stat.dC],['dI',stat.dI]]){const e=$(k);e.style.width=Math.abs(v)*50+'%';e.style.left=(v>0?50:50-Math.abs(v)*50)+'%'}
-  $('jobs').textContent=`Jobs: ${fmt(stat.cj+stat.ij)} · Arbeitskräfte: ${fmt(stat.pop*.6)} · Tourismus: ${fmt(stat.tour)} €/Monat · KVB-Netz: ${stat.kvbN} ${stat.kvbN===1?'Veedel':'Veedel verbunden'}${S.bridge?' · Brücke in Sanierung':''}${S.strike?' · Kita-Streik':''}`;
+  $('jobs').textContent=`Jobs: ${fmt(stat.cj+stat.ij)} · Arbeitskräfte: ${fmt(stat.pop*.6)} · Tourismus: ${fmt(stat.tour)} €/Tag · KVB-Netz: ${stat.kvbN} ${stat.kvbN===1?'Veedel':'Veedel verbunden'}${S.bridge?' · Brücke in Sanierung':''}${S.strike?' · Kita-Streik':''}`;
   $('taxV').textContent=S.tax+' %';$('tax').value=S.tax;
   document.querySelectorAll('.tool').forEach(b=>{const t=ALLT().find(t=>t.id===b.dataset.t);b.disabled=!!(t.need&&stat.pop<t.need);b.classList.toggle('on',b.dataset.t===tool)});
-  const th=VO.filter(v=>!S.mode||S.maps[v]).map(v=>S.maps[v]?`<button class="tab${v===id?' on':''}" data-v="${v}"><b>${VD[v].n}</b><small>${fmt(stat.vp[v]||0)} EW</small></button>`:
+  const th=VO.filter(v=>S.maps[v]).map(v=>S.maps[v]?`<button class="tab${v===id?' on':''}" data-v="${v}"><b>${VD[v].n}</b><small>${fmt(stat.vp[v]||0)} EW</small></button>`:
     `<button class="tab" disabled><b>${VD[v].n}</b><small>ab ${fmt(VD[v].need)} EW</small></button>`).join('');
   if($('tabs')._h!==th){$('tabs')._h=th;$('tabs').innerHTML=th}
   $('vName').textContent=VD[id].n;$('vInfo').textContent=`${VD[id].tag} · ${fmt(stat.vp[id]||0)} EW`;
@@ -704,19 +736,19 @@ function render(){
   drawStickers();
   $('viewBtn').textContent=FS?'Klassische Ansicht':'Spielmodus (Vollbild)';fsHud();
   const ch=S.mode==='ch',dy=S.mode==='day';$('chbar').hidden=!(ch||dy);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy;if(!armed)$('reset').textContent=dy?(S.practice?'Übung neu starten':'Nur ein Versuch'):ch?'Challenge neu starten':'Neues Spiel';
-  if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=S.practice?`Übungsrunde · Tageskarte #${S.no}`:`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Monate'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
+  if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=S.practice?`Übungsrunde · Tageskarte #${S.no}`:`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Tage'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
   drawDayBox();drawShop();drawKranz();
-  if(ch){$('chT').textContent=`Wochen-Challenge KW ${S.kw}`;$('chTxt').textContent=`${TW[S.tw].n} · ${S.done?'vorbei':'noch '+(CH_MONTHS-S.m)+' Monate'} · ${fmt(S.done?S.pts:pts())} Punkte`}
+  if(ch){$('chT').textContent=`Wochen-Challenge KW ${S.kw}`;$('chTxt').textContent=`${TW[S.tw].n} · ${S.done?'vorbei':'noch '+(CH_MONTHS-S.m)+' Tage'} · ${fmt(S.done?S.pts:pts())} Punkte`}
   {const b=best();$('meLine').innerHTML=ME.v?`Du spielst für <b>${esc(ME.v)}</b>${ME.n?' als '+esc(ME.n):''}${b?` · Bester Versuch: ${fmt(b.pts)}${medal(b.pts)?' ('+medal(b.pts)[1]+')':''}`:''} <button id="meEdit">ändern</button>`:'Beim ersten Start wählst du, für welches Veedel du spielst.'}
   if(ch){const N=nextMed(S.done?S.pts:pts());$('chTxt').textContent+=N?` · ${N[1]} ab ${fmt(N[0])}`:' · Gold!'}
-  else{const c=newChPreview();$('chInfo').textContent=`Diese Woche (KW ${c.kw}): ${VD[c.v].n} mit „${c.t.n}“. ${c.t.d} Alle spielen dieselbe Karte, ${CH_MONTHS} Monate lang. Bronze ab 250, Silber ab 500, Gold ab 800 Punkten. Am Sonntag: Bürgermeister der Woche und Veedel der Woche. Dein eigenes Spiel bleibt gespeichert.`}
-  const E=tool.startsWith('att:')?null:EFF[tool],eh=E?`<b>${ALLT().find(t=>t.id===tool).n}:</b> ${E.l}`:(()=>{const A=AT[tool.slice(4)];return `<b>${A.n}:</b> ${A.d} ${A.joy<0?'Senkt':'Hebt'} die Wohnqualität bis 4 Felder entfernt um ${Math.abs(A.joy)} und bringt ${A.inc} € Tourismus im Monat.`})();
+  else{const c=newChPreview();$('chInfo').textContent=`Diese Woche (KW ${c.kw}): ${VD[c.v].n} mit „${c.t.n}“. ${c.t.d} Alle spielen dieselbe Karte, ${CH_MONTHS} Tage lang. Bronze ab 250, Silber ab 500, Gold ab 800 Punkten. Am Sonntag: Bürgermeister der Woche und Veedel der Woche. Dein eigenes Spiel bleibt gespeichert.`}
+  const E=tool.startsWith('att:')?null:EFF[tool],eh=E?`<b>${ALLT().find(t=>t.id===tool).n}:</b> ${E.l}`:(()=>{const A=AT[tool.slice(4)];return `<b>${A.n}:</b> ${A.d} ${A.joy<0?'Senkt':'Hebt'} die Wohnqualität bis 4 Felder entfernt um ${Math.abs(A.joy)} und bringt ${A.inc} € Tourismus am Tag.`})();
   if($('eff')._h!==eh){$('eff')._h=eh;$('eff').innerHTML=eh}
 }
 function drawAtts(){
   const ids=Object.keys(AT).filter(k=>!S.mode||S.maps[AT[k].v]);$('attCount').textContent=`${ids.filter(built).length}/${ids.length}`;
   const html=ids.map(k=>{const A=AT[k],V=VD[A.v];
-    if(built(k))return `<div class="ai done">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} · +${A.inc} €/Monat</small></div><span class="tagok">Eröffnet</span></div>`;
+    if(built(k))return `<div class="ai done">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} · +${A.inc} €/Tag</small></div><span class="tagok">Eröffnet</span></div>`;
     if(!S.maps[A.v])return `<div class="ai lock">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} ist noch gesperrt</small></div></div>`;
     if(!avail(k))return `<div class="ai lock">${attSvg(k)}<div><b>${A.n}</b><small>${A.needB?'Braucht einen Papa-Treff in '+V.n:'Ab '+A.need+' Einwohnern in '+V.n}</small></div></div>`;
     return `<div class="ai">${attSvg(k)}<div><b>${A.n}</b><small>${esc(A.d)}</small></div><button class="btn${tool==='att:'+k?' on':''}" data-a="${k}">${fmt(A.p)} €</button></div>`}).join('');
@@ -765,7 +797,7 @@ function apply(i,first){
 function describe(i){
   const id=S.cur,g=S.maps[id].g,a=anchorOf(g,i),c=g[a],x=i%W,y=(i/W)|0;
   if(LINKS[c.t]){const L=LINKS[c.t];say(`${NAMES[c.t]}: ${EFF[c.t].l}`);return showOv(NAMES[c.t],EFF[c.t].l.replace(/ Tipp mit.*| Mit „Info“.*/,'')+' Das gibt es auch in echt bei den Schälsick Dads:',null,{link:L[0],linkText:L[1]})}
-  if(c.t==='att'){const A=AT[c.a];return say(`${A.n}: ${A.d} Bringt ${A.inc} € Tourismus im Monat (mit Straßenanschluss) und ${A.joy<0?'senkt':'hebt'} die Wohnqualität in der Nähe.`)}
+  if(c.t==='att'){const A=AT[c.a];return say(`${A.n}: ${A.d} Bringt ${A.inc} € Tourismus am Tag (mit Straßenanschluss) und ${A.joy<0?'senkt':'hebt'} die Wohnqualität in der Nähe.`)}
   if((c.t==='grass'||c.t==='tree')&&x>=land(id)){const s=score(id,x,y);return say(`${NAMES[c.t]} – hier wäre die Wohnqualität ${s.s}${s.why.length?': '+s.why.join(', '):''}. ${s.s>=60?'Super Platz für Wohnen!':s.s<35?'Eher kein Platz zum Wohnen.':'Geht so zum Wohnen.'}`)}
   let m=NAMES[c.t];
   if(ZONES.has(c.t)){m+=c.l?` – Stufe ${c.l}`:' – Zone, noch unbebaut';
@@ -815,7 +847,7 @@ function tip(){
   if(S.money<0)return 'Tipp: Kasse im Minus – Steuer etwas hoch (Tab „Stadt“).';
   if(stat.pop>=200&&stat.kvbN<2&&Object.keys(S.maps).length>1&&!S.mode)return 'Tipp: Bau in zwei Veedeln eine KVB-Haltestelle – dann pendeln die Leute hin und her.';
   if(av)return `Freigeschaltet: ${AT[av].n} in ${VD[AT[av].v].n} – schau unter „Ziele“.`;
-  if(nv)return `Nächstes Ziel: ${VD[nv].n} ab ${fmt(VD[nv].need)} Einwohnern (noch ${fmt(VD[nv].need-stat.pop)}).`;
+  if(nv&&!S.mode){const nd=nextNeed();return stat.pop>=nd?'Tipp: Auf der Karte kannst du jetzt ein Nachbar-Veedel freischalten.':`Nächstes Ziel: ein Nachbar-Veedel ab ${fmt(nd)} Einwohnern (noch ${fmt(nd-stat.pop)}).`}
   return stat.pop<3000?`Nächstes Ziel: Metropole mit 3.000 Einwohnern (noch ${fmt(3000-stat.pop)}).`:'Alles läuft. Jetzt noch alle Attraktionen!';
 }
 const gameUrl=()=>location.hostname.endsWith('github.io')?location.href.split('#')[0]:'https://schaelsickdads.github.io/schaelsick-city/';
@@ -832,11 +864,11 @@ $('share').onclick=()=>shareText(S.mode==='day'&&S.practice?`Ich übe gerade die
 $('stk').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!B.includes(b.dataset.st))return;const T=STK.find(x=>x.id===b.dataset.st);
   shareText(`Ich hab den Sticker „${T.n}“ (${T.d}) in Schäl Sick City verdient! Holst du ihn dir auch? ${gameUrl()}`)};
 $('ovS').onclick=()=>shareText($('ovS')._t);
-function newChPreview(){const{kw,key}=chKey(),h=hash('ssc'+key),pool=Object.keys(VD),v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;return {kw,v,t:TW[ti]}}
+function newChPreview(){const{kw,key}=chKey(),h=hash('ssc'+key),pool=CH_POOL,v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;return {kw,v,t:TW[ti]}}
 function switchTo(n){document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool=FS?'info':'road';if(FS){closeSheet();if(fsPlace){fsPlace=false;$('fsBar').hidden=false;$('fsSide').hidden=false;$('fsPlace').hidden=true}}buildTools();start();setSpeed(S.done||S.mode==='day'?0:1);if(FS)requestAnimationFrame(()=>{worldCls();fitCam()})}
 function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S)save();let c=null;try{c=JSON.parse(localStorage.getItem('ssc-ch'))}catch(e){}
   const fresh=!(c&&c.key===chKey().key);if(fresh)c=newCh();switchTo(c);
-  if(fresh)showOv(`Wochen-Challenge KW ${S.kw}`,`${VD[S.cur].n} · ${TW[S.tw].n}: ${TW[S.tw].d} Alle Papas spielen diese Woche dieselbe Karte, ${CH_MONTHS} Monate lang. Punkte = Einwohner + 100 je Attraktion. Kronkorken: Bronze ab 250, Silber ab 500, Gold ab 800. Du spielst für ${ME.v}. Neustarts sind erlaubt, dein bester Versuch zählt. Sonntag werden der Bürgermeister der Woche und das Veedel der Woche gekürt.`)}
+  if(fresh)showOv(`Wochen-Challenge KW ${S.kw}`,`${VD[S.cur].n} · ${TW[S.tw].n}: ${TW[S.tw].d} Alle Papas spielen diese Woche dieselbe Karte, ${CH_MONTHS} Tage lang. Punkte = Einwohner + 100 je Attraktion. Kronkorken: Bronze ab 250, Silber ab 500, Gold ab 800. Du spielst für ${ME.v}. Neustarts sind erlaubt, dein bester Versuch zählt. Sonntag werden der Bürgermeister der Woche und das Veedel der Woche gekürt.`)}
 let meCb=null;
 function askMe(cb){meCb=cb;$('meV').innerHTML='<option value="">Bitte wählen …</option>'+PLACES.map(v=>`<option${v===ME.v?' selected':''}>${v}</option>`).join('');$('meN').value=ME.n||'';$('meLB').checked=ME.lb!==false;
   showOv('Für welches Veedel spielst du?','Deine Punkte zählen in der Veedel-Wertung für dein Veedel. Der Name ist für den Ehrentitel „Bürgermeister der Woche“ – Vorname oder Spitzname reicht.',null,{form:1})}
@@ -929,11 +961,11 @@ $('shop').onclick=e=>{const b=e.target.closest('[data-buy],[data-wear]');if(!b)r
   else{const x=SHOP.find(y=>y.id===b.dataset.wear);HOOD=HOOD===x.hood?'':x.hood;LW('ssc-hood',HOOD)}
   render();drawLog()};
 /* --- Tageskarte --- */
-function newDay(){const key=dayKey(),h=hash('day'+key),pool=Object.keys(VD),v=pool[(h>>>3)%pool.length],no=dayNo(),m0=new Date().getMonth();
+function newDay(){const key=dayKey(),h=hash('day'+key),pool=CH_POOL,v=pool[(h>>>3)%pool.length],no=dayNo(),m0=Math.round((new Date(2027,new Date().getMonth(),new Date().getDate())-new Date(2027,0,1))/864e5);
   return {mode:'day',key,no,maps:{[v]:genMap(v,h)},cur:v,money:4000,m:m0,m0,tax:9,carn:0,bridge:0,won:true,legend:true,seen:[],rs:h,done:false,hist:[],
-  log:[`Tageskarte #${no}: ${VD[v].n}. Ein Versuch, ${DAY_MONTHS} Monate – heute spielen alle dieselbe Karte.`]}}
+  log:[`Tageskarte #${no}: ${VD[v].n}. Ein Versuch, ${DAY_MONTHS} Tage – heute spielen alle dieselbe Karte.`]}}
 function startDay(){if(!ME.v){askMe(startDay);return}if(S)save();let d=LS('ssc-day',null);const fresh=!(d&&d.key===dayKey());if(fresh)d=newDay();switchTo(d);
-  if(S.done)showDayResult();else if(fresh)showOv(`Tageskarte #${S.no}`,`${VD[S.cur].n}: Alle spielen heute dieselbe Karte. Du hast nur einen Versuch und ${DAY_MONTHS} Monate. Bronze ab ${DAY_MED[2][0]}, Silber ab ${DAY_MED[1][0]}, Gold ab ${DAY_MED[0][0]} Punkten. Kronkorken gibt es für jede geschaffte Karte. Das Spiel steht auf Pause: Bau in Ruhe und tipp dann oben auf „Pause“, damit die Zeit läuft.`)}
+  if(S.done)showDayResult();else if(fresh)showOv(`Tageskarte #${S.no}`,`${VD[S.cur].n}: Alle spielen heute dieselbe Karte. Du hast nur einen Versuch und ${DAY_MONTHS} Tage. Bronze ab ${DAY_MED[2][0]}, Silber ab ${DAY_MED[1][0]}, Gold ab ${DAY_MED[0][0]} Punkten. Kronkorken gibt es für jede geschaffte Karte. Das Spiel steht auf Pause: Bau in Ruhe und tipp dann oben auf „Pause“, damit die Zeit läuft.`)}
 const dayGrid=()=>{const h=S.hist||[];return h.map((p,i)=>{const d=p-(i?h[i-1]:0);return d>=8?'🟩':d>=1?'🟨':d===0?'⬜':'🟥'})};
 const dayText=()=>{const g=dayGrid(),P=S.done?S.pts:pts(),M=dmedal(P);return `Schäl Sick Tageskarte #${S.no} (${VD[S.cur].n})\n${g.slice(0,6).join('')}\n${g.slice(6,12).join('')}\n${fmt(P)} Punkte${M?' · '+M[1]:''} · für ${ME.v||'?'}\n${gameUrl()}#tag`};
 function endDay(){S.done=true;setSpeed(0);S.pts=pts();const M=dmedal(S.pts);
@@ -945,14 +977,14 @@ $('dayGo').onclick=startDay;
 function startPractice(){if(S)save();const d=newDay();d.practice=true;d.log=[`Übungsrunde zur Tageskarte #${d.no}: so oft du willst, ohne Punkte, Kronkorken und Bestenliste. Gezählt wird nur dein erster Versuch.`];switchTo(d)}
 $('dayPr').onclick=startPractice;$('ovPr').onclick=()=>{$('ov').classList.remove('show');startPractice()};
 function drawDayBox(){const r=LS('ssc-dayres',null),done=r&&r.key===dayKey();$('dayPr').hidden=!done;$('dayGo').textContent=done?'Ergebnis ansehen':'Tageskarte spielen';
-  $('dayInfo').textContent=done?`Heute geschafft: ${fmt(r.pts)} Punkte${dmedal(r.pts)?' ('+dmedal(r.pts)[1]+')':''}. Morgen gibt es eine neue Karte.`:`Tageskarte #${dayNo()}: Jeden Tag eine neue Karte für alle, ein Versuch, ${DAY_MONTHS} Monate (ca. 3 Minuten). Das Ergebnis teilst du als Kästchen-Bild in der Gruppe.`}
+  $('dayInfo').textContent=done?`Heute geschafft: ${fmt(r.pts)} Punkte${dmedal(r.pts)?' ('+dmedal(r.pts)[1]+')':''}. Morgen gibt es eine neue Karte.`:`Tageskarte #${dayNo()}: Jeden Tag eine neue Karte für alle, ein Versuch, ${DAY_MONTHS} Tage (ca. 3 Minuten). Das Ergebnis teilst du als Kästchen-Bild in der Gruppe.`}
 /* --- Offline-Wachstum (nur positiv) --- */
-function offlineGrowth(t0){if(S.mode||!t0)return;const mins=(Date.now()-t0)/6e4,months=Math.min(8,Math.floor(mins/30));if(months<1)return;
+function offlineGrowth(t0){if(S.mode||!t0)return;const mins=(Date.now()-t0)/6e4,months=Math.min(24,Math.floor(mins/15));if(months<1)return;
   compute();const p0=stat.pop,m0=S.money;
   for(let k=0;k<months;k++){compute();grow(true);compute();let up=0;for(const id in S.maps)S.maps[id].g.forEach(c=>{if(UPKEEP[c.t])up+=UPKEEP[c.t]});
     S.money+=Math.max(0,Math.round(stat.pop*S.tax/10*.5+(stat.cj+stat.ij)*S.tax/10*.4+stat.tour-up));S.m++}
   compute();const dp=stat.pop-p0,dm=S.money-m0;
-  if(dp>0||dm>0)showOv('Willkommen zurück!',`Während du weg warst, sind ${months} Monate vergangen: ${dp>0?'+'+fmt(dp)+' Einwohner':'die Einwohner sind geblieben'} und +${fmt(dm)} € in der Kasse. Dein Veedel hat auf dich gewartet.`)}
+  if(dp>0||dm>0)showOv('Willkommen zurück!',`Während du weg warst, sind ${months} Tage vergangen: ${dp>0?'+'+fmt(dp)+' Einwohner':'die Einwohner sind geblieben'} und +${fmt(dm)} € in der Kasse. Dein Veedel hat auf dich gewartet.`)}
 /* --- Bestenliste (Google-Formular + veröffentlichte Tabelle) --- */
 const LB={form:'',csv:'',f:{name:'',veedel:'',punkte:'',modus:'',datum:'',code:''}};
 const lbOn=()=>!!(LB.form&&LB.csv);
@@ -1018,7 +1050,8 @@ $('fsDrag').onclick=()=>{$('drag').click();$('fsDrag').classList.toggle('on',dra
 $('fsDone').onclick=exitPlace;
 $('fsX').onclick=closeSheet;
 $('fsSheet').addEventListener('click',e=>{if(e.target.id==='fsSheet')closeSheet()});
-$('fsBar').onclick=e=>{const b=e.target.closest('[data-fs]');if(b)openSheet(b.dataset.fs)};
+$('fsBar').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;if(b.dataset.fs==='karte')openRegion();else openSheet(b.dataset.fs)};
+$('mapGo').onclick=()=>openRegion();
 $('fsGo').onclick=enterFS;
 $('fs').addEventListener('scroll',()=>{$('fs').scrollTop=0;$('fs').scrollLeft=0});
 $('viewBtn').onclick=()=>{if(FS)exitFS();else enterFS()};
@@ -1041,19 +1074,61 @@ fsView.addEventListener('pointermove',e=>{if(!PTR.has(e.pointerId))return;PTR.se
 const fsUp=e=>{if(!PTR.has(e.pointerId))return;PTR.delete(e.pointerId);fsView.style.cursor='';
   if(gest&&gest.t==='tap'&&!gest.moved&&e.type==='pointerup'&&PTR.size===0&&gest.i>=0){const i=gest.i;apply(i,true);flash(i)}
   if(PTR.size===1){const p=[...PTR.values()][0];gest={t:'tap',sx:p.x,sy:p.y,x0:cam.x,y0:cam.y,i:-1,moved:true}}
-  else if(PTR.size===0){gest=null;painting=false;commitZoom()}};
+  else if(PTR.size===0){const pz=gest&&gest.t==='pinch';gest=null;painting=false;commitZoom();if(pz&&cam.z<=.205&&!S.mode)openRegion()}};
 fsView.addEventListener('pointerup',fsUp);fsView.addEventListener('pointercancel',fsUp);
-fsView.addEventListener('wheel',e=>{e.preventDefault();const z=Math.max(.2,Math.min(2.4,cam.z*(e.deltaY<0?1.12:.89))),k=z/cam.z;
+fsView.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY>0&&cam.z<=.2&&!S.mode){openRegion();return}const z=Math.max(.2,Math.min(2.4,cam.z*(e.deltaY<0?1.12:.89))),k=z/cam.z;
   cam.x=e.clientX-(e.clientX-cam.x)*k;cam.y=e.clientY-(e.clientY-cam.y)*k;cam.z=z;applyCam();clearTimeout(zt);zt=setTimeout(commitZoom,180)},{passive:false});
 let lastTip='',lastTipT=0;
 function fsHud(){if(!FS)return;worldCls();let ri=0;RANKS.forEach(([n],k)=>{if(stat.pop>=n)ri=k});const nx=RANKS[ri+1],pr=nx?Math.min(1,(stat.pop-RANKS[ri][0])/(nx[0]-RANKS[ri][0])):1;
   $('fsRing').style.background=`conic-gradient(#EFA33A ${pr*360}deg,#ffffff33 0)`;$('fsRk').textContent=ri+1;
-  $('fsVn').textContent=VD[S.cur].n;$('fsSub').textContent=`${RANKS[ri][1]} · ${fmt(stat.pop)} EW · ${MON[S.m%12]} ${27+Math.floor(S.m/12)}`;
+  $('fsVn').textContent=VD[S.cur].n;$('fsSub').textContent=`${RANKS[ri][1]} · ${fmt(stat.pop)} EW · ${dateStr()}`;
   $('fsMoney').textContent=fmt(S.money)+' €';$('fsMoney').classList.toggle('neg',S.money<0);
   $('fsHappy').textContent=`Laune ${Math.round(stat.happy)} %`;$('fsKK').textContent=`${fmt(KK)} Kronkorken`;
   if(fsPlace&&tool==='info')exitPlace();
   if(fsPlace)$('fsPTx').innerHTML=placeText();
   const tp=$('tickTip').textContent,now=Date.now();if(tp&&tp!==lastTip&&now-lastTipT>7000&&!sheetOpen){lastTip=tp;lastTipT=now;toast(tp,'tip')}}
+
+/* ---------- Schäl-Sick-Karte (echte Stadtteile) ---------- */
+const NEED=n=>[0,0,120,250,400,600,800,1000][n]??(1000+(n-7)*250);
+const owned=()=>VO.filter(v=>S.maps[v]);
+const nextNeed=()=>NEED(owned().length+1);
+const canUnlock=id=>!S.maps[id]&&GEO.d.find(x=>x.id===id).nb.some(n=>S.maps[n]);
+function unlockV(id){if(S.mode||S.maps[id]||!canUnlock(id))return;const need=nextNeed();if(stat.pop<need)return say(`Für ${VD[id].n} brauchst du ${fmt(need)} Einwohner (noch ${fmt(need-stat.pop)}).`);
+  S.maps[id]=genMap(id);compute();unlocks();S.notified=0;save();say(`Neues Veedel freigeschaltet: ${VD[id].n}!`);drawRegion();regionCard(id)}
+function goV(id){if(!S.maps[id])return;S.cur=id;closeRegion();if(tool.startsWith('att:')&&AT[tool.slice(4)].v!==id)tool=FS?'info':'road';cells.forEach(c=>c._h=null);render();save();if(FS)requestAnimationFrame(()=>{worldCls();fitCam()})}
+const RV={x:0,y:0,w:GEO.w,h:GEO.h};let rSel=null;
+function rFit(){const r=$('rSvg').getBoundingClientRect(),a=r.width/Math.max(1,r.height);let w=GEO.w,h=GEO.h;if(w/h<a)w=h*a;else h=w/a;RV.w=w;RV.h=h;RV.x=(GEO.w-w)/2;RV.y=(GEO.h-h)/2;rView()}
+function rView(){$('rSvg').setAttribute('viewBox',`${RV.x} ${RV.y} ${RV.w} ${RV.h}`)}
+function drawRegion(){const need=nextNeed(),own=new Set(owned());let h=`<rect x="-3000" y="-3000" width="${GEO.w+6000}" height="${GEO.h+6000}" fill="#8fbf5f"/><path d="${GEO.left}" fill="#cdbfa6"/>
+  <g transform="translate(${GEO.dom[0]} ${GEO.dom[1]})"><path d="M-30 30V-20l12-40 12 40v50zM18 30V-20l12-40 12 40v50z" fill="#5b5650"/><rect x="-6" y="-5" width="24" height="35" fill="#6b665f"/></g>
+  <text x="${GEO.dom[0]-120}" y="${GEO.dom[1]+110}" class="rl rlL">Linksrheinisch</text>`;
+  for(const D of GEO.d){const st=own.has(D.id)?(D.id===S.cur?'cur':'own'):canUnlock(D.id)?'can':'lock';h+=`<path d="${D.d}" class="rd ${st}" data-r="${D.id}"/>`}
+  h+=`<path d="${GEO.rhine}" fill="none" stroke="#3f86a6" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+  for(const D of GEO.d){const o=own.has(D.id),c=canUnlock(D.id);h+=`<text x="${D.cx}" y="${D.cy}" class="rl${o?' o':''}">${esc(VD[D.id].n)}</text>`+(o?`<text x="${D.cx}" y="${D.cy+46}" class="rl rs">${fmt(stat.vp[D.id]||0)} EW</text>`:c?`<text x="${D.cx}" y="${D.cy+46}" class="rl rs rn">ab ${fmt(need)} EW</text>`:'')}
+  $('rSvg').innerHTML=h;if(rSel)$('rSvg').querySelector(`[data-r="${rSel}"]`)?.classList.add('sel');
+  $('rInfo').textContent=`${own.size} von ${GEO.d.length} Veedeln · ${fmt(stat.pop)} Einwohner · nächstes ab ${fmt(need)}`}
+function regionCard(id){rSel=id;drawRegion();const D=GEO.d.find(x=>x.id===id),V=VD[id],own=!!S.maps[id],need=nextNeed(),c=canUnlock(id);let b='';
+  const atts=Object.keys(AT).filter(k=>AT[k].v===id).map(k=>AT[k].n);
+  if(own)b=`<button class="btn on" id="rGo">${id===S.cur?'Zurück ins Veedel':'Hinfliegen'}</button>`;
+  else if(c)b=`<button class="btn${stat.pop>=need?' on':''}" id="rUn">${stat.pop>=need?'Freischalten':'Noch '+fmt(need-stat.pop)+' Einwohner'}</button>`;
+  $('rCard').innerHTML=`<b>${esc(V.n)}</b><small>${own?fmt(stat.vp[id]||0)+' Einwohner'+(ME.v&&slugV(ME.v)===id?' · dein Veedel':''):c?'Grenzt an dein Gebiet · freischalten ab '+fmt(need)+' Einwohnern':'Erst ein Nachbar-Veedel freischalten'}${D.river?' · am Rhein':''}${atts.length?' · '+atts.join(', '):''}</small>${b}`;$('rCard').hidden=false}
+$('rCard').onclick=e=>{if(e.target.id==='rGo')goV(rSel);if(e.target.id==='rUn')unlockV(rSel)};
+function openRegion(){if(S.mode){say('Die große Karte gibt es im eigenen Spiel. Tageskarte und Challenge spielen auf einer Karte.');return}
+  if(FS)closeSheet();$('region').hidden=false;rSel=S.cur;drawRegion();requestAnimationFrame(()=>{rFit();const D=GEO.d.find(x=>x.id===S.cur);if(D){const k=.55;RV.x=D.cx-RV.w*k/2;RV.y=D.cy-RV.h*k/2;RV.w*=k;RV.h*=k;rView()}regionCard(S.cur)})}
+function closeRegion(){$('region').hidden=true}
+$('rX').onclick=closeRegion;
+{const P=new Map();let g=null;const sv=$('rSvg');
+  const toV=(cx,cy)=>{const r=sv.getBoundingClientRect();return [RV.x+(cx-r.left)/r.width*RV.w,RV.y+(cy-r.top)/r.height*RV.h]};
+  sv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){const[a,b]=[...P.values()];g={t:'p',d:Math.hypot(a.x-b.x,a.y-b.y)||1,w:RV.w,h:RV.h,m:toV((a.x+b.x)/2,(a.y+b.y)/2)}}
+    else if(P.size===1)g={t:'t',sx:e.clientX,sy:e.clientY,x:RV.x,y:RV.y,mv:false,el:e.target.closest('[data-r]')}});
+  sv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=sv.getBoundingClientRect();
+    if(g.t==='p'&&P.size>=2){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),k=Math.max(.12,Math.min(1.6,g.d/d*g.w/GEO.w))*GEO.w/g.w;
+      RV.w=g.w*k;RV.h=g.h*k;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;RV.x=g.m[0]-(mx-r.left)/r.width*RV.w;RV.y=g.m[1]-(my-r.top)/r.height*RV.h;rView();return}
+    if(g.t==='t'){const dx=e.clientX-g.sx,dy=e.clientY-g.sy;if(Math.hypot(dx,dy)>8)g.mv=true;if(g.mv){RV.x=g.x-dx/r.width*RV.w;RV.y=g.y-dy/r.height*RV.h;rView()}}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(g&&g.t==='t'&&!g.mv&&e.type==='pointerup'&&g.el)regionCard(g.el.dataset.r);if(P.size===0)g=null;else if(P.size===1){const p=[...P.values()][0];g={t:'t',sx:p.x,sy:p.y,x:RV.x,y:RV.y,mv:true}}};
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+  sv.addEventListener('wheel',e=>{e.preventDefault();const m=toV(e.clientX,e.clientY),k=e.deltaY<0?.88:1.13;if(RV.w*k<GEO.w*.12||RV.w*k>GEO.w*1.7)return;RV.x=m[0]-(m[0]-RV.x)*k;RV.y=m[1]-(m[1]-RV.y)*k;RV.w*=k;RV.h*=k;rView()},{passive:false});}
 
 function buildTools(){$('tools').innerHTML=ALLT().map(t=>`<button class="tool" data-t="${t.id}" aria-label="${t.n}">${sv(sprite({t:t.id,l:t.id.length===1?1:0},-1,-1,[],new Set(),0))}<span>${t.n}</span><small>${t.p?fmt(t.p)+' €':'gratis'}${t.need?' · ab '+t.need+' EW':''}</small><em class="${EFF[t.id].v<0?'bad':EFF[t.id].v>0?'good':''}">${EFF[t.id].k}</em></button>`).join('')}
 $('tools').onclick=e=>{const b=e.target.closest('.tool');if(!b||b.disabled)return;tool=b.dataset.t;if(FS){closeSheet();if(tool!=='info')enterPlace()}render()};
@@ -1061,10 +1136,12 @@ $('tools').onclick=e=>{const b=e.target.closest('.tool');if(!b||b.disabled)retur
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;d.setAttribute('role','gridcell');board.appendChild(d);cells.push(d)}
 function start(){if(!S.mode){const k=chKey().key;let seen=null;try{seen=localStorage.getItem('ssc-chseen')}catch(e){}if(seen!==k){try{localStorage.setItem('ssc-chseen',k)}catch(e){}const c=newChPreview();S.log=S.log||[];S.log.unshift(`Neue Wochen-Challenge: ${VD[c.v].n} mit „${c.t.n}“. Tab „Stadt“ → Challenge spielen. Spiel für dein Veedel!`)}}
   compute();S.seen=S.seen||[];for(const k in AT)if(avail(k)&&!S.seen.includes(k))S.seen.push(k);render();drawLog();
-  if(!S.log.length){say('Willkommen in Deutz! Bau eine Straße von der Brücke aus, dann Wohnzonen daneben.');say('Mehr Einwohner schalten neue Veedel und Attraktionen frei – von Kalk bis Dünnwald.')}save()}
-S=load()||fresh();if(!S.maps[S.cur])S.cur='deutz';const T0=S.ts;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
+  if(!S.log.length){say('Willkommen in Deutz! Bau eine Straße von der Brücke aus, dann Wohnzonen daneben.');say('Mit mehr Einwohnern schaltest du auf der Karte die Nachbar-Veedel frei – Stück für Stück über die ganze Schäl Sick.')}save()}
+const LD=load();const HOMEV=ME.v&&VD[slugV(ME.v)]?slugV(ME.v):null;S=LD||fresh(HOMEV);if(!S.maps[S.cur])S.cur=Object.keys(S.maps)[0];
+if(LD&&HOMEV&&!S.maps[HOMEV]&&!S.homeAdded){S.maps[HOMEV]=genMap(HOMEV);S.homeAdded=1;setTimeout(()=>say(`Dein Veedel ${VD[HOMEV].n} ist jetzt auch auf deiner Karte!`),1500)}const T0=S.ts;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
 if(LS('ssc-view','fs')==='fs')enterFS();
 offlineGrowth(T0);kranzVisit();render();save();lbLoad();
+if(!LD&&!HOMEV&&!location.hash)setTimeout(()=>askMe(()=>{const h=slugV(ME.v);if(VD[h]&&!S.maps[h]&&Object.keys(S.maps).length===1&&stat.pop===0){switchTo(fresh(h));say(`Willkommen in ${VD[h].n}! Hier startet dein Schäl Sick.`)}}),700);
 if(location.hash==='#challenge')startChallenge();
 if(location.hash==='#tag')startDay();
 addEventListener('hashchange',()=>{if(location.hash==='#tag')startDay();else if(location.hash==='#challenge')startChallenge()});
