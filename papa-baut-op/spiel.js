@@ -348,7 +348,7 @@ function render(){
     }else if(o.k==='c'){let [X,Y]=iso(o.p.x,o.p.y);if(!o.p.fixed){const ci=Object.keys(S.c).indexOf(o.id);X+=((ci%3)-1)*7;Y+=((ci%2)?3:-2)}
       const k=CHR[o.id].d.kid,h=56,wd=h*26/33,walking=o.p.tx!=null,hs=o.id.charCodeAt(0)+o.id.length*7;
       const c=S.c[o.id];let pose='';if(walking)pose=Math.floor(t*6)%2?'w1':'w2';else if(!c.task&&(t+hs)%13<1.3)pose='wave';else if((t*1.3+hs)%4<.14)pose='blink';
-      const im=cImg(o.id,pose),bob=walking?Math.abs(Math.sin(t*9))*1.6:0;
+      const im=cImg(o.id,pose),bob=walking?Math.abs(Math.sin(t*9))*3:pose==='wave'?Math.abs(Math.sin(t*12))*4:0;
       ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(X,Y+1,11,4,0,0,7);ctx.fill();
       ctx.save();if(o.p.dir<0){ctx.translate(X,0);ctx.scale(-1,1);ctx.translate(-X,0)}
       if(im.complete)ctx.drawImage(im,X-wd/2,Y-h*.955-bob,wd,h);else{const i0=cImg(o.id);if(i0.complete)ctx.drawImage(i0,X-wd/2,Y-h*.955-bob,wd,h)}ctx.restore();

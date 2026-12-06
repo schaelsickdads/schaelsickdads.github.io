@@ -55,52 +55,62 @@ kiste:`<ellipse cx="10" cy="17" rx="7" ry="1.4" fill="#0003"/><path d="M4 10l6-2
 };
 const KK_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 .8l1.5 1.1 1.8-.4.8 1.7 1.8.7-.2 1.8 1.2 1.4-.9 1.6.5 1.8-1.7.8-.5 1.8-1.8-.1-1.3 1.3-1.6-.9-1.6.9-1.3-1.3-1.8.1-.5-1.8-1.7-.8.5-1.8-.9-1.6 1.2-1.4-.2-1.8 1.8-.7.8-1.7 1.8.4z" fill="#EFA33A" stroke="#12121a" stroke-width=".9" stroke-linejoin="round"/><circle cx="10" cy="10" r="5" fill="#f7c65a" stroke="#cd6a2a" stroke-width=".8"/><path d="M7.6 8.4a3.2 3.2 0 0 1 3.4-1.8" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 
-// Figuren im Chibi-Stil: großer runder Kopf, große Augen mit Glanzpunkt, kurzer Körper
-// pose: '' | 'blink' | 'w1' | 'w2' (Laufen) | 'wave' (Winken)
-function charSvg(d,crop,pose=''){
-  const L='stroke="#3a2a22" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"';
-  const k=d.kid,hc=d.hc;
-  const rot=(a,cx,cy)=>a?` transform="rotate(${a} ${cx} ${cy})"`:'';
-  const lg=pose==='w1'?14:pose==='w2'?-14:0, am=pose==='w1'?-22:pose==='w2'?22:0;
-  const ra=pose==='wave'?-150:-am;
-  let back='';
-  if(d.hair==='long')back=`<path d="M3.8 9c0-4.4 2.6-6.6 6.2-6.6s6.2 2.2 6.2 6.6v6.6h-2.8V10H6.6v5.6H3.8z" fill="${hc}" ${L}/>`;
-  if(d.hair==='pony')back=`<path d="M15 6.4c3.4.2 3.8 4.6 1.8 7.4-.3-2.4-1-4-2.6-5z" fill="${hc}" ${L}/><circle cx="15.6" cy="6.6" r=".9" fill="#C82630"/>`;
-  if(d.hair==='braids')back=`<path d="M4 9c-1.6 2-1.4 4.6-.2 6.2M16 9c1.6 2 1.4 4.6.2 6.2" stroke="${hc}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="3.9" cy="15.6" r=".8" fill="#C82630"/><circle cx="16.1" cy="15.6" r=".8" fill="#C82630"/>`;
-  const legs=`<g${rot(lg,8.3,22.6)}><rect x="7" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/><ellipse cx="8.2" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/></g>
-<g${rot(-lg,11.7,22.6)}><rect x="10.3" y="22.2" width="2.7" height="4.6" rx="1.2" fill="${d.pants}" ${L}/><ellipse cx="11.8" cy="27.5" rx="1.9" ry="1" fill="#4a3a32"/></g>`;
-  const armL=`<g${rot(am,6,16.2)}><ellipse cx="5.2" cy="18.6" rx="1.25" ry="2.9" transform="rotate(16 5.2 18.6)" fill="${d.shirt}" ${L}/><circle cx="4.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/></g>`;
-  const armR=`<g${rot(ra,14,16.2)}><ellipse cx="14.8" cy="18.6" rx="1.25" ry="2.9" transform="rotate(-16 14.8 18.6)" fill="${d.shirt}" ${L}/>`+
-    (d.cup&&pose!=='wave'?`<rect x="14.4" y="19.4" width="2.4" height="2.8" rx=".4" fill="#fff" ${L}/><rect x="14.4" y="19.9" width="2.4" height=".8" fill="#58A0B8"/><circle cx="15.2" cy="22.3" r="1.05" fill="${d.skin}" ${L}/>`:`<circle cx="15.5" cy="21.2" r="1.05" fill="${d.skin}" ${L}/>`)+(d.tool&&pose!=='wave'?`<path d="M15.6 21.6l2 2.6" stroke="#8a8f96" stroke-width="1.1" stroke-linecap="round"/><rect x="16.8" y="23.2" width="2.2" height="1.3" rx=".3" fill="#C82630" ${L} transform="rotate(38 17.9 23.8)"/>`:'')+`</g>`;
-  const torso=`<path d="M6.2 15.4q3.8-1.4 7.6 0l1 7.4q-4.8 1.3-9.6 0z" fill="${d.shirt}" ${L}/>`+
-(d.belly?`<ellipse cx="10" cy="19.4" rx="4.4" ry="3.6" fill="${d.shirt}" ${L}/>`:'')+
-(d.stripe?`<path d="M6.3 18.2h7.4" stroke="${d.stripe}" stroke-width="1"/>`:'')+
-(d.overall?`<path d="M7.2 16.6h5.6l.8 6.3q-3.6 1-7.2 0z" fill="${d.overall}" ${L}/><path d="M7.6 16.6l-.6-1.2M12.4 16.6l.6-1.2" stroke="${d.overall}" stroke-width=".9"/><rect x="9" y="18.2" width="2" height="1.4" rx=".2" fill="#ffffff55"/>`:'')+
-(d.apron?`<path d="M7.4 17.4h5.2l.4 5.4H7z" fill="#fff" ${L}/><circle cx="10" cy="19.6" r=".7" fill="#f3d36b"/>`:'')+
-(d.harness?`<path d="M7 17l6 4M13 17l-6 4" stroke="${d.harness}" stroke-width=".8"/><circle cx="10" cy="19" r=".8" fill="#ccc" ${L}/>`:'')+
-(d.satchel?`<rect x="6.6" y="17" width="6.8" height="4.6" rx="1" fill="${d.satchel}" ${L}/><path d="M6.6 18.4h6.8" stroke="#3a2a22" stroke-width=".4"/>`:'')+
-(d.whistle?`<path d="M8.2 15.2l1.8 2.6 1.8-2.6" stroke="#EFA33A" stroke-width=".5" fill="none"/><rect x="9.3" y="17.6" width="1.6" height="1.1" rx=".3" fill="#d8d8d8" ${L}/>`:'');
-  let head=`<circle cx="10" cy="9" r="6.2" fill="${d.skin}" ${L}/><ellipse cx="3.9" cy="9.6" rx=".9" ry="1.2" fill="${d.skin}" ${L}/><ellipse cx="16.1" cy="9.6" rx=".9" ry="1.2" fill="${d.skin}" ${L}/>`;
-  if(d.beard)head+=`<path d="M4.3 10.2c.3 3.9 2.8 5.3 5.7 5.3s5.4-1.4 5.7-5.3c-.9 1.3-2.2 1.7-3.2 1.7-.6-.8-1.5-1.1-2.5-1.1s-1.9.3-2.5 1.1c-1 0-2.3-.4-3.2-1.7z" fill="${d.beard}" ${L}/>`;
-  head+=`<circle cx="6.9" cy="11.4" r="1.05" fill="#f2949488"/><circle cx="13.1" cy="11.4" r="1.05" fill="#f2949488"/>`;
-  head+=pose==='blink'?`<path d="M7 9.6q.9.6 1.8 0M11.2 9.6q.9.6 1.8 0" stroke="#2a1d18" stroke-width=".6" fill="none" stroke-linecap="round"/>`:`<ellipse cx="7.9" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><ellipse cx="12.1" cy="9.5" rx=".95" ry="1.15" fill="#2a1d18"/><circle cx="8.25" cy="9.05" r=".36" fill="#fff"/><circle cx="12.45" cy="9.05" r=".36" fill="#fff"/>`;
-  if(d.moustache)head+=`<path d="M8 11.6q1-.9 2 0q1-.9 2 0q-.6.9-2 .5-1.4.4-2-.5z" fill="${d.moustache}" ${L}/>`;
-  const happy=pose==='wave';
-  head+=happy?`<path d="M8.7 12q1.3 1.4 2.6 0z" fill="#7a3a2a"/>`:d.moustache?`<path d="M9.2 12.8q.8.5 1.6 0" stroke="#7a3a2a" stroke-width=".5" fill="none" stroke-linecap="round"/>`:`<path d="M8.9 12q1.1.9 2.2 0" stroke="#7a3a2a" stroke-width=".55" fill="none" stroke-linecap="round"/>`;
-  if(d.glasses)head+=`<circle cx="7.9" cy="9.5" r="1.9" fill="#ffffff22" stroke="#3a2a22" stroke-width=".45"/><circle cx="12.1" cy="9.5" r="1.9" fill="#ffffff22" stroke="#3a2a22" stroke-width=".45"/><path d="M9.8 9.4h.4" stroke="#3a2a22" stroke-width=".45"/>`;
-  let hair='';
+// Figuren im Stil „Holzfigur“: bemalte Holzpüppchen
+// pose: '' | 'blink' | 'w1' | 'w2' (Laufen: wackeln) | 'wave' (freut sich)
+function hairOn(d,cx,cy,r,st=''){ // Haare passend zu Kopf (Mittelpunkt, Radius)
+  const hc=d.hc,t=(x,y)=>`${(cx+(x-10)*r/6.2).toFixed(2)} ${(cy+(y-9)*r/6.2).toFixed(2)}`,P=(path)=>path.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g,(m,a,b)=>t(+a,+b));
   switch(d.hair){
-    case 'short':hair=`<path d="M3.9 8.8c-.5-4.2 2.4-6.4 6.1-6.4s6.6 2.2 6.1 6.4c-1-1.8-2.6-2.6-4-2.6-.4.8-1.4 1.2-2.4 1-1.6-.4-3.2.1-5.8 1.6z" fill="${hc}" ${L}/>`;break;
-    case 'bun':hair=`<circle cx="10" cy="2.6" r="2" fill="${hc}" ${L}/><path d="M3.9 8.6c0-3.8 2.6-5.8 6.1-5.8s6.1 2 6.1 5.8c-1.6-1.6-3.6-2.2-6.1-2.2s-4.5.6-6.1 2.2z" fill="${hc}" ${L}/>`;break;
-    case 'long':case 'pony':case 'braids':hair=`<path d="M3.9 8.8c0-4 2.6-6.2 6.1-6.2s6.1 2.2 6.1 5.8c-3-.1-5.6-1.3-7-3.1-.8 1.6-2.6 3-5.2 3.5z" fill="${hc}" ${L}/>`;break;
-    case 'tuft':hair=`<path d="M9.4 3.1c-.6-1.6.8-2.6 1.8-1.8.8.6.2 1.8-.6 1.4" stroke="${hc}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;break;
-    case 'cap':hair=`<path d="M3.9 7.4c0-3.4 2.6-5 6.1-5s6.1 1.6 6.1 5z" fill="${hc}" ${L}/><path d="M14 6.8h3.6c.6 0 .6 1.2 0 1.2H14z" fill="${hc}" ${L}/><circle cx="10" cy="2.6" r=".6" fill="${hc}" ${L}/>`;break;
-    case 'flatcap':hair=`<path d="M4.4 10q-.4-1.6.4-2.4M15.6 10q.4-1.6-.4-2.4" stroke="#e6e6e6" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M3.6 7.2c0-3 2.8-4.6 6.6-4.6 3.4 0 6.2 1.4 6.4 4z" fill="${hc}" ${L}/><path d="M3.4 7.2q6.6 1.4 13.6-.6l.4 1q-7.4 1.6-14.2 0z" fill="${hc}" ${L}/>`;break;
-    case 'bald':hair=`<path d="M4.1 10q-.2-2 .8-2.8M15.9 10q.2-2-.8-2.8" stroke="${hc}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M7.4 4.6q1.2-.6 2.2-.4" stroke="#fff8" stroke-width=".7" fill="none" stroke-linecap="round"/>`;break;
-  }
-  let s=back+legs+armL+torso+armR+head+hair;
-  if(k)s=`<g transform="translate(10 28.4) scale(.72) translate(-10 -28.4)">${s}</g>`;
-  const vb=crop?(k?'4.6 9 10.8 10.8':'2.4 1 15.2 15.2'):'-3 -3 26 33';
+    case 'short':return `<path d="M${t(3.8,9)}Q${t(3.6,2.4)} ${t(10,2.5)}Q${t(16.4,2.4)} ${t(16.2,9)}Q${t(13,5.6)} ${t(10,6.4)}Q${t(7,5.6)} ${t(3.8,9)}z" fill="${hc}"${st}/>`;
+    case 'bun':return `<circle cx="${cx}" cy="${cy-r*1.05}" r="${r*.33}" fill="${hc}"${st}/><path d="M${t(3.8,8.6)}Q${t(4,2.6)} ${t(10,2.6)}Q${t(16,2.6)} ${t(16.2,8.6)}Q${t(10,5)} ${t(3.8,8.6)}z" fill="${hc}"${st}/>`;
+    case 'long':case 'pony':case 'braids':return `<path d="M${t(3.8,9)}Q${t(3.8,2.4)} ${t(10,2.5)}Q${t(16.2,2.4)} ${t(16.2,8.4)}Q${t(11,7.6)} ${t(9,5.4)}Q${t(7.4,8)} ${t(3.8,9)}z" fill="${hc}"${st}/>`;
+    case 'tuft':return `<path d="M${t(9.4,3.1)}Q${t(9.4,0.6)} ${t(11.4,1.4)}" stroke="${hc}" stroke-width="${r*.18}" fill="none" stroke-linecap="round"/>`;
+    case 'cap':return `<path d="M${t(3.8,7.4)}Q${t(4,2.2)} ${t(10,2.3)}Q${t(16,2.2)} ${t(16.2,7.4)}z" fill="${hc}"${st}/><path d="M${t(14,6.8)}L${t(18,6.8)}L${t(18,8)}L${t(14,8)}z" fill="${hc}"${st}/>`;
+    case 'flatcap':return `<path d="M${t(3.4,7.4)}Q${t(4,2)} ${t(10.4,2.3)}Q${t(16.6,2.4)} ${t(16.8,6.6)}L${t(17.4,7.8)}Q${t(10,9)} ${t(3.2,7.8)}z" fill="${hc}"${st}/>`;
+    case 'bald':return `<path d="M${t(4.1,10)}Q${t(3.9,8)} ${t(4.9,7.2)}M${t(15.9,10)}Q${t(16.1,8)} ${t(15.1,7.2)}" stroke="${hc}" stroke-width="${r*.22}" fill="none" stroke-linecap="round"/>`;
+  }return ''}
+function backHair(d,cx,cy,r){const hc=d.hc;
+  if(d.hair==='long')return `<rect x="${cx-r}" y="${cy-r*.2}" width="${r*2}" height="${r*1.2}" rx="${r*.4}" fill="${hc}"/>`;
+  if(d.hair==='pony')return `<ellipse cx="${cx+r*.95}" cy="${cy-r*.1}" rx="${r*.3}" ry="${r*.55}" fill="${hc}"/>`;
+  if(d.hair==='braids')return `<rect x="${cx-r*1.08}" y="${cy}" width="${r*.3}" height="${r*1.1}" rx="${r*.15}" fill="${hc}"/><rect x="${cx+r*.78}" y="${cy}" width="${r*.3}" height="${r*1.1}" rx="${r*.15}" fill="${hc}"/>`;
+  return ''}
+function face(d,cx,cy,r,o={}){ // Gesicht für alle Stile
+  const ex=r*.34,ey=cy+r*.08,er=o.eye||r*.13;let s='';
+  if(d.beard)s+=`<path d="M${cx-r*.95} ${cy+r*.15}Q${cx-r*.9} ${cy+r*1.05} ${cx} ${cy+r*1.02}Q${cx+r*.9} ${cy+r*1.05} ${cx+r*.95} ${cy+r*.15}Q${cx+r*.5} ${cy+r*.55} ${cx} ${cy+r*.5}Q${cx-r*.5} ${cy+r*.55} ${cx-r*.95} ${cy+r*.15}z" fill="${d.beard}"/>`;
+  s+=`<circle cx="${cx-r*.55}" cy="${cy+r*.38}" r="${r*.17}" fill="#ff8f8f77"/><circle cx="${cx+r*.55}" cy="${cy+r*.38}" r="${r*.17}" fill="#ff8f8f77"/>`;
+  if(o.blink)s+=`<path d="M${cx-ex-r*.13} ${ey}q${r*.13} ${r*.12} ${r*.26} 0M${cx+ex-r*.13} ${ey}q${r*.13} ${r*.12} ${r*.26} 0" stroke="#2a1d18" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>`;
+  else if(o.anime){s+=`<ellipse cx="${cx-ex}" cy="${ey}" rx="${r*.2}" ry="${r*.27}" fill="#2a1d18"/><ellipse cx="${cx+ex}" cy="${ey}" rx="${r*.2}" ry="${r*.27}" fill="#2a1d18"/>`+
+    `<ellipse cx="${cx-ex}" cy="${ey+r*.12}" rx="${r*.14}" ry="${r*.1}" fill="${o.iris||'#6b4a2f'}"/><ellipse cx="${cx+ex}" cy="${ey+r*.12}" rx="${r*.14}" ry="${r*.1}" fill="${o.iris||'#6b4a2f'}"/>`+
+    `<circle cx="${cx-ex+r*.07}" cy="${ey-r*.1}" r="${r*.08}" fill="#fff"/><circle cx="${cx+ex+r*.07}" cy="${ey-r*.1}" r="${r*.08}" fill="#fff"/><circle cx="${cx-ex-r*.07}" cy="${ey+r*.08}" r="${r*.04}" fill="#fff"/><circle cx="${cx+ex-r*.07}" cy="${ey+r*.08}" r="${r*.04}" fill="#fff"/>`}
+  else s+=`<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#2a1d18"/><circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#2a1d18"/><circle cx="${cx-ex+er*.35}" cy="${ey-er*.35}" r="${er*.35}" fill="#fff"/><circle cx="${cx+ex+er*.35}" cy="${ey-er*.35}" r="${er*.35}" fill="#fff"/>`;
+  if(d.moustache)s+=`<path d="M${cx-r*.36} ${cy+r*.5}Q${cx-r*.18} ${cy+r*.34} ${cx} ${cy+r*.5}Q${cx+r*.18} ${cy+r*.34} ${cx+r*.36} ${cy+r*.5}Q${cx} ${cy+r*.66} ${cx-r*.36} ${cy+r*.5}z" fill="${d.moustache}"/>`;
+  s+=o.happy?`<path d="M${cx-r*.22} ${cy+r*.56}Q${cx} ${cy+r*.92} ${cx+r*.22} ${cy+r*.56}z" fill="#8a3a30"/>`:`<path d="M${cx-r*.17} ${cy+r*.58}Q${cx} ${cy+r*.78} ${cx+r*.17} ${cy+r*.58}" stroke="#8a3a30" stroke-width="${r*.08}" fill="none" stroke-linecap="round"/>`;
+  if(d.glasses)s+=`<circle cx="${cx-ex}" cy="${ey}" r="${r*.28}" fill="none" stroke="#4a3a32" stroke-width="${r*.06}"/><circle cx="${cx+ex}" cy="${ey}" r="${r*.28}" fill="none" stroke="#4a3a32" stroke-width="${r*.06}"/>`;
+  return s}
+const kidWrap=(d,s)=>d.kid?`<g transform="translate(10 28.4) scale(.72) translate(-10 -28.4)">${s}</g>`:s;
+
+function charSvg(d,crop,pose=''){
+  let s=`<ellipse cx="10" cy="28.4" rx="5.4" ry="1.2" fill="#00000022"/>`;
+  let b=backHair(d,10,8.2,5.2);
+  b+=`<path d="M5 28q-.4-9 3-14h4q3.4 5 3 14z" fill="${d.shirt}"/>`;
+  b+=`<path d="M5 28q-.2-3.4.6-6h8.8q.8 2.6.6 6z" fill="${d.pants}"/>`;
+  if(d.belly)b+=`<ellipse cx="10" cy="20.6" rx="5.2" ry="3.6" fill="${d.shirt}"/>`;
+  if(d.overall)b+=`<path d="M6.6 17.4h6.8l1 10.4H5.6z" fill="${d.overall}"/><circle cx="7.6" cy="18.4" r=".5" fill="#f3d36b"/><circle cx="12.4" cy="18.4" r=".5" fill="#f3d36b"/>`;
+  if(d.apron)b+=`<path d="M7.2 16.6h5.6l.8 7H6.4z" fill="#fff"/><circle cx="10" cy="19.4" r=".7" fill="#f3d36b"/>`;
+  if(d.stripe)b+=`<path d="M5.6 19h8.8" stroke="${d.stripe}" stroke-width="1"/>`;
+  if(d.satchel)b+=`<rect x="7" y="17.6" width="6" height="4" rx="1" fill="${d.satchel}"/><path d="M7 19h6" stroke="#00000033" stroke-width=".4"/>`;
+  if(d.harness)b+=`<path d="M6.4 20.4h7.2" stroke="${d.harness}" stroke-width="1"/><circle cx="10" cy="20.4" r=".7" fill="#ccc"/>`;
+  if(d.whistle)b+=`<path d="M8.2 14.6l1.8 2.6 1.8-2.6" stroke="#EFA33A" stroke-width=".5" fill="none"/><rect x="9.3" y="17" width="1.5" height="1" rx=".3" fill="#d8d8d8"/>`;
+  if(d.cup)b+=`<rect x="13.4" y="18.6" width="2.4" height="2.8" rx=".5" fill="#fff"/><rect x="13.4" y="19.1" width="2.4" height=".8" fill="#58A0B8"/>`;
+  if(d.tool)b+=`<path d="M13.6 23.4l1.8-2.2" stroke="#8a8f96" stroke-width=".9" stroke-linecap="round"/><rect x="14.6" y="20" width="2.2" height="1.3" rx=".3" fill="#C82630" transform="rotate(-40 15.7 20.6)"/>`;
+  b+=`<path d="M13 14.4q2.6 5 2 13.6h-1.6q.4-8-2-13.6z" fill="#ffffff30"/><path d="M5 28h10" stroke="#00000022" stroke-width=".6"/>`;
+  b+=`<circle cx="10" cy="8.4" r="5.4" fill="${d.skin}"/><circle cx="8" cy="6.4" r="1.6" fill="#ffffff55"/>`;
+  b+=face(d,10,8.6,5.2,{eye:.55,blink:pose==='blink',happy:pose==='wave'});
+  b+=hairOn(d,10,8.2,5.6);
+  const tilt=pose==='w1'?-7:pose==='w2'?7:pose==='wave'?-5:0;
+  if(tilt)b=`<g transform="rotate(${tilt} 10 28)">${b}</g>`;
+  s+=b;
+  s=kidWrap(d,s);
+  const vb=crop?(d.kid?'5.4 9.4 9.2 9.2':'3.6 2 12.8 12.8'):'-3 -3 26 33';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${s}</svg>`;
 }
 
