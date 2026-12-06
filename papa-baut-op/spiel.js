@@ -57,6 +57,7 @@ function fresh(name,papa){
   }
   return st;
 }
+function behindHall(x,y){return Object.values(HALLS).some(h=>x>=h.x-2&&x<=h.x+2&&y>=h.y-2&&y<=h.y+2&&x+y<h.x+h.y+2)}
 function freshKalk(){
   const r=rng(S.seed+7),a=AREAS.kalk,k={un:[4,5,8,9],bought:0,deb:{},b:[],zo:now()-P3+120000,zg:-1};
   const add=(t,x,y,ex)=>k.b.push(Object.assign({i:S.nid++,t,x,y,ts:now(),bd:0,f:1},ex||{}));
@@ -65,7 +66,7 @@ function freshKalk(){
   const occ=new Set();for(const b of k.b){const s=BLD[b.t].s;for(let dx=0;dx<s;dx++)for(let dy=0;dy<s;dy++)occ.add((b.y+dy)*N+b.x+dx)}
   for(let cy=0;cy<4;cy++)for(let cx=0;cx<4;cx++){const ci=cy*4+cx;let n=k.un.includes(ci)?4:3,tries=0;
     while(n>0&&tries++<80){const x=cx*CH+((r()*CH)|0),y=cy*CH+((r()*CH)|0),kk=y*N+x;
-      if(x>=2&&!isRoad(x,y,a)&&!occ.has(kk)&&!k.deb[kk]&&!(x<=5&&y>=7&&y<=11)){k.deb[kk]=a.deb[(r()*3)|0];n--}}}
+      if(x>=2&&!isRoad(x,y,a)&&!occ.has(kk)&&!k.deb[kk]&&!(x<=5&&y>=7&&y<=11)&&!behindHall(x,y)){k.deb[kk]=a.deb[(r()*3)|0];n--}}}
   return k}
 function save(){if(!S||VIS)return;S.last=now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return null}
@@ -309,7 +310,7 @@ function render(){
   // Objekte sammeln
   const objs=[];
   for(const b of w.b){const s=BLD[b.t].s;objs.push({d:b.x+b.y+2*s-2+.5,k:'b',o:b})}
-  for(const k in w.deb){const i=+k,x=i%N,y=(i/N)|0;objs.push({d:x+y,k:'d',x,y,t:w.deb[k]})}
+  for(const k in w.deb){const i=+k,x=i%N,y=(i/N)|0;objs.push({d:x+y+.6,k:'d',x,y,t:w.deb[k]})}
   if(!VIS){for(const id of Object.keys(S.c)){const p=charPos(id);if(p&&p.ar===S.ar)objs.push({d:p.x+p.y+.7,k:'c',id,p})}
     if(CARS&&CARS.ar===S.ar)for(const c of CARS)objs.push({d:c.x+c.y+.6,k:'car',c})}
   if(kalk&&!VIS){// Straßenbahn fährt vorbei, Güterzug steht am Gleis
@@ -328,15 +329,17 @@ function render(){
       const im=bImg(key,b.v||0,NIGHT&&!con?1:0);
       const sq=VIS?0:Math.max(0,1-(tnow-(b.pop||0))/350);const sc=1+Math.sin(sq*Math.PI)*.12;
       const ww=wpx*sc,hh=wpx*sc;
+      const dim=hall&&b.t==='halle'&&!VIS&&!hallLandOK(b);if(dim)ctx.globalAlpha=.75;
       if(im.complete){if(b.t==='baum'||b.t==='tanne'){ctx.save();ctx.translate(X,base);ctx.rotate(Math.sin(t*1.6+b.x*1.3+b.y)*.035);ctx.drawImage(im,-ww/2,-hh*.92,ww,hh);ctx.restore()}else ctx.drawImage(im,X-ww/2,base-hh*.92,ww,hh)}
+      if(dim)ctx.globalAlpha=1;
       if(hb){const sc3=bImg('bau3');if(sc3.complete)ctx.drawImage(sc3,X-wpx/2,base-wpx*.92,wpx,wpx)}
       if(!con&&SMOKE[b.t]){const sm=SMOKE[b.t];smoke(X-ww/2+ww*sm[0],base-hh*.92+hh*sm[1],t+b.x,sm[2])}
       if(NIGHT&&b.t==='laterne'){const gr=ctx.createRadialGradient(X,base-46,2,X,base-30,50);gr.addColorStop(0,'#ffe27a88');gr.addColorStop(1,'#ffe27a00');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(X,base-16,48,30,0,0,7);ctx.fill()}
-      HITS.push({k:'b',o:b,x0:X-wpx/2,y0:base-wpx*.92,x1:X+wpx/2,y1:base+4});
+      HITS.push({k:'b',o:b,im,x0:X-wpx/2,y0:base-wpx*.92,x1:X+wpx/2,y1:base+4,ih:wpx});
       if(!VIS){const top=base-wpx*.92;
         if(con)bubbles.push(['busy',X,top-6,'🔨 '+clock(b.bd-tnow),b]);
         else if(hb)bubbles.push(['busy',X,top+8,'🔨 '+clock(b.pb-tnow),b]);
-        else if(hall&&(hallNext(b)||!hallLandOK(b)&&canBuy(hallChunk(b))))bubbles.push(['hall',X,top+6,null,b]);
+        else if(hall&&hallNext(b))bubbles.push(['hall',X,top+6,null,b]);
         else if(ready(b))bubbles.push(['coin',X,top-14,null,b])}
       else if(VIS.left>0&&!VIS.tapped.includes(b.i)&&!B.deko&&B.t)bubbles.push(['coin',X,base-wpx*.92-14,null,b]);
     }else if(o.k==='d'){const [X,Y]=iso(o.x,o.y);const im=bImg(o.t);if(im.complete)ctx.drawImage(im,X-25,Y+HH*.55-46,50,50);
@@ -360,8 +363,7 @@ function render(){
       const [X,base]=bAnchor(PL);const im=bImg(PL.t,PL.v||0);ctx.globalAlpha=.85;const hop=Math.sin(t*5)*2;if(im.complete)ctx.drawImage(im,X-s*32,base-s*64*.92-6+hop,s*64,s*64);ctx.globalAlpha=1}
   }
   // Schilder für Gebiete
-  const hallCs=kalk&&!VIS?new Set(S.k.b.filter(b=>b.t==='halle').map(hallChunk).filter(c=>c!=null)):new Set();
-  if(!VIS)for(let ci=0;ci<16;ci++){if(!canBuy(ci)||hallCs.has(ci))continue;const cx=ci%4,cy=(ci/4)|0;const [X,Y]=iso(cx*CH+2,cy*CH+2);
+  if(!VIS)for(let ci=0;ci<16;ci++){if(!canBuy(ci))continue;const cx=ci%4,cy=(ci/4)|0;const [X,Y]=iso(cx*CH+2,cy*CH+2);
     ctx.font='15px "Lilita One",Rubik,sans-serif';const tx=num(expandCost()),tw=ctx.measureText(tx).width,sw=tw+34;
     ctx.fillStyle='#6b4423';ctx.fillRect(X-2,Y-26,4,26);ctx.fillStyle='#f3ede2';ctx.strokeStyle='#12121a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(X-sw/2,Y-50,sw,26,6);ctx.fill();ctx.stroke();
     ctx.drawImage(kkImg,X-sw/2+5,Y-46,17,17);ctx.fillStyle='#12121a';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tx,X-sw/2+26,Y-36.5);
@@ -393,7 +395,7 @@ function hintTarget(g){
   if(g.t==='task'){const c=S.c[g.c];if(c&&(!c.task||cDone(g.c))){const p=charPos(g.c);if(p&&p.ar===S.ar){const [X,Y]=iso(p.x,p.y);return [X,Y,Y-76]}}}
   if(g.t==='expand'){for(let ci=0;ci<16;ci++)if(canBuy(ci)){const [X,Y]=iso((ci%4)*CH+2,((ci/4)|0)*CH+2);return [X,Y,Y-56]}}
   if(g.t==='phase'){const b=w.b.find(b=>b.hid===g.id);if(b&&b.t==='halle'&&hallLandOK(b)&&!(b.pb>now())){const [X,base]=bAnchor(b);return [X,base,base-150]}
-    if(b&&b.t==='halle'&&!hallLandOK(b)){const hc=hallChunk(b);if(canBuy(hc)){const [X,base]=bAnchor(b);return [X,base,base-150]}const ci=[...Array(16).keys()].find(canBuy);if(ci!=null){const [X,Y]=iso((ci%4)*CH+2,((ci/4)|0)*CH+2);return [X,Y,Y-56]}}}
+    if(b&&b.t==='halle'&&!hallLandOK(b)){const hc=hallChunk(b);if(canBuy(hc)){const [X,Y]=iso((hc%4)*CH+2,((hc/4)|0)*CH+2);return [X,Y,Y-56]}const ci=[...Array(16).keys()].find(canBuy);if(ci!=null){const [X,Y]=iso((ci%4)*CH+2,((ci/4)|0)*CH+2);return [X,Y,Y-56]}}}
   if(g.t==='zug'&&zugDa()){const [X,Y]=iso(1,2);return [X,Y,Y-70]}
   return null;
 }
@@ -411,10 +413,19 @@ const up=e=>{if(!PTR.has(e.pointerId))return;PTR.delete(e.pointerId);if(PTR.size
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const m=toWorld(e.clientX,e.clientY);cam.z*=e.deltaY<0?1.1:.9;clampCam();cam.x=m[0]-(e.clientX-VW/2)/cam.z;cam.y=m[1]-(e.clientY-VH/2)/cam.z;clampCam()},{passive:false});
 
+// Trifft der Finger wirklich das Gebäude oder nur die durchsichtige Fläche drumherum?
+const ALPHA=new Map();
+function opaqueAt(im,u,v){if(v>=1)return false;if(!im.complete||!im.naturalWidth)return true;
+  let c=ALPHA.get(im);if(!c){c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d',{willReadFrequently:true});try{g.drawImage(im,0,0,96,96);c.d=g.getImageData(0,0,96,96).data}catch(e){c.d=null}ALPHA.set(im,c)}
+  if(!c.d)return true;
+  // etwas großzügig: auch Pixel in der Nähe zählen
+  for(const [dx,dy] of [[0,0],[3,0],[-3,0],[0,3],[0,-3]]){const x=Math.min(95,Math.max(0,Math.floor(u*96)+dx)),y=Math.min(95,Math.max(0,Math.floor(v*96)+dy));if(c.d[(y*96+x)*4+3]>90)return true}
+  return false}
 function tap(sx,sy){
   if(!S)return;const [wx,wy]=toWorld(sx,sy);
   if(PL){const [tx,ty]=toTile(wx,wy);const s=BLD[PL.t].s;PL.x=tx-(s-1);PL.y=ty-(s-1);placeUI();snd('tap');return}
   for(let i=HITS.length-1;i>=0;i--){const h=HITS[i];if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1){
+    if(h.im&&!opaqueAt(h.im,(wx-h.x0)/(h.x1-h.x0),(wy-h.y0)/h.ih))continue;
     if(VIS){if(h.k==='b')visitTap(h.o);return}
     if(h.k==='zug')return collectZug();if(h.k==='b')return tapB(h.o);if(h.k==='c')return tapC(h.id);if(h.k==='s')return openChunk(h.ci);if(h.k==='d')return clearDeb(h.x,h.y)}}
   if(VIS)return;
@@ -423,7 +434,7 @@ function tap(sx,sy){
 }
 function tapB(b){
   const B=BLD[b.t];
-  if(B.hall)return openHall(b);
+  if(B.hall){if(b.t==='halle'&&!hallLandOK(b)){const hc=hallChunk(b);return canBuy(hc)?openChunk(hc):toast('Diese Halle steht auf Land, das du noch nicht kaufen kannst. Kauf erst das Land davor.')}return openHall(b)}
   if(b.f&&ready(b)){collect(b);return}
   openBuilding(b);
 }
@@ -552,7 +563,7 @@ function openChar(id){
     return `<p class="sub">Schick ${id==='papa'?'dich':esc(C.n)} los. Die Zeit läuft echt weiter, auch wenn das Spiel zu ist.</p>`+C.tasks.filter(tk=>!tk[5]||!BLD[tk[5]].ar||S.k).map(tk=>{const need=tk[5]&&!built(tk[5]);const hl=g&&g.t==='task'&&g.c===id&&g.task===tk[0];
       return `<button class="row${need?' off':''}${hl?' pulse':''}" data-t="${tk[0]}"><div class="tx"><b>${esc(tk[1])}</b><small>${need?`braucht: ${esc(BLD[tk[5]].n)}`:'⏱ '+fmt(tk[2])}</small></div><div class="go">${KKI}${tk[3]}<small style="font-family:Rubik;font-size:12px;color:#58A0B8">&nbsp;+${tk[4]} XP</small></div></button>`}).join('')};
   let su=null,lastKey='';
-  sheet(`<div class="hd"><img class="pt" src="${cURL(id)}" alt=""><div><h2>${esc(pname(id))}</h2><p class="sub" style="margin:0">${{papa:'Das bist du. Papa, Bauherr, Windel-Profi.',oma:'Hat schon drei Hochwasser erlebt. Weiß alles.',kalle:'Betreibt das Büdchen. Kennt jeden.',kruemel:'Ein Jahr alt. Chef im Haus.',jule:'Erzieherin in der Kita Rabauken.',mia:'Postet alles. Wirklich alles.',ben:'Läuft mit dem Kinderwagen am Rhein. Jeden Tag.',uwe:'Schwimmpapa. Hat immer eine Trillerpfeife dabei.'}[id]}</p></div></div><div id="cst">${draw()}</div>`,bind);
+  sheet(`<div class="hd"><img class="pt" src="${cURL(id)}" alt=""><div><h2>${esc(pname(id))}</h2><p class="sub" style="margin:0">${{papa:'Das bist du. Papa, Bauherr, Windel-Profi.',oma:'Hat schon drei Hochwasser erlebt. Weiß alles.',kalle:'Betreibt das Büdchen. Kennt jeden.',kruemel:'Ein Jahr alt. Chef im Haus.',jule:'Erzieherin in der Kita Rabauken.',mia:'Postet alles. Wirklich alles.',ben:'Läuft mit dem Kinderwagen am Rhein. Jeden Tag.',uwe:'Schwimmpapa. Hat immer eine Trillerpfeife dabei.',willi:'Hat 40 Jahre in der Fabrik geschafft. Kennt jede Halle.',hotte:'Hausmeister. Macht alles. Gleich.',kim:'Kletter-Trainerin. Sicher ist sicher.',lotta:'2. Klasse. Kann schon bis 100.'}[id]||''}</p></div></div><div id="cst">${draw()}</div>`,bind);
   function bind(){const e=$('cst');e.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>{const tk=taskOf(id,r.dataset.t);if(tk[5]&&!built(tk[5]))return toast(`Dafür brauchst du erst: ${esc(BLD[tk[5]].n)}`);
       S.c[id]={task:tk[0],end:now()+tk[2]*1000};CPOS[id]=null;snd('task');hud();save();closeSheet();toast(`${esc(pname(id))}: ${esc(tk[1])} (${fmt(tk[2])})`)});
     $('cCol')&&($('cCol').onclick=()=>{closeSheet();tapC(id)});
@@ -684,7 +695,8 @@ let PENDING=null;
 (function init(){
   const m=location.hash.match(/nachbar=([^&]+)/);if(m){PENDING=m[1];history.replaceState(null,'',location.pathname)}
   S=load();
-  if(S){if(S.k&&!S.k.seen){if(S.ar==='kalk')S.k.seen=1;else if(S.c.willi&&!S.c.willi.task)delete S.c.willi}
+  if(S){if(S.k)for(const k in S.k.deb){const i=+k;if(behindHall(i%N,(i/N)|0))delete S.k.deb[k]}
+    if(S.k&&!S.k.seen){if(S.ar==='kalk')S.k.seen=1;else if(S.c.willi&&!S.c.willi.task)delete S.c.willi}
     if(S.gold==null)S.gold=2;if(S.kf==null)S.kf=0;if(!S.ar||!S.k)S.ar='sick';for(const k in S.deb){const i=+k;if(isRoad(i%N,(i/N)|0,AREAS.sick))delete S.deb[k]}
     // Willkommen zurück
     const away=now()-(S.last||now());
