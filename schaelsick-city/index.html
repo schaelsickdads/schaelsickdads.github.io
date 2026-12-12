@@ -23,6 +23,9 @@
 :root{color-scheme:light;--navy:#143446;--navy2:#0e2636;--cream:#F5EBD7;--cream2:#fbf5e8;--orange:#EFA33A;--teal:#58A0B8;--rust:#CD6A2A;--red:#C82630;--ink:#12121a;--grass:#8fbf5f;--water:#3f86a6;--links:#cdbfa6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+#fsSide .mhb{flex-direction:row!important;flex-wrap:wrap;align-items:center}#fsSide .spd{min-width:0;padding-left:12px;padding-right:12px}.modeb{white-space:nowrap}
+#chbar.slim{display:inline-flex;gap:8px;padding:5px 12px;align-self:flex-start}#chbar.slim>div{display:flex;align-items:baseline;gap:8px}#chbar.slim b{font-size:15px;display:inline}#chbar.slim #chBack{display:none}
+.modesw{display:flex;border:2.5px solid var(--ink,#17324a);border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--ink,#17324a);background:var(--cream2,#fbf4e6)}.modesw button{font:600 14px Rubik,sans-serif;padding:8px 10px;border:0;background:none;color:var(--navy,#17324a);cursor:pointer;white-space:nowrap}.modesw button+button{border-left:2px solid var(--ink,#17324a)}.modesw button.on{background:#EFA33A}
 #tut{position:fixed;inset:0;z-index:70;pointer-events:none}
 body.tuton #fsTip{display:none}
 #tut.dim{background:#0e2636aa}
@@ -336,7 +339,7 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
     <button class="btn on fsgo" id="fsGo">Im Spielmodus öffnen – Karte wischen, zoomen, bauen</button>
     <div id="chbar" hidden><div><b id="chT"></b><small id="chTxt"></small></div><button class="spd" id="chBack">Zurück</button></div>
     <div class="tabs" id="tabs"></div>
-    <div class="mh"><div><b id="vName">Deutz</b> <span id="vInfo"></span></div><div class="mhb" id="mhb"><button class="spd" id="heat" aria-pressed="false">Qualität</button><button class="spd" id="drag" aria-pressed="false">Ziehen</button><button class="spd run" id="spd" aria-label="Tempo">1×</button></div></div>
+    <div class="mh"><div><b id="vName">Deutz</b> <span id="vInfo"></span></div><div class="mhb" id="mhb"><button class="spd modeb" id="modeSw" aria-label="Spielart wechseln"></button><button class="spd" id="heat" aria-pressed="false">Qualität</button><button class="spd" id="drag" aria-pressed="false">Ziehen</button><button class="spd run" id="spd" aria-label="Tempo">1×</button></div></div>
     <div class="stage"><div id="world"><div class="land l-city"></div><div class="land l-bank"></div><div class="land l-river"></div><div id="board" class="d3" role="grid" aria-label="Spielkarte"></div></div></div>
     <div class="legend"><span>schlecht</span><i></i><span>super zum Wohnen</span></div>
   </div>
@@ -373,7 +376,7 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
       <div class="sec-spiele">
       <div class="chbox" id="papaCard"><b>Papa-Veedel</b><p id="papaInfo"></p><div class="row" style="margin-top:0"><button class="btn on" id="moveIn">Ins Veedel einziehen</button><button class="btn" id="showMine">Mein Veedel zeigen</button></div><div id="papaList"></div>
       <p class="hint">Du schickst eine kurze Nachricht in die WhatsApp-Gruppe. Sobald der Gruppen-Admin die Einzüge einträgt, steht dein Haus mit Namensschild in deinem Veedel – auf der Karte und in der 3D-Welt. Der Name ist für alle mit dem Link sichtbar, also lieber Vorname oder Spitzname. Mit „Mein Veedel zeigen“ können die anderen dein Veedel anschauen, aber nichts verändern.</p></div>
-      <div class="chbox" id="campCard" hidden><b>Kampagne: Schäl-Sick-Tour</b><p id="campInfo"></p><button class="btn on" id="campGo">Kampagne starten</button></div>
+      <div class="chbox" id="campCard" hidden><b>Story: Schäl-Sick-Tour</b><p id="campInfo"></p><button class="btn on" id="campGo">Story starten</button></div>
       <div class="chbox" id="daybox"><b>Tageskarte</b><p id="dayInfo"></p><div class="row" style="margin-top:0"><button class="btn on" id="dayGo">Tageskarte spielen</button><button class="btn" id="dayPr" hidden>Übungsrunde</button></div></div>
       <div class="chbox" id="chbox"><b>Wochen-Challenge</b><p id="chInfo"></p><p class="me" id="meLine"></p><button class="btn on" id="chGo">Challenge spielen</button><p class="lw" id="lastWeek" hidden></p>
         <h3 class="sth" style="margin-top:18px">Bestenliste</h3><div class="row" style="margin-top:6px" id="lbTabs"><button class="btn" data-lb="tag" id="lbTag" hidden>Heute</button><button class="btn on" data-lb="woche">Woche</button><button class="btn" data-lb="veedel">Veedel</button></div><ol class="lb" id="lbList"></ol>
@@ -572,7 +575,7 @@ function genMap(id,sd){
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const k=(ry+j)*W+rx+i,c=g[k];if(c&&(c.t==='tree'||c.t==='ruin')&&rx+i>=land(id))g[k]={t:'grass',l:0}}
   return {g};
 }
-function fresh(home){const h=home&&VD[home]?home:'deutz';return {maps:{[h]:genMap(h)},cur:h,money:5000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,log:[],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
+function fresh(home){const h=home&&VD[home]?home:'deutz';return {maps:{[h]:genMap(h)},cur:h,money:8000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,log:[],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
 function chKey(){const[y,w]=isoWeek(new Date());return {key:y+'-'+w,kw:w}}
 function newCh(){const{key,kw}=chKey(),h=hash('ssc'+key),pool=CH_POOL,v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;
   const T=TW[ti];return {mode:'ch',key,kw,tw:ti,maps:{[v]:genMap(v,h)},cur:v,money:T.money||5000,m:0,tax:9,carn:0,bridge:T.bridge||0,won:true,legend:true,seen:[],rs:h,done:false,
@@ -687,7 +690,7 @@ function tick(){
   let up=0;for(const id in S.maps)S.maps[id].g.forEach(c=>{if(UPKEEP[c.t])up+=UPKEEP[c.t]});
   let inc=stat.pop*S.tax/10*.5+(stat.cj+stat.ij)*S.tax/10*.4+stat.tour;
   if(S.bridge>0)inc*=.8;if(S.strike>0)inc*=.85;if(stat.kvbN>1)inc*=1+(stat.kvbN-1)*.04;
-  S.money+=Math.round(inc-up);
+  S.money+=Math.round((inc-up)*IM());
   if(S.tired>0)S.tired--;if(S.strike>0)S.strike--;
   S.carn=Math.max(0,S.carn-1);if(S.bridge>0&&--S.bridge===0)say('Die Brücke ist wieder offen. Hat nur gefühlt zehn Jahre gedauert.');
   if(!TUT.on)events();unlocks();
@@ -817,7 +820,7 @@ const SP=(t,l=0)=>({vb:'0 0 20 20',b:sprite({t,l},-1,-1,[],new Set(),0)});
 const DAY_ON=false; /* Tageskarte vorerst ausgeblendet – auf true setzen zum Wiedereinschalten */
 const STK=[
  {id:'lehrling',n:'Frischer Veedels-Papa',d:'Anleitung geschafft',c:null,i:()=>({vb:'0 0 20 20',b:'<circle cx="10" cy="10" r="8" fill="#F5EBD7" stroke="#17324a"/><path d="M6 10.5l3 3 5-6" stroke="#2f7d3a" stroke-width="2" fill="none"/>'})},
- {id:'tour10',n:'Schäl-Sick-Tour',d:'Kampagne mit allen Sternen',c:null,i:()=>({vb:'0 0 20 20',b:'<path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#EFA33A" stroke="#17324a"/>'})},
+ {id:'tour10',n:'Schäl-Sick-Tour',d:'Story mit allen Sternen',c:null,i:()=>({vb:'0 0 20 20',b:'<path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#EFA33A" stroke="#17324a"/>'})},
  {id:'kenner',n:'Veedels-Kenner',d:'3 Veedels-Geheimnisse gebaut',c:()=>Object.keys(AT).filter(k=>AT[k].egg&&built(k)).length>=3,i:()=>({vb:'0 0 20 20',b:'<ellipse cx="10" cy="11" rx="6" ry="8" fill="#F5EBD7" stroke="#17324a"/><path d="M5 10l2.5-2 2.5 2 2.5-2 2.5 2" stroke="#C82630" stroke-width="1.4" fill="none"/>'})},
  {id:'hundert',n:'Erste 100',d:'100 Einwohner',c:()=>stat.pop>=100,i:()=>SP('R',1)},
  {id:'altbau',n:'Erster Altbau',d:'Ein Haus auf Stufe 3',c:()=>anyT(c=>c.t==='R'&&c.l===3),i:()=>SP('R',3)},
@@ -873,8 +876,8 @@ function render(){
   drawStickers();
   if(R3&&FS)R3.sync();
   $('viewBtn').textContent=FS?'Klassische Ansicht':'Spielmodus (Vollbild)';fsHud();
-  const ch=S.mode==='ch',dy=S.mode==='day',vi=S.mode==='visit',cp=S.mode==='camp';$('chbar').hidden=!(ch||dy||vi||cp);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy||!DAY_ON;if(!armed)$('reset').textContent=cp?'Kampagne neu starten':dy?(S.practice?'Übung neu starten':'Nur ein Versuch'):ch?'Challenge neu starten':'Neues Spiel';
-  if(cp){const i=campIdx(S.cur),st=(S.stars||{})[S.cur]||[0,0,0];if(i<0){$('chT').textContent='Kampagne';$('chTxt').textContent=`${campStars()} von ${CAMP.length*3} Sternen`}else{const C=CAMP[i],j=st.findIndex(x=>!x);$('chT').textContent=`Kapitel ${i+1}: ${VD[S.cur].n} ${st.map(x=>x?'★':'☆').join('')}`;$('chTxt').textContent=j<0?'Alle drei Sterne! Schau, welches Kapitel noch Sterne hat.':`Auftrag: ${gLabel(C.g[j],S.cur)}${j===0?` (jetzt ${fmt(stat.vp[S.cur]||0)})`:''}`}}
+  const ch=S.mode==='ch',dy=S.mode==='day',vi=S.mode==='visit',cp=S.mode==='camp';{const sw=$('modeSw');sw.hidden=vi||S.mode==='tut';const t=S.mode?'🏠 Mein Veedel':'📖 Story';if(sw.textContent!==t)sw.textContent=t;$('chbar').classList.toggle('slim',cp);$('tabs').hidden=Object.keys(S.maps).length<2}$('chbar').hidden=!(ch||dy||vi||cp);$('chbox').hidden=ch||dy;$('daybox').hidden=ch||dy||!DAY_ON;if(!armed)$('reset').textContent=cp?'Story neu starten':dy?(S.practice?'Übung neu starten':'Nur ein Versuch'):ch?'Challenge neu starten':'Neues Spiel';
+  if(cp){const i=campIdx(S.cur),st=(S.stars||{})[S.cur]||[0,0,0];if(i<0){$('chT').textContent='Story';$('chTxt').textContent=`${campStars()} von ${CAMP.length*3} Sternen`}else{const C=CAMP[i],j=st.findIndex(x=>!x);$('chT').textContent=`Kapitel ${i+1} ${st.map(x=>x?'★':'☆').join('')}`;$('chTxt').textContent=j<0?'Alle Sterne geholt!':j===0?`${fmt(stat.vp[S.cur]||0)} / ${fmt(C.g[0].n)} Einwohner`:gLabel(C.g[j],S.cur)}}
   if(vi){$('chT').textContent=`Zu Besuch bei ${S.owner}`;$('chTxt').textContent=`${VD[S.cur].n} · ${fmt(stat.pop)} Einwohner · ${Object.keys(S.maps).length} ${Object.keys(S.maps).length===1?'Veedel':'Veedel'} · nur anschauen`}
   if(dy){const P=S.done?S.pts:pts(),N=[...DAY_MED].reverse().find(m=>P<m[0]);$('chT').textContent=S.practice?`Übungsrunde · Tageskarte #${S.no}`:`Tageskarte #${S.no}`;$('chTxt').textContent=`${VD[S.cur].n} · ${S.done?'geschafft':'noch '+(DAY_MONTHS-(S.m-S.m0))+' Tage'} · ${fmt(P)} Punkte${N?' · '+N[1]+' ab '+N[0]:' · Gold!'}`}
   drawDayBox();drawShop();drawKranz();papaInfo();
@@ -892,7 +895,7 @@ function drawAtts(){drawCamp();
     if(built(k))return `<div class="ai done">${attSvg(k)}<div><b>${A.egg?'🥚 ':''}${A.n}</b><small>${V.n} · +${A.inc} €/Tag</small></div><span class="tagok">Eröffnet</span></div>`;
     if(!S.maps[A.v])return `<div class="ai lock">${attSvg(k)}<div><b>${A.n}</b><small>${V.n} ist noch gesperrt</small></div></div>`;
     if(!avail(k))return A.egg?`<div class="ai lock egg"><span class="eggi">🥚</span><div><b>Veedels-Geheimnis in ${V.n}</b><small>Ab ${A.need} Einwohnern in ${V.n} lüftest du es.</small></div></div>`:`<div class="ai lock">${attSvg(k)}<div><b>${A.n}</b><small>${A.needB?'Braucht einen Papa-Treff in '+V.n:'Ab '+A.need+' Einwohnern in '+V.n}</small></div></div>`;
-    return `<div class="ai${A.egg?' eggok':''}">${attSvg(k)}<div><b>${A.egg?'🥚 ':''}${A.n}</b><small>${esc(A.d)}</small></div><button class="btn${tool==='att:'+k?' on':''}" data-a="${k}">${fmt(A.p)} €</button></div>`}).join('')+(hid?`<p class="hint eggh">🥚 ${hid} weitere Veedels-Geheimnisse sind in Veedeln versteckt, die du noch nicht hast. Jedes Veedel hat eins.</p>`:'');
+    return `<div class="ai${A.egg?' eggok':''}">${attSvg(k)}<div><b>${A.egg?'🥚 ':''}${A.n}</b><small>${esc(A.d)}</small></div><button class="btn${tool==='att:'+k?' on':''}" data-a="${k}">${fmt(A.p*PM())} €</button></div>`}).join('')+(hid?`<p class="hint eggh">🥚 ${hid} weitere Veedels-Geheimnisse sind in Veedeln versteckt, die du noch nicht hast. Jedes Veedel hat eins.</p>`:'');
   if($('atts')._h!==html){$('atts')._h=html;$('atts').innerHTML=html}
 }
 function drawLog(){$('tick').textContent=S.log[0]||'';const dh=HOOD||'-';if($('mayor')._h!==dh){$('mayor')._h=dh;$('mayor').innerHTML=dadSvg()}$('log').innerHTML=S.log.map(m=>`<li>${esc(m)}</li>`).join('')}
@@ -916,7 +919,7 @@ function apply(i,first){
     if(x+A.s>W||y+A.s>H)return say('Da ist nicht genug Platz.');
     const f=foot(i,A.s);
     if(f.some(k2=>!['grass','tree'].includes(g[k2].t)))return say(A.s===2?`${A.n} braucht 2×2 freie Felder – das getippte Feld ist oben links.`:'Da steht schon was.');
-    const cost=A.p+f.filter(k2=>g[k2].t==='tree').length*5;
+    const cost=A.p*PM()+f.filter(k2=>g[k2].t==='tree').length*5;
     if(S.money<cost)return say(`Zu wenig Geld: ${A.n} kostet ${fmt(cost)} €.`);
     S.money-=cost;f.forEach(k2=>g[k2]={t:'part',p:i,l:0});g[i]={t:'att',a:k,l:0};
     pulse(i,4,A.joy);tool='info';say(`${A.n} hat eröffnet! Denk an eine Straße daneben, sonst kommen keine Besucher.`);
@@ -930,7 +933,7 @@ function apply(i,first){
     if(c.t===tool)return;
     if(c.t!=='grass'&&c.t!=='tree'){if(first)say(c.t==='ruin'?'Erst die Industriebrache abreißen (20 €).':'Da steht schon was. Erst mit dem Bagger abreißen.');return}
     if(tool==='deich'&&(x!==3||!VD[id].river)){if(first)say('Deiche gehören direkt ans Rheinufer.');return}
-    const cost=T.p*(tool==='kita'&&TWk().kita?2:1)+(c.t==='tree'?5:0);
+    const cost=T.p*PM()*(tool==='kita'&&TWk().kita?2:1)+(c.t==='tree'?5:0);
     if(S.money<cost){if(first)say(`Zu wenig Geld: ${T.n} kostet ${fmt(cost)} €.`);return}
     S.money-=cost;g[i]={t:tool,l:0};
     const E=EFF[tool];if(E&&E.r&&first)pulse(i,E.r,E.v);
@@ -1008,7 +1011,7 @@ $('stk').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!B.includes(b.
   shareText(`Ich hab den Sticker „${T.n}“ (${T.d}) in Schäl Sick City verdient! Holst du ihn dir auch? ${gameUrl()}`)};
 $('ovS').onclick=()=>shareText($('ovS')._t);
 function newChPreview(){const{kw,key}=chKey(),h=hash('ssc'+key),pool=CH_POOL,v=pool[h%pool.length];let ti=(h>>>4)%TW.length;if(TW[ti].flood&&!VD[v].river)ti=(ti+1)%TW.length;return {kw,v,t:TW[ti]}}
-function switchTo(n){document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool=FS?'info':'road';if(FS){closeSheet();if(fsPlace){fsPlace=false;$('fsBar').hidden=false;$('fsSide').hidden=false;$('fsPlace').hidden=true}}buildTools();start();setSpeed(S.done||S.mode==='day'?0:1);if(FS)requestAnimationFrame(()=>{worldCls();fitCam()})}
+function switchTo(n){setTimeout(buildTools,0);document.querySelector('#ptabs [data-p=bauen]').click();S=n;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;cells.forEach(c=>c._h=null);$('tabs')._h=null;$('atts')._h=null;tool=FS?'info':'road';if(FS){closeSheet();if(fsPlace){fsPlace=false;$('fsBar').hidden=false;$('fsSide').hidden=false;$('fsPlace').hidden=true}}buildTools();start();setSpeed(S.done||S.mode==='day'?0:1);if(FS)requestAnimationFrame(()=>{worldCls();fitCam()})}
 function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S)save();let c=null;try{c=JSON.parse(localStorage.getItem('ssc-ch'))}catch(e){}
   const fresh=!(c&&c.key===chKey().key);if(fresh)c=newCh();switchTo(c);
   if(fresh)showOv(`Wochen-Challenge KW ${S.kw}`,`${VD[S.cur].n} · ${TW[S.tw].n}: ${TW[S.tw].d} Alle Papas spielen diese Woche dieselbe Karte, ${CH_MONTHS} Tage lang. Punkte = Einwohner + 100 je Attraktion. Kronkorken: Bronze ab 250, Silber ab 500, Gold ab 800. Du spielst für ${ME.v}. Neustarts sind erlaubt, dein bester Versuch zählt. Sonntag werden der Veedels-Papa der Woche und das Veedel der Woche gekürt.`)}
@@ -1043,7 +1046,7 @@ const TSTEPS=[
    return {p:'Hier ist die ganze Schäl Sick. Dein Veedel ist orange, gestrichelt sind die Nachbarn. Und jedes Veedel versteckt ein 🥚 Veedels-Geheimnis.',next:'Weiter',low:1}},done:()=>TUT.nx&&!$('region').hidden,leave(){closeRegion()}},
  {title:'Die anderen Papas',view(){const sh=!$('fsSheet').hidden&&$('fsSheet').dataset.mode==='spiele';
    if(!sh)return {p:'Zum Schluss die anderen Papas: Tipp auf „Spiele“.',spot:'#fsBar [data-fs="spiele"]'};
-   return {p:'Hier ziehst du offiziell in dein Veedel ein und besuchst die anderen Papas. Weiter unten: die Kampagne ab Deutz und die Wochen-Challenge.',spot:'#papaCard',next:'Weiter'}},
+   return {p:'Hier ziehst du offiziell in dein Veedel ein und besuchst die anderen Papas. Weiter unten: die Story ab Deutz und die Wochen-Challenge. Oben links wechselst du jederzeit zwischen „Mein Veedel“ und „Story“.',spot:'#papaCard',next:'Weiter'}},
    done:()=>TUT.nx&&!$('fsSheet').hidden&&$('fsSheet').dataset.mode==='spiele',leave(){closeSheet()}},
  {title:'Fertig – jetzt bist du dran!',view:()=>({p:`Dein Veedel wächst sogar weiter, wenn das Handy aus ist. ${S.mode==='tut'?'Jetzt geht es zurück in dein eigenes Spiel.':'Als Belohnung gibt es 3 Kronkorken und deinen ersten Sticker.'}`,next:'Los geht’s',center:1}),done:()=>TUT.nx}];
 let tutTimer=0;
@@ -1107,11 +1110,11 @@ function gLabel(G,v){const V=VD[v].n;return G.t==='pop'?`${fmt(G.n)} Einwohner i
 function gHint(G,v){if(G.t!=='att')return '';const A=AT[G.a];return avail(G.a)?' – jetzt unter „Ziele“ baubar':` – ab ${A.need} Einwohnern in ${VD[v].n}`}
 function gDone(G,v){return G.t==='pop'?(stat.vp[v]||0)>=G.n:G.t==='att'?built(G.a):G.t==='happy'?stat.happy>=G.n:!!S.maps[v]&&S.maps[v].g.some(c=>c.t===G.b)}
 const campStars=()=>Object.values(S.stars||{}).reduce((a,r)=>a+r.filter(Boolean).length,0);
-function newCamp(){return {mode:'camp',maps:{deutz:genMap('deutz')},cur:'deutz',money:5000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,stars:{},
-  log:['Kampagne Schäl-Sick-Tour, Kapitel 1: Deutz. Schaff 100 Einwohner, dann geht es weiter nach Kalk.'],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
+function newCamp(){return {mode:'camp',maps:{deutz:genMap('deutz')},cur:'deutz',money:8000,m:0,tax:9,carn:0,bridge:0,won:false,legend:false,stars:{},
+  log:['Story „Schäl-Sick-Tour“, Kapitel 1: Deutz. Schaff 100 Einwohner, dann geht es weiter nach Kalk.'],seen:[],rs:Math.floor(Math.random()*1e9)+1}}
 function campCheck(){if(S.mode!=='camp')return;S.stars=S.stars||{};
   CAMP.forEach((C,i)=>{if(!S.maps[C.v])return;const st=S.stars[C.v]=S.stars[C.v]||[0,0,0];
-    C.g.forEach((G,j)=>{if(st[j]||!gDone(G,C.v))return;st[j]=1;addKK(1,`einen Kampagnen-Stern (${gLabel(G,C.v)})`);
+    C.g.forEach((G,j)=>{if(st[j]||!gDone(G,C.v))return;st[j]=1;addKK(1,`einen Story-Stern (${gLabel(G,C.v)})`);
       if(j===0&&CAMP[i+1]&&!S.maps[CAMP[i+1].v]){const n=CAMP[i+1].v;S.maps[n]=genMap(n);S.log.unshift(`Kapitel ${i+2} freigeschaltet: ${VD[n].n}!`);
         showOv(`Kapitel ${i+2}: ${VD[n].n}`,`Stark! ${VD[C.v].n} wächst. Jetzt wartet ${VD[n].n} auf dich – oben auf den Veedel-Reiter tippen. Die anderen Sterne in ${VD[C.v].n} kannst du jederzeit noch holen.`)}})});
   if(!S.campDone&&campStars()>=CAMP.length*3){S.campDone=1;award('tour10');addKK(10,'die komplette Schäl-Sick-Tour');showOv('Schäl-Sick-Tour geschafft!','Alle 10 Kapitel, alle 30 Sterne. Jupp ernennt dich zum Ehren-Veedels-Papa der ganzen Schäl Sick!')}}
@@ -1123,11 +1126,11 @@ function drawCamp(){const box=$('campBox');if(!box)return;const on=S.mode==='cam
   const c=LS('ssc-camp',null),inC=S.mode==='camp';$('campCard').hidden=inC;
   if(!inC){const n=c&&c.maps?Object.keys(c.maps).filter(v=>campIdx(v)>=0).length:0,st=c&&c.stars?Object.values(c.stars).reduce((a,r)=>a+r.filter(Boolean).length,0):0;
     $('campInfo').textContent=n?`Du bist in Kapitel ${n} von ${CAMP.length} und hast ${st} von ${CAMP.length*3} Sternen.`:`Start in Deutz, dann Kapitel für Kapitel über die Schäl Sick – mit den echten Attraktionen. Pro Veedel gibt's drei Aufträge und drei Sterne. Dein eigenes Veedel bleibt gespeichert.`;
-    $('campGo').textContent=n?'Kampagne weiterspielen':'Kampagne starten'}}
+    $('campGo').textContent=n?'Story weiterspielen':'Story starten'}}
 function startCamp(){if(S.mode==='camp')return;if(S)save();let c=LS('ssc-camp',null);const nw=!(c&&c.maps);if(nw)c=newCamp();switchTo(c);
   if(nw)showOv('Schäl-Sick-Tour','Du startest in Deutz. Jedes Kapitel hat drei Aufträge – die findest du oben im Balken und unter „Ziele“. Schaffst du den ersten Auftrag, öffnet sich das nächste Veedel. Mit „Zurück“ kommst du jederzeit in dein eigenes Veedel.')}
 function backToMain(){save();switchTo(load()||fresh(ME.v?slugV(ME.v):null));try{history.replaceState(null,'',location.pathname)}catch(e){}}
-$('chGo').onclick=startChallenge;$('tutBtn').onclick=()=>{closeSheet();tutReplay()};$('campGo').onclick=startCamp;$('moveIn').onclick=()=>{if($('moveIn').classList.contains('on'))moveIn()};
+$('chGo').onclick=startChallenge;$('modeSw').onclick=()=>{if(S.mode==='camp'||S.mode)backToMain();else startCamp()};$('tutBtn').onclick=()=>{closeSheet();tutReplay()};$('campGo').onclick=startCamp;$('moveIn').onclick=()=>{if($('moveIn').classList.contains('on'))moveIn()};
 $('chbox').addEventListener('click',e=>{if(e.target.id==='meEdit')askMe(null)});
 $('aV').innerHTML=PLACES.map(v=>`<option>${v}</option>`).join('');
 const adm=()=>{const kw=+$('aK').value,p=+String($('aP').value).replace(/\D/g,''),c=$('aC').value.trim().toUpperCase();if(!kw||!p||!c){$('aR').textContent='KW, Punkte und Code eintragen.';return}
@@ -1188,7 +1191,7 @@ $('atts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=
 };
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('reset').textContent='Neues Spiel'},3000);return}
-  armed=false;if(S.mode==='day'&&S.practice){startPractice();return}if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}if(S.mode==='camp'){switchTo(newCamp());say('Neue Kampagne – los geht es wieder in Deutz.');return}if(S.mode==='visit'){backToMain();return}
+  armed=false;if(S.mode==='day'&&S.practice){startPractice();return}if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}if(S.mode==='camp'){switchTo(newCamp());say('Neue Story – los geht es wieder in Deutz.');return}if(S.mode==='visit'){backToMain();return}
   const go=()=>{const h=ME.v?slugV(ME.v):null;S=fresh(h);cells.forEach(c=>c._h=null);$('tabs')._h=null;start();render();save();if(FS)requestAnimationFrame(()=>{worldCls();fitCam()});if(h&&VD[h])say(`Neues Spiel in ${VD[h].n} – dein Veedel. Viel Spaß beim Bauen!`)};
   if(ME.v&&VD[slugV(ME.v)])go();else askMe(go)};
 let dadN=0;function dadSvg(){const k=++dadN,img=JUPP[String(HOOD||'').toLowerCase()]||JUPP.red;return `<svg viewBox="0 0 60 60"><defs><clipPath id="jc${k}"><circle cx="30" cy="30" r="27.5"/></clipPath></defs><circle cx="30" cy="30" r="28.5" fill="#F5EBD7" stroke="#12121a" stroke-width="2.5"/><image href="data:image/webp;base64,${img}" x="2.5" y="2.5" width="55" height="55" clip-path="url(#jc${k})"/></svg>`}
@@ -1238,7 +1241,7 @@ function drawDayBox(){const r=LS('ssc-dayres',null),done=r&&r.key===dayKey();$('
 function offlineGrowth(t0){if(S.mode||!t0)return;const mins=(Date.now()-t0)/6e4,months=Math.min(24,Math.floor(mins/15));if(months<1)return;
   compute();const p0=stat.pop,m0=S.money;
   for(let k=0;k<months;k++){compute();grow(true);compute();let up=0;for(const id in S.maps)S.maps[id].g.forEach(c=>{if(UPKEEP[c.t])up+=UPKEEP[c.t]});
-    S.money+=Math.max(0,Math.round(stat.pop*S.tax/10*.5+(stat.cj+stat.ij)*S.tax/10*.4+stat.tour-up));S.m++}
+    S.money+=Math.max(0,Math.round((stat.pop*S.tax/10*.5+(stat.cj+stat.ij)*S.tax/10*.4+stat.tour-up)*IM()));S.m++}
   compute();const dp=stat.pop-p0,dm=S.money-m0;
   if(dp>0||dm>0)showOv('Willkommen zurück!',`Während du weg warst, sind ${months} Tage vergangen: ${dp>0?'+'+fmt(dp)+' Einwohner':'die Einwohner sind geblieben'} und +${fmt(dm)} € in der Kasse. Dein Veedel hat auf dich gewartet.`)}
 /* --- Bestenliste (Google-Formular + veröffentlichte Tabelle) --- */
@@ -1303,7 +1306,7 @@ function openSheet(pane){sheetOpen=true;$('fsShc').append($('panel'));const S2=$
 function closeSheet(){if(!sheetOpen)return;sheetOpen=false;$('fsSheet').hidden=true;
   const el=$('panel'),h=HOME.get(el);if(h)h.p.insertBefore(el,h.n);document.querySelector('#ptabs [data-p=bauen]').click()}
 function placeText(){if(tool.startsWith('att:')){const A=AT[tool.slice(4)];return `<b>${esc(A.n)}</b>${A.s===2?'Tipp aufs Feld oben links von 2×2 freien Feldern':'Tipp auf ein freies Feld'}${A.shore?', direkt am Rheinufer':''}.`}
-  const T=ALLT().find(t=>t.id===tool);return `<b>${esc(T?T.n:'')}${T&&T.p?' · '+fmt(T.p)+' €':''}</b>${dragMode?'Finger malt. Mit zwei Fingern schieben.':'Tippen baut. Für Linien den Stift einschalten.'}`}
+  const T=ALLT().find(t=>t.id===tool);return `<b>${esc(T?T.n:'')}${T&&T.p?' · '+fmt(T.p*PM())+' €':''}</b>${dragMode?'Finger malt. Mit zwei Fingern schieben.':'Tippen baut. Für Linien den Stift einschalten.'}`}
 function enterPlace(){fsPlace=true;$('fsBar').hidden=true;$('fsSide').hidden=true;$('fsPlace').hidden=false;$('fsPTx').innerHTML=placeText();$('fsDrag').hidden=tool.startsWith('att:')||tool==='bull'&&false}
 function exitPlace(){if(!fsPlace)return;fsPlace=false;$('fsBar').hidden=false;$('fsSide').hidden=false;$('fsPlace').hidden=true;tool='info';
   if(dragMode)$('drag').click();render()}
@@ -1418,7 +1421,7 @@ function regionCard(id){rSel=id;drawRegion();const D=GEO.d.find(x=>x.id===id),V=
   const pp=papasIn(id);
   $('rCard').innerHTML=`<b>${esc(V.n)}</b><small>${own?fmt(stat.vp[id]||0)+' Einwohner'+(ME.v&&slugV(ME.v)===id?' · dein Veedel':''):c?'Grenzt an dein Gebiet · freischalten ab '+fmt(need)+' Einwohnern':'Erst ein Nachbar-Veedel freischalten'}${D.river?' · am Rhein':''}${atts.length?' · '+atts.join(', '):''}${pp.length?'<br>🏠 Hier wohnen: '+pp.map(p=>p.s?`<button class="pv" data-pv="${PAPAS.indexOf(p)}">${esc(p.n)} besuchen</button>`:esc(p.n)).join(', '):''}</small>${b}`;$('rCard').hidden=false}
 $('rCard').onclick=e=>{if(e.target.id==='rGo')goV(rSel);if(e.target.id==='rUn')unlockV(rSel)};
-function openRegion(){if(S.mode&&S.mode!=='tut'){say(S.mode==='camp'?'In der Kampagne öffnest du die Veedel Kapitel für Kapitel – wechsel oben über die Veedel-Reiter.':S.mode==='visit'?'Beim Besuch bleibt die große Karte zu. Mit „Zurück“ kommst du in dein eigenes Spiel.':'Die große Karte gibt es im eigenen Spiel. Die Challenge spielt auf einer einzigen Karte.');return}
+function openRegion(){if(S.mode&&S.mode!=='tut'){say(S.mode==='camp'?'In der Story öffnest du die Veedel Kapitel für Kapitel – wechsel oben über die Veedel-Reiter.':S.mode==='visit'?'Beim Besuch bleibt die große Karte zu. Mit „Zurück“ kommst du in dein eigenes Spiel.':'Die große Karte gibt es im eigenen Spiel. Die Challenge spielt auf einer einzigen Karte.');return}
   if(FS)closeSheet();$('region').hidden=false;rSel=S.cur;drawRegion();requestAnimationFrame(()=>{rFit();const D=GEO.d.find(x=>x.id===S.cur);if(D){const k=.55;RV.x=D.cx-RV.w*k/2;RV.y=D.cy-RV.h*k/2;RV.w*=k;RV.h*=k;rView()}regionCard(S.cur)})}
 function closeRegion(){$('region').hidden=true}
 $('rX').onclick=closeRegion;
@@ -1637,7 +1640,9 @@ function r3Init(host){
 }
 async function start3D(){if(R3)return true;try{await loadThree();R3=r3Init($('fsView'));if(!R3)return false;$('fsCam').style.display='none';R3.size();R3.reset();R3.sync();R3.fit();return true}catch(e){return false}}
 
-function buildTools(){$('tools').innerHTML=ALLT().map(t=>`<button class="tool" data-t="${t.id}" aria-label="${t.n}">${sv(sprite({t:t.id,l:t.id.length===1?1:0},-1,-1,[],new Set(),0))}<span>${t.n}</span><small>${t.p?fmt(t.p)+' €':'gratis'}${t.need?' · ab '+t.need+' EW':''}</small><em class="${EFF[t.id].v<0?'bad':EFF[t.id].v>0?'good':''}">${EFF[t.id].k}</em></button>`).join('')}
+/* Wirtschaft: im freien Spiel und in der Kampagne kostet Bauen das Dreifache und die Tageseinnahmen sind kleiner – sonst schwimmt man nach Minuten im Geld. Challenge/Tageskarte bleiben wie gehabt. */
+const PM=()=>S&&(S.mode==='ch'||S.mode==='day')?1:3,IM=()=>S&&(S.mode==='ch'||S.mode==='day')?1:.3;
+function buildTools(){$('tools').innerHTML=ALLT().map(t=>`<button class="tool" data-t="${t.id}" aria-label="${t.n}">${sv(sprite({t:t.id,l:t.id.length===1?1:0},-1,-1,[],new Set(),0))}<span>${t.n}</span><small>${t.p?fmt(t.p*PM())+' €':'gratis'}${t.need?' · ab '+t.need+' EW':''}</small><em class="${EFF[t.id].v<0?'bad':EFF[t.id].v>0?'good':''}">${EFF[t.id].k}</em></button>`).join('')}
 $('tools').onclick=e=>{const b=e.target.closest('.tool');if(!b||b.disabled)return;tool=b.dataset.t;if(FS){closeSheet();if(tool!=='info')enterPlace()}render()};
 
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;d.setAttribute('role','gridcell');board.appendChild(d);cells.push(d)}
@@ -1653,7 +1658,7 @@ if(LS('ssc-view','fs')==='fs')enterFS();
 offlineGrowth(T0);kranzVisit();loadPapas();render();save();lbLoad();
 if(!LD&&!HOMEV&&!location.hash.startsWith('#'))onb(0);
 else if(LD&&!location.hash.startsWith('#')&&LS('ssc-tutrun',null)!=null&&LS('ssc-tut',null)==null)setTimeout(()=>tutStart(LS('ssc-tutrun',0)),600);
-else if(LD&&LS('ssc-tut',null)==null){LW('ssc-tut','old');setTimeout(()=>say('Neu: die Kampagne ab Deutz unter „Spiele“, Veedels-Geheimnisse unter „Ziele“ und eine kurze Anleitung im „Menü“.'),2500)}
+else if(LD&&LS('ssc-tut',null)==null){LW('ssc-tut','old');setTimeout(()=>say('Neu: die Story ab Deutz (Knopf oben links), Veedels-Geheimnisse unter „Ziele“ und eine kurze Anleitung im „Menü“.'),2500)}
 if(location.hash==='#challenge')startChallenge();
 if(location.hash==='#tag'&&DAY_ON)startDay();
 if(location.hash.startsWith('#besuch='))startVisit(location.hash.slice(8));
