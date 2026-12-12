@@ -1645,7 +1645,10 @@ function start(){if(!S.mode){const k=chKey().key;let seen=null;try{seen=localSto
   compute();S.seen=S.seen||[];for(const k in AT)if(avail(k)&&!S.seen.includes(k))S.seen.push(k);render();drawLog();
   if(!S.log.length){say(`Willkommen in ${VD[S.cur].n}! Bau eine Straße von der Zufahrt aus, dann Häuser daneben.`);say('Mit mehr Einwohnern schaltest du auf der Karte die Nachbar-Veedel frei – Stück für Stück über die ganze Schäl Sick.')}save()}
 const LD=load();const HOMEV=ME.v&&VD[slugV(ME.v)]?slugV(ME.v):null;S=LD||fresh(HOMEV);if(!S.maps[S.cur])S.cur=Object.keys(S.maps)[0];
-if(LD&&HOMEV&&!S.maps[HOMEV]&&!S.homeAdded){S.maps[HOMEV]=genMap(HOMEV);S.homeAdded=1;setTimeout(()=>say(`Dein Veedel ${VD[HOMEV].n} ist jetzt auch auf deiner Karte!`),1500)}const T0=S.ts;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
+if(LD&&HOMEV&&!S.maps[HOMEV]&&!S.homeAdded){S.maps[HOMEV]=genMap(HOMEV);S.homeAdded=1;setTimeout(()=>say(`Dein Veedel ${VD[HOMEV].n} ist jetzt auch auf deiner Karte!`),1500)}
+/* Altlast: frühere Spielstände starteten immer in Deutz. Unbebautes Deutz fliegt raus, wenn das eigene Veedel woanders liegt – Deutz wird dann wie jedes andere Veedel über die Karte freigespielt. */
+if(LD&&HOMEV&&HOMEV!=='deutz'&&S.maps.deutz&&S.maps[HOMEV]){const g=S.maps.deutz.g,base=['grass','tree','water','links','bridge','entry','ruin','road'];
+  if(g.every(c=>base.includes(c.t))&&g.filter(c=>c.t==='road').length<=2){delete S.maps.deutz;if(S.cur==='deutz')S.cur=HOMEV;save()}}const T0=S.ts;S.rs=S.rs||Math.floor(Math.random()*1e9)+1;buildTools();start();setSpeed(1);
 if(LS('ssc-view','fs')==='fs')enterFS();
 offlineGrowth(T0);kranzVisit();loadPapas();render();save();lbLoad();
 if(!LD&&!HOMEV&&!location.hash.startsWith('#'))onb(0);
