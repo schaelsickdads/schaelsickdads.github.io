@@ -193,7 +193,7 @@ body.fsOn,html.fsOn{overflow:hidden;overscroll-behavior:none}
 #fsLvl{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:2.5px solid var(--ink);border-radius:30px;padding:3px 12px 3px 3px;box-shadow:0 3px 0 var(--ink);max-width:56vw}
 #fsLvl .ring{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 #fsLvl .ring b{width:34px;height:34px;border-radius:50%;background:var(--orange);color:var(--ink);display:grid;place-items:center;font:400 18px/1 "Lilita One",Rubik,sans-serif;border:2px solid var(--ink)}
-#fsLvl .nm{font:400 16px/1.05 "Lilita One",Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fsLvl .nm{font:400 16px/1.05 "Lilita One",Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #fsLvl small{display:block;font:500 11.5px/1.2 Rubik,sans-serif;opacity:.85}
 .fsMoney{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .fsPills{display:flex;gap:5px}
@@ -913,7 +913,7 @@ function startChallenge(){if(!ME.v){askMe(startChallenge);return}if(S)save();let
 let meCb=null;
 function askMe(cb){meCb=cb;$('meV').innerHTML='<option value="">Bitte wählen …</option>'+PLACES.map(v=>`<option${v===ME.v?' selected':''}>${v}</option>`).join('');$('meN').value=ME.n||'';$('meLB').checked=ME.lb!==false;
   showOv('Für welches Veedel spielst du?','Deine Punkte zählen in der Veedel-Wertung für dein Veedel. Der Name ist für den Ehrentitel „Bürgermeister der Woche“ – Vorname oder Spitzname reicht.',null,{form:1})}
-function backToMain(){save();switchTo(load()||fresh());try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function backToMain(){save();switchTo(load()||fresh(ME.v?slugV(ME.v):null));try{history.replaceState(null,'',location.pathname)}catch(e){}}
 $('chGo').onclick=startChallenge;$('moveIn').onclick=()=>{if($('moveIn').classList.contains('on'))moveIn()};
 $('chbox').addEventListener('click',e=>{if(e.target.id==='meEdit')askMe(null)});
 $('aV').innerHTML=PLACES.map(v=>`<option>${v}</option>`).join('');
@@ -975,7 +975,9 @@ $('atts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=
 };
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('reset').textContent='Neues Spiel'},3000);return}
-  armed=false;if(S.mode==='day'&&S.practice){startPractice();return}if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}S=fresh();cells.forEach(c=>c._h=null);start()};
+  armed=false;if(S.mode==='day'&&S.practice){startPractice();return}if(S.mode==='day'){$('reset').textContent='Nur ein Versuch';say('Bei der Tageskarte gibt es nur einen Versuch. Morgen kommt die nächste!');return}if(S.mode==='ch'){switchTo(newCh());return}if(S.mode==='visit'){backToMain();return}
+  const go=()=>{const h=ME.v?slugV(ME.v):null;S=fresh(h);cells.forEach(c=>c._h=null);$('tabs')._h=null;start();render();save();if(FS)requestAnimationFrame(()=>{worldCls();fitCam()});if(h&&VD[h])say(`Neues Spiel in ${VD[h].n} – dein Veedel. Viel Spaß beim Bauen!`)};
+  if(ME.v&&VD[slugV(ME.v)])go();else askMe(go)};
 function dadSvg(){return HOOD?DAD.replace('fill="#C82630"',`fill="${HOOD}"`):DAD}
 function addKK(n,why){KK+=n;LW('ssc-kk',KK);say(`+${n} Kronkorken für ${why}!`)}
 function kranzBody(n){let g='<circle cx="50" cy="50" r="33" fill="none" stroke="#8a5a2b" stroke-width="9"/><circle cx="50" cy="50" r="33" fill="none" stroke="#a87444" stroke-width="3"/>';
@@ -1134,9 +1136,9 @@ fsView.addEventListener('wheel',e=>{e.preventDefault();if(R3){if(e.deltaY>0&&R3.
 let lastTip='',lastTipT=0;
 function fsHud(){if(!FS)return;worldCls();if(sheetOpen)sheetSub();let ri=0;RANKS.forEach(([n],k)=>{if(stat.pop>=n)ri=k});const nx=RANKS[ri+1],pr=nx?Math.min(1,(stat.pop-RANKS[ri][0])/(nx[0]-RANKS[ri][0])):1;
   $('fsRing').style.background=`conic-gradient(#EFA33A ${pr*360}deg,#ffffff33 0)`;$('fsRk').textContent=ri+1;
-  $('fsVn').textContent=VD[S.cur].n;$('fsSub').textContent=`${RANKS[ri][1]} · ${fmt(stat.pop)} EW · ${dateStr()}`;
+  $('fsVn').textContent=VD[S.cur].n;$('fsSub').innerHTML=`${RANKS[ri][1]} · ${fmt(stat.pop)} EW<br>📅 ${dateStr()}`;
   $('fsMoney').textContent=S.mode==='visit'?'Zu Besuch':fmt(S.money)+' €';$('fsMoney').classList.toggle('neg',S.money<0);
-  $('fsHappy').textContent=`Laune ${Math.round(stat.happy)} %`;$('fsKK').textContent=`${fmt(KK)} Kronkorken`;
+  $('fsHappy').textContent=`${stat.happy>=65?'😄':stat.happy>=45?'🙂':'😕'} ${Math.round(stat.happy)} %`;$('fsHappy').title='Laune im Veedel';$('fsKK').innerHTML=`<svg viewBox="0 0 20 20" width="15" height="15" style="vertical-align:-2px;margin-right:4px"><path d="M10 1l2 2 2.7-.6.6 2.7 2.7.9-.9 2.7L19 10l-1.9 2.3.9 2.7-2.7.9-.6 2.7L12 17l-2 2-2-2-2.7.6-.6-2.7-2.7-.9.9-2.7L1 10l1.9-2.3L2 5l2.7-.9.6-2.7L8 3z" fill="#C82630" stroke="#17324a" stroke-width="1.2"/><circle cx="10" cy="10" r="4.3" fill="#F2A33A"/></svg>${fmt(KK)}`;$('fsKK').title='Kronkorken';
   if(fsPlace&&tool==='info')exitPlace();
   if(fsPlace)$('fsPTx').innerHTML=placeText();
   const tp=$('tickTip').textContent,now=Date.now();if(tp&&tp!==lastTip&&now-lastTipT>7000&&!sheetOpen){lastTip=tp;lastTipT=now;toast(tp,'tip')}}
