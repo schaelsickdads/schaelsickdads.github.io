@@ -539,7 +539,7 @@ $('n-strasse').onclick=()=>{if(pausiert()||!S.offen)return;ansicht==='strasse'?b
 function juppNeu(){const a=jupp;jupp=mitSchatten(person(juppLook(S.look)));jupp.position.copy(a.position);jupp.rotation.copy(a.rotation);raum.remove(a);raum.add(jupp)}
 function leeren(){storyWeg();gaeste.splice(0).forEach(raeum);TISCHE.forEach(t=>{S.geld+=t.tip||0;t.tip=0;t.gast=null});fokus=null;$('talk').classList.remove('auf');frageDa=false;gastBlase.style.display='none';stationen.forEach(s=>{s.gast=null;s.p=0;s.e.style.display='none'});lose.splice(0).forEach(l=>{szene.remove(l.o);l.e.remove()})}
 const blende=()=>{const b=$('blende');b.classList.remove('an');void b.offsetWidth;b.classList.add('an')};
-function betrete(k){blende();ansicht='laden';S.laden=k;$('n-strasse').textContent='Straße';leeren();schub.set(0,0,0);zoom=1;einrichten();angeboteNeu();zeigGeld();kamera(true);spawn=.2;sichern()}
+function betrete(k){blende();ansicht='laden';S.laden=k;$('n-strasse').textContent='Straße';leeren();schub.set(0,0,0);zoom=1;einrichten();angeboteNeu();zeigGeld();kamera(true);spawn=.2;if(!storyDa&&S.offen&&bereit()&&naechsteSzene().akt===k)storyRein(true);sichern()}
 function aufStrasse(){blende();ansicht='strasse';$('n-strasse').textContent='Zurück';zoom=1;gx=HX(S.laden)+(kannEroeffnen()?5.4:0);istGx=gx;stationen.forEach(s=>s.e.style.display='none');lose.splice(0).forEach(l=>{szene.remove(l.o);l.e.remove()});angeboteNeu();zeigGeld();kamera(true);if(S.post.length===0)spruch('Hier liegen Postkarten rum. Wisch die Straße entlang und tipp sie an.',4200)}
 
 /* ---------- Ziele ---------- */
@@ -630,7 +630,7 @@ const schnipsel=[];function konfetti(){const cs=['#d2362f','#ffc145','#59a9ae','
 /* ---------- Verlorene Sachen ---------- */
 const lose=[];
 const SACHEN=[()=>gruppe(rohr(.13,.13,.04,'#59a9ae',0,.1,0),kugel(.08,'#ffe3bd',0,.17,0),kugel(.05,'#d2362f',0,.05,.09)),()=>{const g=gruppe(kugel(.15,'#c98945',0,.16,0),kugel(.12,'#c98945',0,.36,0),kugel(.05,'#c98945',-.1,.46,0),kugel(.05,'#c98945',.1,.46,0));return g},()=>gruppe(kiste(.32,.16,.22,'#ffc145',0,.09,0,.04),kiste(.33,.05,.23,'#d2362f',0,.18,0,.02)),()=>gruppe(kiste(.13,.3,.13,'#e5726a',0,.2,0,.05),kiste(.13,.12,.28,'#e5726a',0,.07,.09,.05),kiste(.14,.07,.14,'#ffffff',0,.34,0,.02))];
-function verliere(){const o=zufall(SACHEN)();const[x,z]=zufall([[-.2,2.4],[1.3,-.9],[.2,.6],[3.2,1.6],[1.9,.9],[-.8,3.4]]);o.scale.setScalar(1.35);o.position.set(x,0,z);szene.add(o);const e=el('div','fund');BL.append(e);lose.push({o,e})}
+function verliere(){const o=zufall(SACHEN)();const[x,z]=zufall([[-.2,2.4],[1.3,-.9],[.2,.6],[1.6,1.3],[.9,1.9]]);o.scale.setScalar(1.35);o.position.set(x,0,z);szene.add(o);const e=el('div','fund');BL.append(e);lose.push({o,e})}
 
 /* ---------- Gespräche ---------- */
 const gastBlase=el('button','blase ruhig');BL.append(gastBlase);gastBlase.style.display='none';let gastDa=null,frageDa=false;
@@ -1310,7 +1310,8 @@ let storyDa=null,storyT=10,juppWeg=null,lichtZwang=null;
 const naechsteSzene=()=>STORY[S.story],bereit=()=>{const s=naechsteSzene();return!!s&&S.offen&&S.laeden.length>s.akt&&summe(s.akt)>=s.ab};
 const PLAETZE=[[.12,1.85],[-.3,2.7],[-1.15,3],[.68,2.3],[.95,1.6]];
 const zuSehen=(o,x,z)=>o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);
-function storyRein(){const s=naechsteSzene();storyDa={s,leute:{},i:-1,da:false};if(!s.strasse&&!s.tel)s.wer.forEach((w,i)=>{const o=mitSchatten(person(LEUTE[w][1]));o.position.set(6+i*.8,-.3,1.5);szene.add(o);const p=PLAETZE[i];o.userData.weg=[[4.4,1.5],[1.6,1.6],p];storyDa.leute[w]=o});
+function storyRein(sofort){const s=naechsteSzene();storyDa={s,leute:{},i:-1,da:false};if(!s.strasse&&!s.tel)s.wer.forEach((w,i)=>{const o=mitSchatten(person(LEUTE[w][1]));o.position.set(6+i*.8,-.3,1.5);szene.add(o);const p=PLAETZE[i];o.userData.weg=[[4.4,1.5],[1.6,1.6],p];if(sofort){o.position.set(p[0],0,p[1]);o.userData.weg=[]}storyDa.leute[w]=o});
+ if(sofort)storyDa.da=true;
  if(s.wer.includes(['k','g','m','e','p'][S.laden]))kalle.visible=false}
 const storyName=()=>{const s=storyDa.s;return s.tel?(s.wer.length?LEUTE[s.wer[0]][0]+' will telefonieren':'Das Telefon'):s.strasse?'Draußen tut sich was':s.wer.length?LEUTE[s.wer[0]][0]+' ist da':'Jupp hat was gefunden'};
 const storyWeg=()=>{if(!storyDa)return;Object.values(storyDa.leute).forEach(o=>{(o.parent||szene).remove(o);entsorgen(o)});storyDa=null;juppWeg=null;lichtZwang=null;baeume[2].visible=true;$('talk').classList.remove('auf','gross');tanzende.splice(0).forEach(o=>{gasse.remove(o);entsorgen(o)});if(hat('kalle'))kalle.visible=true};
@@ -1331,12 +1332,12 @@ function storyEnde(){const d=storyDa,s=d.s,ende=!STORY[S.story+1]||STORY[S.story
  zeigGeld(true);sichern();
  if(letzte)zeigFund('Ende','Fünf Kapitel, fünf Läden, fünf Familien. Danke, dass du bis hierher geblieben bist.','herz');else if(ende)zeigFund('Ende von Kapitel '+(s.akt+1),S.laeden.length>s.akt+1?'Hier geht es weiter: '+LAEDEN[s.akt+1].name+'.':'Weiter geht es, wenn du den nächsten Laden eröffnest.',s.ding)}
 function storySchritt(dt){
- if(!storyDa){storyT-=dt;if(storyT<=0&&bereit()&&S.laden===naechsteSzene().akt&&!wartetWas()&&!fokus)storyRein();return}
+ if(!storyDa){storyT-=dt;if(storyT<=0&&bereit()&&S.laden===naechsteSzene().akt&&!fokus)storyRein();return}
  const d=storyDa;let weg=0;for(const w in d.leute){const o=d.leute[w],u=o.userData;if(u.weg&&u.weg.length){if(lauf(o,...u.weg[0],d.geht?1.7:1.9,dt))u.weg.shift();gehen(o,uhr,true)}else{if(d.geht){szene.remove(o);entsorgen(o);delete d.leute[w];continue}zuSehen(o,-.6,3.7);d.da=true;haltung(o,d.redet===w?'erzaehl':'steh')}weg++}
  if(!weg&&(d.s.tel||d.s.strasse||!d.s.wer.length))d.da=true;if(d.geht&&!weg&&!juppWeg){storyDa=null;if(hat('kalle'))kalle.visible=true}
  if(juppWeg){const j=juppWeg;if(j.weg.length){if(lauf(jupp,...j.weg[0],2.3,dt))j.weg.shift();gehen(jupp,uhr,true)}else if(j.hin){zuSehen(jupp,.35,3.3);haltung(jupp,d.redet==='j'?'erzaehl':'steh')}else{juppWeg=null;jupp.position.set(-3.3,0,-1.5);jupp.rotation.y=Math.PI/2}}
- else if(d.s.tel&&fokus){haltung(jupp,'telefon')}
- if(d.s.tel&&d.leute.f&&fokus)haltung(d.leute.f,'telefon')}
+ else if(d.s.tel&&fokus&&fokus.story){haltung(jupp,'telefon')}
+ if(d.s.tel&&d.leute.f&&fokus&&fokus.story)haltung(d.leute.f,'telefon')}
 /* Erinnerungen an der Wand */
 let bilderwand=[];function erinnerungen(){bilderwand.forEach(o=>raum.remove(o));bilderwand=[];const n=S.story;
  if(S.laden===0)[[3,'altesfoto',2.05,2.6],[11,'zettel',2.62,2.6],[20,'klingel',3.19,2.6],[27,'laterne',2.33,1.98],[38,'karten',2.9,1.98]].forEach(([ab,m,z,y])=>{if(n<ab)return;const t=new T.TextureLoader().load(foto(m));t.encoding=T.sRGBEncoding;const b=new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.8}));b.rotation.y=Math.PI/2;b.position.x=.045;const g=gruppe(kiste(.05,.52,.5,'#a87c4f',0,0,0,.02),kiste(.055,.44,.42,'#fff6e6',.003,0,0,.01),b);g.position.set(-3.95,y,z);raum.add(g);bilderwand.push(g)});
@@ -1345,7 +1346,8 @@ let bilderwand=[];function erinnerungen(){bilderwand.forEach(o=>raum.remove(o));
 const tanzende=[],fest=new T.Group();fest.visible=false;gasse.add(fest);{const b=new T.MeshBasicMaterial({color:0xffe3a0}),k=new T.Group();for(let i=0;i<4;i++)for(let q=0;q<=12;q++){const x=HX(i)+1.9+q/12*5.4,y=3.05-.75*Math.sin(q/12*Math.PI),m=new T.Mesh(G('k3',()=>new T.SphereGeometry(1,10,8)),b);m.scale.setScalar(.06);m.position.set(x,y,4.45);fest.add(m);if(q%2)k.add(kiste(.16,.2,.02,['#d2362f','#ffc145','#59a9ae','#fff6e6'][(q+i)%4],x,y-.16,4.45,.01))}
  const s=new T.Mesh(new T.PlaneGeometry(4.6,1.35),new T.MeshBasicMaterial({map:schildBild('Vätertreff'),transparent:true}));s.position.set(HX(1)+2.7,3.35,1.6);k.add(rohr(.05,.05,3.9,'#26384a',HX(1)+.5,1.95,1.5),rohr(.05,.05,3.9,'#26384a',HX(1)+4.9,1.95,1.5));fest.add(backen(k),s)}
 const festAn=a=>{fest.visible=a};
-function storyBlatt(I){const s=naechsteSzene();const h=el('div','zeile naechst');h.append(el('b','',!s?'Die Geschichte ist erzählt':bereit()?(S.laden===s.akt&&ansicht==='laden'?'Gleich kommt jemand rein':'Es wartet Besuch: '+LAEDEN[s.akt].name):S.laeden.length<=s.akt?'Weiter geht es im nächsten Laden':'Noch '+(s.ab-summe(s.akt))+' Stufen: '+LAEDEN[s.akt].name));I.append(h);
+function storyBlatt(I){const s=naechsteSzene();const h=el('div','zeile naechst');h.append(el('b','',!s?'Die Geschichte ist erzählt':bereit()?(S.laden===s.akt&&ansicht==='laden'?storyDa&&storyDa.geht?'Der Besuch geht gerade':'Es ist Besuch für dich da':'Es wartet Besuch: '+LAEDEN[s.akt].name):S.laeden.length<=s.akt?'Weiter geht es im nächsten Laden':'Noch '+(s.ab-summe(s.akt))+' Stufen: '+LAEDEN[s.akt].name));
+ if(s&&bereit()&&!(storyDa&&storyDa.geht)){const hier=S.laden===s.akt&&ansicht==='laden',k=el('button','knopf',hier?'Ansehen':'Hingehen');k.id='jetzt';k.onclick=()=>{blattZu();if(!hier)return betrete(s.akt);if(!storyDa)storyRein(true);storyDa.da=true;storyStart()};h.append(k)}I.append(h);
  KAPITEL.forEach((k,a)=>{const l=STORY.map((s,i)=>[s,i]).filter(([s])=>s.akt===a),n=l.filter(([,i])=>i<S.story).length;const auf=a===0||STORY.findIndex(s=>s.akt===a)<=S.story;I.append(el('h3','',auf?'Kapitel '+(a+1)+': '+k:'Kapitel '+(a+1)));if(!n){I.append(el('p','',auf?'Fängt bald an.':'Noch verschlossen.'));return}
   l.slice(0,n).forEach(([s])=>{const d=el('details','szene'),m=el('summary','',s.titel);d.append(m);s.zeilen.forEach(z=>{if(z.frage){const q=el('p','','');q.append(el('b','','Jupp: '),S.wahl[z.frage]==='B'?z.b:z.a);d.append(q)}else if(gilt(z)){const q=el('p',z.s==='*'?'regie':'');if(z.s!=='*')q.append(el('b','',LEUTE[z.s][0]+': '));q.append(z.t);d.append(q)}});I.append(d)});if(n<l.length)I.append(el('p','',n+' von '+l.length+' Szenen'))})}
 /* Dinge aus der Geschichte */
@@ -1398,7 +1400,7 @@ function zeichne(dt){
   for(let n=0;n<4;n++)for(const r of belegt)if(px<r[0]+r[2]+4&&px+g.w+4>r[0]&&py<r[1]+r[3]+12&&py+g.h+12>r[1])py=r[1]+r[3]+13;
   belegt.push([px,py,g.w,g.h]);g.e.style.transform=`translate(${px}px,${py}px)`;const k=g.frei&&S.geld>=g.p;g.e.classList.toggle('kann',k);g.e.classList.toggle('arm',!k);g.x=px+g.w*.62;g.y=py+g.h*.72}
  const h=$('hand'),z=angebote[0];if(ansicht==='laden'&&S.laden===0&&summe(0)<1&&z&&!still&&S.geld>=z.p){h.style.display='block';h.style.transform=`translate(${Math.min(W-66,z.x)}px,${z.y}px)`}else h.style.display='none';
- {const sd=storyDa&&storyDa.da&&!storyDa.geht,so=sd&&storyDa.s.wer.length&&!storyDa.s.tel&&!storyDa.s.strasse?storyDa.leute[storyDa.s.wer[0]]:null,txt=sd?storyName():gastDa?STAMM[gastDa.stamm][0]:'Jupp grübelt',o=sd?so||jupp:gastDa?gastDa.o:frageDa?jupp:null,an=o&&!still&&ansicht==='laden';if(an&&gastBlase.textContent!==txt)gastBlase.textContent=txt;gastBlase.classList.toggle('gold',!!sd);gastBlase.style.display=an?'':'none';if(an){const[x,y]=aufSchirm(o.position.x,o===jupp?2.55:1.9,o.position.z);gastBlase.style.transform=`translate(${Math.max(6,Math.min(W-gastBlase.offsetWidth-6,x-gastBlase.offsetWidth/2))}px,${Math.max(oben,y-gastBlase.offsetHeight-8)}px)`}}
+ {const sd=storyDa&&storyDa.da&&!storyDa.geht,so=sd&&storyDa.s.wer.length&&!storyDa.s.tel&&!storyDa.s.strasse?storyDa.leute[storyDa.s.wer[0]]:null,txt=sd?storyName():gastDa?STAMM[gastDa.stamm][0]:'Jupp grübelt',o=sd?so||jupp:gastDa?gastDa.o:frageDa?jupp:null,an=o&&!still&&ansicht==='laden';if(an&&gastBlase.textContent!==txt)gastBlase.textContent=txt;gastBlase.classList.toggle('gold',!!sd);gastBlase.style.display=an?'':'none';if(an){const[x,y]=aufSchirm(o.position.x,o===jupp?2.55:1.9,o.position.z);gastBlase.style.transform=`translate(${Math.max(6,Math.min(W-gastBlase.offsetWidth-6,x-gastBlase.offsetWidth/2))}px,${Math.max(oben,Math.min(unten,y-gastBlase.offsetHeight-8))}px)`}}
  for(const l of lose){const[x,y]=aufSchirm(l.o.position.x,.25,l.o.position.z);l.e.style.transform=`translate(${x}px,${y}px)`;l.e.style.opacity=still?0:1}
  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;const[x,y]=aufSchirm(f.x,f.y,f.z);f.e.style.transform=`translate(${Math.max(6,Math.min(W-f.e.offsetWidth-6,x-40))}px,${y-f.t*30}px)`;f.e.style.opacity=Math.min(1,2.6-f.t*1.3);if(f.t>2){f.e.remove();floats.splice(i,1)}}
  R.render(ansicht==='strasse'?gasse:szene,kam)}
