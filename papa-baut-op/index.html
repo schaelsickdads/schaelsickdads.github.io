@@ -131,6 +131,18 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 #lvup .nw img{width:56px;height:56px;display:block;margin:0 auto}
 [hidden]{display:none!important}
 @media (min-width:700px){#bar button{width:90px}}
+/* Feinschliff */
+#kkp,#gp,#lvl,#bar button,.btn,.card,.row,.qi,#bTr{background-image:linear-gradient(#ffffff59,#ffffff00 48%,#0000000f)}
+#kkp.hop{animation:hop .34s ease-out}@keyframes hop{40%{transform:scale(1.13) rotate(-1.5deg)}}
+#bar button span{display:block;transition:transform .16s}#bar button:active span{transform:scale(1.25) rotate(-6deg)}
+#sheet .in{background:linear-gradient(#fff6e2,#f0e1c4)}
+.card{overflow:hidden}.card img{width:100%;height:104px;margin:-2px 0 2px;border-radius:11px;background:radial-gradient(circle at 50% 38%,#e8f6fb,#a9d6e6 78%)}
+.card .lock{z-index:1}.hd img:not(.pt){width:118px;height:112px;border-radius:16px;border:2.5px solid var(--ink);background:radial-gradient(circle at 50% 38%,#e8f6fb,#a9d6e6 78%);padding:3px}
+#lvup .nw img{background:radial-gradient(circle,#e8f6fb,#a9d6e6);border-radius:9px}
+#dlg .pt{animation:talk 1.7s ease-in-out infinite;transform-origin:50% 100%}@keyframes talk{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg) scale(1.02,.985)}}
+#dlg .bb{animation:pop .26s cubic-bezier(.3,1.5,.5,1)}
+#lvup .big{animation:big .7s cubic-bezier(.2,1.8,.4,1)}@keyframes big{from{transform:scale(.2) rotate(-20deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
@@ -166,6 +178,8 @@ label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 </div></div>
 <script src="art.js"></script>
 <script src="daten.js"></script>
+<script src="grafik.js"></script>
+<script src="welt.js"></script>
 <script src="spiel.js"></script>
 </body>
 </html>
