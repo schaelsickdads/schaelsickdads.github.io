@@ -41,3 +41,10 @@ Leer gelassen wählt der Absender den Chat selbst (Fabian oder Gruppe).
 - `art.js`: Grafiken als SVG. `spiel.js`: Spiel-Logik.
 - Kapitel 2 „Kalk“: eigene Karte, erreichbar mit der Linie 9 (Knopf oben rechts). Vier alte Fabrikhallen werden in je 3 Bauphasen umgebaut (`HALLS` in `daten.js`), alle 3 Stunden hält ein Güterzug für 30 Minuten.
 - Spielstand nur im Browser (localStorage), Umzug aufs neue Handy per Sicherungscode im Menü. Im Dezember gibt es Schnee und das Advent-Event, abends gehen die Lichter an.
+
+## Jupps Papa-Café
+
+`/papa-cafe/` ist ein gemütliches 3D-Aufbauspiel: Läden an einer Straße einrichten, mit Stammgästen reden und eine Geschichte in fünf Kapiteln erleben.
+- Alles steckt in `papa-cafe/index.html` (three.js r128 kommt von cdnjs). `og.jpg` ist das Vorschaubild für WhatsApp.
+- Der Text der Hauptgeschichte steht im Block `STORYTEXT`, die Gespräche der Stammgäste in `REDEN`.
+- Spielstand nur im Browser (localStorage, `papa-cafe-2`).

@@ -28,5 +28,11 @@
     "pfad": "/papa-baut-op/",
     "icon": "🏘️",
     "text": "Nach dem Hochwasser: Bau die Schäl Sick wieder auf. Schick deine Leute los, besuch die anderen Papas."
+  },
+  {
+    "name": "Jupps Papa-Café",
+    "pfad": "/papa-cafe/",
+    "icon": "☕",
+    "text": "Fünf Schlüssel, einer passt. Mach dein Papa-Café auf und finde raus, was in der Straße los war."
   }
 ]

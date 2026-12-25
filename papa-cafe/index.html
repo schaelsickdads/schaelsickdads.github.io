@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Jupps Papa-Café</title>
+<meta name="description" content="Jupp mietet einen leeren Laden auf der Schäl Sick. Dazu gibt es fünf Schlüssel, aber nur einer passt. Ein gemütliches Spiel der Schälsick Dads.">
+<meta name="theme-color" content="#1d2f4f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jupps Papa-Café">
+<meta property="og:description" content="Fünf Schlüssel, einer passt. Ein gemütliches Spiel der Schälsick Dads.">
+<meta property="og:image" content="https://schaelsickdads.github.io/papa-cafe/og.jpg">
+<meta property="og:url" content="https://schaelsickdads.github.io/papa-cafe/">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{--rot:#d2362f;--navy:#1d2f4f;--creme:#fff6e6;--gold:#ffc145;--ub:env(safe-area-inset-bottom);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd6d3;color:var(--navy);font:600 16px/1.25 "Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#buehne{position:fixed;inset:0;overflow:hidden}
+#welt{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="buehne">
+<canvas id="welt" aria-label="3D-Ansicht vom Laden"></canvas>
+
+<style>
+#kasse{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:min(230px,calc(100vw - 100px));background:var(--navy);color:var(--creme);border-radius:16px;padding:8px 14px 11px;box-shadow:0 8px 22px #0005;pointer-events:none}
+#kasse div{display:flex;justify-content:space-between;font-size:14px;gap:8px;white-space:nowrap}
+#geld{display:block;font-weight:800;font-size:27px;line-height:1.05;font-variant-numeric:tabular-nums}
+#geld.plus{animation:hops .25s}
+@keyframes hops{50%{transform:scale(1.07)}}
+#balken{height:7px;border-radius:9px;background:#fff3;margin-top:5px;overflow:hidden}
+#balken i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width .3s}
+#ton{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-width:62px;height:44px;border-radius:14px;background:var(--creme);box-shadow:0 4px 12px #0003;font-size:13px;padding:0 6px}
+</style>
+<div id="kasse"><div><span id="ladenname">Papa-Café</span><span id="ruf">Ruf 1</span></div><b id="geld">300 €</b><div id="balken"><i></i></div></div>
+<button id="ton" aria-pressed="true">Ton an</button>
+
+<style>
+#blasen{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.blase{position:absolute;left:0;top:0;background:#fffdf8f2;border-radius:14px;padding:5px 12px 6px;text-align:center;white-space:nowrap;box-shadow:0 5px 14px #0003;pointer-events:auto;min-height:44px;font-size:15px;will-change:transform}
+.blase::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fffdf8f2}
+.blase{animation:poppen .45s cubic-bezier(.3,1.6,.5,1)}@keyframes poppen{from{scale:.4;opacity:0}}
+.taler{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#ffc145 45%,#d9921c);box-shadow:inset 0 0 0 2px #d9921c}
+#blende{position:absolute;inset:0;background:var(--creme);opacity:0;pointer-events:none}#blende.an{animation:blende .7s}@keyframes blende{from{opacity:1}}
+.blase b{display:block;font-weight:800;font-size:19px;line-height:1.1;color:var(--rot)}
+.blase.arm b{color:#747a86}
+.blase.kann{box-shadow:0 0 0 3px var(--gold),0 5px 14px #0004}
+.auftrag{pointer-events:none;min-height:0;font-size:14px;padding:4px 11px 9px}
+.auftrag i{display:block;position:relative;height:9px;border-radius:9px;background:var(--navy);margin-top:3px;overflow:hidden;min-width:92px}
+.auftrag u{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--rot)}
+.muenze{position:absolute;left:0;top:0;font-weight:800;font-size:22px;white-space:nowrap;color:#fff;text-shadow:0 0 4px var(--navy),0 2px 4px var(--navy),0 0 2px var(--navy)}
+.muenze.gut{color:var(--gold);font-size:23px}
+.ruhig{font-weight:800;padding:9px 16px}
+.auftrag{opacity:.92}
+.fund{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:4px solid var(--gold);pointer-events:none}
+.fund::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:4px solid var(--gold);animation:puls 2.6s infinite}
+@keyframes puls{to{transform:scale(1.35);opacity:0}}
+#hand{position:absolute;left:0;top:0;width:74px;pointer-events:none;display:none;filter:drop-shadow(0 4px 5px #0005)}
+#hand svg{display:block;animation:tipp .9s infinite}
+@keyframes tipp{50%{transform:translate(-7px,-9px)}}
+</style>
+<div id="blende"></div>
+<div id="blasen"></div>
+<div id="hand"><svg viewBox="0 0 74 80"><path d="M10 6c5-4 10-1 13 4l13 21c4-4 9-3 12 1 4-2 9-1 11 3 5-1 9 2 10 8l2 15c1 9-5 16-14 19l-9 2c-9 2-15-1-20-7L11 53c-4-5 2-12 8-8l5 3L8 17C6 13 7 9 10 6z" fill="#fff" stroke="#1d2f4f" stroke-width="4" stroke-linejoin="round"/></svg></div>
+
+<style>
+#leiste{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1.32fr 1fr 1fr 1fr;gap:5px;padding:8px 7px calc(10px + var(--ub));max-width:560px;margin:auto}
+#leiste button{padding:0 2px;position:relative;height:52px;border-radius:16px;background:var(--creme);font-weight:800;font-size:15px;box-shadow:0 5px 0 #0003}
+#leiste button:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+#leiste button.neu::after{content:"";position:absolute;top:-4px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--rot);border:3px solid #fff}
+#tuete{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top));height:44px;border-radius:16px;background:var(--gold);font-weight:800;padding:0 16px;box-shadow:0 5px 0 #0003;display:none}
+#spruch{position:absolute;left:50%;bottom:calc(82px + var(--ub));transform:translate(-50%,30px);max-width:min(440px,90vw);width:max-content;background:var(--rot);color:#fff;border-radius:16px;padding:9px 16px;font-size:16px;text-align:center;opacity:0;transition:.3s;pointer-events:none;text-wrap:balance}
+#spruch.da{opacity:1;transform:translate(-50%,0)}
+</style>
+<button id="tuete">Wundertüte öffnen</button>
+<nav id="leiste"><button id="n-strasse">Straße</button><button id="n-ausbau">Ausbauen</button><button id="n-story">Story</button><button id="n-album">Album</button><button id="n-jupp">Jupp</button></nav>
+<div id="spruch" role="status">Papa-Café wird aufgebaut …</div>
+
+<style>
+#karte{position:absolute;left:0;right:0;bottom:0;padding:18px 14px calc(20px + var(--ub));display:none;background:linear-gradient(#1d2f4f00,#1d2f4fe6 38%)}
+#karte.auf{display:block;animation:hoch .3s}
+@keyframes hoch{from{transform:translateY(60px);opacity:0}}
+#karte p{margin:0 auto 12px;max-width:520px;color:#fff;font-weight:800;font-size:23px;line-height:1.12;text-align:center;text-shadow:0 2px 8px #0008;text-wrap:balance}
+#wahl{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:auto}
+#wahl button{background:var(--creme);border-radius:20px;padding:10px 8px 13px;box-shadow:0 6px 0 #0004;display:flex;flex-direction:column;align-items:center;min-width:0}
+#wahl button:active{transform:translateY(4px);box-shadow:0 2px 0 #0004}
+#wahl b{font-weight:800;font-size:18px;line-height:1.1;min-height:2.2em;display:grid;place-items:center}
+#wahl img{width:112px;height:112px;max-width:100%}
+#wahl span{font-size:14px;line-height:1.15}
+#wahl button:only-child{grid-column:1/-1;padding:16px}#wahl button:only-child b{min-height:0}
+
+#blatt{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:78%;background:var(--creme);border-radius:24px 24px 0 0;display:none;flex-direction:column;box-shadow:0 -10px 40px #0006}
+#blatt.auf{display:flex;animation:hoch .25s}
+#blatt header{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 8px 20px}
+#blatt h2{margin:0;font-weight:800;font-size:26px;line-height:1.1}
+#zu{height:44px;padding:0 18px;border-radius:14px;background:var(--navy);color:#fff}
+#inhalt{overflow-y:auto;padding:4px 16px calc(24px + var(--ub));touch-action:pan-y}
+#inhalt h3{margin:14px 4px 8px;font-size:18px;font-weight:800}
+#inhalt p{margin:0 4px 10px;font-size:15px}
+.zeile{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:9px}
+.zeile .b{grid-column:1/-1;height:9px;border-radius:9px;background:#1d2f4f22;overflow:hidden}.zeile .b i{display:block;height:100%;background:var(--rot)}
+.knopf{min-height:44px;border-radius:13px;background:var(--rot);color:#fff;padding:0 16px;font-weight:800}
+.knopf[disabled]{background:#d9d3c8;color:#5c6270}
+.links{display:grid;gap:9px;margin-bottom:9px}.links .knopf{display:grid;place-items:center;text-decoration:none;text-align:center}.dunkel{background:var(--navy)}
+.gitter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.gitter>*{background:#fff;border-radius:16px;padding:8px 6px 10px;text-align:center;font-size:13px;line-height:1.15;min-width:0}
+.gitter img{width:84px;height:84px;display:block;margin:auto}
+.gitter b{display:block;font-weight:800;font-size:15px;line-height:1.1;margin-bottom:3px;overflow-wrap:break-word}
+.gitter .zu{background:#1d2f4f14;color:#4b5670}.gitter .zu i{display:block;font:800 44px/84px "Baloo 2",sans-serif}
+.post{border-top:16px solid var(--rot)!important}
+#fund{position:absolute;inset:0;background:#1d2f4fd0;display:none;place-content:center;justify-items:center;text-align:center;color:#fff;padding:24px;gap:8px}
+#fund.auf{display:grid;animation:auf .25s}@keyframes auf{from{opacity:0}}
+#fund img{width:210px;height:210px;animation:rein .45s}
+@keyframes rein{from{transform:scale(.2) rotate(-25deg)}70%{transform:scale(1.12)}}
+#fund img.ruettel{animation:ruettel .25s}@keyframes ruettel{25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.15)}}
+#fund h2{margin:0;font-weight:800;font-size:32px;line-height:1.05;text-wrap:balance}
+#fund p{margin:0;font-size:18px;max-width:330px;text-wrap:balance}
+#fund .knopf{margin-top:12px;min-width:170px;height:52px;font-size:19px}
+</style>
+<style>
+#talk{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:auto;padding:18px 18px calc(20px + var(--ub));background:var(--creme);border-radius:24px 24px 0 0;display:none;box-shadow:0 -10px 40px #0004}
+#talk.auf{display:block;animation:hoch .5s}
+#talk h2{margin:0 0 4px;font-weight:800;font-size:18px;color:var(--rot)}
+#talk p{margin:0 0 16px;font-size:21px;line-height:1.3;min-height:3.9em;text-wrap:pretty}
+#talk-wahl{display:grid;gap:9px}
+#talk-bild{display:none;position:absolute;right:14px;top:-74px;width:104px;height:104px;background:#fff;border-radius:22px;padding:8px;box-shadow:0 6px 18px #0004;transform:rotate(4deg)}
+#talk.gross #talk-bild{display:block}#talk.gross h2{min-height:1.3em;padding-right:110px}
+#talk p{animation:auf .35s}#talk.gross p{min-height:5.3em;margin-bottom:12px}
+#talk .regie{font-size:18px;color:#4b5670}
+.gold{background:var(--gold)}.gold::after{border-top-color:var(--gold)}
+.szene{background:#fff;border-radius:16px;padding:0 14px;margin-bottom:8px}.szene summary{min-height:46px;display:flex;align-items:center;font-weight:800;cursor:pointer}#inhalt .szene p{margin:0 0 9px;font-size:16px}#inhalt .regie{color:#4b5670;font-size:15px}
+.naechst{background:var(--gold)}
+#talk-wahl button{min-height:50px;border-radius:15px;background:#fff;font-weight:700;font-size:17px;padding:8px 14px;box-shadow:inset 0 0 0 2px #1d2f4f26}
+#talk-wahl .fertig{background:var(--navy);color:#fff}
+.zeile small{display:block;font-size:14px;color:#4b5670}.zeile .knopf{min-width:112px}
+.herzen{display:block;color:var(--rot);font-size:17px;margin-top:4px}
+</style>
+<section id="talk" aria-live="polite"><img id="talk-bild" alt=""><h2 id="talk-name"></h2><p id="talk-text"></p><div id="talk-wahl"></div></section>
+<section id="blatt"><header><h2 id="titel"></h2><button id="zu">Zu</button></header><div id="inhalt"></div></section>
+<section id="karte" aria-live="polite"><p id="frage"></p><div id="wahl"></div></section>
+<section id="fund" aria-live="polite"><img id="fund-bild" alt=""><h2 id="fund-titel"></h2><p id="fund-text"></p><button class="knopf" id="fund-ok">Weiter</button></section>
+</main>
+
+<noscript>Für das Spiel muss JavaScript an sein.</noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(!window.THREE)document.getElementById("spruch").textContent="Das Spiel konnte nicht geladen werden. Prüf dein Internet und lade die Seite neu.",document.getElementById("spruch").classList.add("da")</script>
+<script>
+{
+const $=id=>document.getElementById(id), T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z);
+const komma=(n,s)=>n.toLocaleString('de-DE',{maximumFractionDigits:s});
+const euro=n=>(n>=1e9?komma(n/1e9,2)+' Mrd.':n>=1e6?komma(n/1e6,2)+' Mio.':Math.round(n).toLocaleString('de-DE'))+' €';
+const zufall=a=>a[Math.floor(Math.random()*a.length)];
+const el=(tag,kl,text)=>{const e=document.createElement(tag);if(kl)e.className=kl;if(text!=null)e.textContent=text;return e};
+
+/* ---------- Spielstand (Fassung 2, übernimmt den alten Prototyp) ---------- */
+const KEY='papa-cafe-2';
+const neu=()=>({geld:300,laeden:[{}],laden:0,offen:false,buero:0,gaeste:0,zeit:0,zuletzt:Date.now(),deckel:0,ruf:1,xp:0,tueten:0,stamm:[],post:[],ziele:[],look:0,looks:[0],ereignis:0,perfekt:0,best:0,geuebt:0,ende:false});
+let S=neu();
+try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&Array.isArray(a.laeden)&&a.laeden.length)S=Object.assign(neu(),a);
+ else{const v=JSON.parse(localStorage.getItem('papa-cafe-1'));if(v&&Array.isArray(v.hat)&&v.offen){S.offen=true;S.geld=v.geld||300;S.gaeste=v.gaeste||0;v.hat.forEach(i=>S.laeden[0][i]=1)}}}catch(e){}
+const sichern=()=>{S.zuletzt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lv=(id,k=S.laden)=>(S.laeden[k]||{})[id]||0, hat=id=>lv(id)>0;
+const summe=k=>Object.values(S.laeden[k]||{}).reduce((a,b)=>a+b,0);
+
+/* ---------- Ton ---------- */
+let AC=null,ton=true;
+const klang=(f,d=.12,typ='sine',v=.14,bis)=>{if(!ton)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=typ;o.frequency.setValueAtTime(f,t);if(bis)o.frequency.exponentialRampToValueAtTime(bis,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const plopp=()=>klang(260,.13,'sine',.25,900), kling=()=>{klang(1250,.1,'triangle',.06);setTimeout(()=>klang(1700,.16,'triangle',.06),60)};
+$('ton').onclick=()=>{ton=!ton;$('ton').textContent=ton?'Ton an':'Ton aus';$('ton').setAttribute('aria-pressed',ton)};
+
+/* ---------- Bausteine ---------- */
+const farbe=c=>new T.Color(c).convertSRGBToLinear(), mats={};
+const M=(c,r=.75)=>mats[c+r]||(mats[c+r]=new T.MeshStandardMaterial({color:farbe(c),roughness:r}));
+const geos={}, G=(k,f)=>geos[k]||(geos[k]=f());
+const kugel=(r,c,x=0,y=0,z=0,s)=>{const m=new T.Mesh(r>.2?G('k',()=>new T.SphereGeometry(1,28,20)):r>.07?G('k2',()=>new T.SphereGeometry(1,16,12)):G('k3',()=>new T.SphereGeometry(1,10,8)),M(c));m.scale.set(r*(s?s[0]:1),r*(s?s[1]:1),r*(s?s[2]:1));m.position.set(x,y,z);m.castShadow=r>.06;return m};
+const rohr=(r1,r2,h,c,x=0,y=0,z=0)=>{const m=new T.Mesh(G('r'+r1+'_'+r2+'_'+h,()=>new T.CylinderGeometry(r1,r2,h,Math.max(r1,r2)>.35?44:Math.max(r1,r2)>.06?20:10)),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+/* Kiste mit runden Kanten */
+const kiste=(w,h,d,c,x=0,y=0,z=0,r=.05)=>{r=Math.min(r,w/2.1,h/2.1,d/2.1);
+ const m=new T.Mesh(G('b'+[w,h,d,r],()=>{const a=w/2-r,b=h/2-r,s=new T.Shape();s.moveTo(-a,-b-r);s.lineTo(a,-b-r);s.absarc(a,-b,r,-Math.PI/2,0);s.lineTo(a+r,b);s.absarc(a,b,r,0,Math.PI/2);s.lineTo(-a,b+r);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.lineTo(-a-r,-b);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);
+  const g=new T.ExtrudeGeometry(s,{depth:Math.max(.001,d-r),bevelEnabled:true,bevelSize:r*.35,bevelOffset:-r*.35,bevelThickness:r/2,bevelSegments:2,curveSegments:4});g.translate(0,0,-(d-r)/2);return g}),M(c));
+ m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+const gruppe=(...k)=>{const g=new T.Group();k.flat().forEach(m=>g.add(m));return g};
+const bild=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+
+const tasse=(x,y,z)=>gruppe(rohr(.07,.05,.09,'#ffffff',x,y+.045,z),rohr(.058,.058,.012,'#8a5530',x,y+.088,z));
+/* ---------- Backen: viele kleine Teile werden zu einem Netz mit Eckfarben (spart Handy-Leistung) ---------- */
+['#8fc4d6','#ffe6ae'].forEach(c=>M(c).userData.leucht=true);
+const netzM=new T.MeshStandardMaterial({vertexColors:true,roughness:.72}),glanzM=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.12});
+const GLANZ=new Set(['#dfe3e6','#ffc145','#eba92c','#c9743a','#d98a4c','#ffffff'].map(c=>M(c)));
+function backen(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),topf=new Map(),rest=[];
+ g.traverse(m=>{if(!m.isMesh)return;const a=m.material;if(!a.isMeshStandardMaterial||a.map||a.side!==T.FrontSide||a.vertexColors){rest.push([m,inv.clone().multiply(m.matrixWorld)]);return}const k=a.userData.leucht?a:GLANZ.has(a)?glanzM:netzM;if(!topf.has(k))topf.set(k,[]);topf.get(k).push([m,inv.clone().multiply(m.matrixWorld)])});
+ while(g.children.length)g.remove(g.children[0]);
+ topf.forEach((l,mat)=>{let n=0,ni=0;l.forEach(([m])=>{const p=m.geometry.attributes.position.count;n+=p;ni+=m.geometry.index?m.geometry.index.count:p});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),I=new Uint32Array(ni);let o=0,oi=0,schatten=false;const v=new T.Vector3(),nm=new T.Matrix3();
+  l.forEach(([m,w])=>{const q=m.geometry.attributes.position,r=m.geometry.attributes.normal,x=m.geometry.index,c=m.material.color,dreh=w.determinant()<0;nm.getNormalMatrix(w);schatten=schatten||m.castShadow;
+   for(let i=0;i<q.count;i++){const j=(o+i)*3;v.fromBufferAttribute(q,i).applyMatrix4(w);P[j]=v.x;P[j+1]=v.y;P[j+2]=v.z;v.fromBufferAttribute(r,i).applyMatrix3(nm).normalize();N[j]=v.x;N[j+1]=v.y;N[j+2]=v.z;C[j]=c.r;C[j+1]=c.g;C[j+2]=c.b}
+   const cnt=x?x.count:q.count;for(let i=0;i<cnt;i++)I[oi+i]=o+(x?x.getX(i):i);if(dreh)for(let i=0;i<cnt;i+=3){const t=I[oi+i];I[oi+i]=I[oi+i+1];I[oi+i+1]=t}o+=q.count;oi+=cnt});
+  const b=new T.BufferGeometry();b.setAttribute('position',new T.BufferAttribute(P,3));b.setAttribute('normal',new T.BufferAttribute(N,3));b.setAttribute('color',new T.BufferAttribute(C,3));b.setIndex(new T.BufferAttribute(I,1));b.userData.eigen=true;
+  const m=new T.Mesh(b,mat);m.castShadow=schatten;m.receiveShadow=true;g.add(m)});
+ rest.forEach(([m,w])=>{w.decompose(m.position,m.quaternion,m.scale);g.add(m)});return g}
+const entsorgen=o=>o.traverse(m=>{if(m.isMesh&&m.geometry.userData.eigen)m.geometry.dispose()});
+
+/* ---------- Figuren mit Gelenken (Blick nach +z) ---------- */
+const bogen=G('mund',()=>new T.TorusGeometry(.075,.014,8,16,Math.PI));
+const glasrand=G('brille2',()=>{const rr=(s,w,h,r)=>{s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h)},s=new T.Shape(),l=new T.Path();rr(s,.1,.083,.03);rr(l,.078,.061,.022);s.holes.push(l);const g=new T.ExtrudeGeometry(s,{depth:.018,bevelEnabled:false});g.translate(0,0,-.009);return g});
+const huelle=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,M(c));m.position.set(x,y,z);m.castShadow=true;return m};
+const dunkler=(c,f=.8)=>'#'+new T.Color(c).multiplyScalar(f).getHexString();
+function person(o={}){
+ const g=new T.Group(),K=new T.Group(),ober=new T.Group();g.add(K);K.add(ober);ober.position.y=.56;
+ const haut=o.haut||'#f0bb94',haar=o.haar||'#6b3f22',ob=o.oben||'#d2362f',hose=o.hose||'#3d4351',schuh=o.schuh||'#f7f3ea',rand=dunkler(ob,.84),rot='#'+new T.Color(haut).lerp(new T.Color('#e8604c'),.32).getHexString();
+ const bein=x=>{const p=new T.Group(),s=new T.Group();p.position.set(x,.56,0);s.position.y=-.24;
+  p.add(backen(gruppe(rohr(.12,.105,.24,hose,0,-.12,0),kugel(.105,hose,0,-.24,0))));
+  s.add(backen(gruppe(rohr(.1,.088,.2,hose,0,-.1,0),rohr(.1,.1,.045,dunkler(hose,.82),0,-.19,0),kugel(.115,schuh,0,-.255,.05,[1,.62,1.5]),kiste(.2,.045,.32,'#ffffff',0,-.3,.05,.02),kiste(.1,.02,.09,dunkler(schuh,.8),0,-.195,.1,.008))));p.add(s);K.add(p);return[p,s]};
+ const[bl,sl]=bein(-.13),[br,sr]=bein(.13);
+ /* Rumpf, Maße relativ zur Hüfte */
+ const R0=new T.Group(),y0=.56;const rumpf=huelle(G('rumpf',()=>new T.LatheGeometry([[0,.47],[.2,.47],[.26,.52],[.285,.67],[.27,.86],[.22,1.02],[.13,1.12],[0,1.14]].map(p=>new T.Vector2(...p)),30)),ob,0,0,0);rumpf.scale.z=.82;
+ const saum=rohr(.262,.255,.055,rand,0,.52,0);saum.scale.z=.82;R0.add(rumpf,saum,rohr(.1,.12,.1,haut,0,1.13,0));
+ if(o.kapuze){const h=huelle(G('kap',()=>new T.TorusGeometry(.17,.065,10,24)),ob,0,1.1,-.03);h.rotation.x=Math.PI/2-.2;const t=kiste(.3,.15,.04,rand,0,.66,.215,.035);t.rotation.x=-.04;R0.add(h,t,kugel(.14,rand,0,1.04,-.17,[1.1,.85,.6]));for(const s of[-1,1])R0.add(rohr(.011,.011,.17,'#ffffff',s*.06,.96,.222),kugel(.017,'#ffffff',s*.06,.87,.232))}
+ else if(!o.schuerze){const kr=huelle(G('kragen',()=>new T.TorusGeometry(.125,.03,8,22)),rand,0,1.1,.005);kr.rotation.x=Math.PI/2;R0.add(kr);if(!o.trage)for(let i=0;i<3;i++)R0.add(kugel(.016,'#fff6e6',0,.98-i*.12,.2+i*.022))}
+ if(o.schuerze){R0.add(kiste(.36,.44,.03,'#fff6e6',0,.71,.225,.03),kiste(.2,.1,.02,'#d2362f',0,.64,.25,.02),kiste(.05,.34,.03,'#fff6e6',-.11,.98,.17,.01),kiste(.05,.34,.03,'#fff6e6',.11,.98,.17,.01))}
+ if(o.mantel)R0.add(rohr(.262,.33,.4,o.mantel,0,.4,0),kiste(.03,.34,.02,dunkler(o.mantel,.75),0,.42,.3,.005));
+ if(o.krawatte)R0.add(kiste(.2,.3,.03,'#ffffff',0,.97,.155,.02),kiste(.07,.3,.03,'#a8433c',0,.93,.195,.015));
+ if(o.trage){R0.add(kiste(.33,.31,.17,'#1d2f4f',0,.8,.25,.07),kiste(.06,.4,.05,'#1d2f4f',-.17,.95,.13,.02),kiste(.06,.4,.05,'#1d2f4f',.17,.95,.13,.02),kugel(.125,haut,0,1.02,.29),kugel(.135,'#ffc145',0,1.055,.27,[1,.82,1]),kugel(.04,'#fff6e6',0,1.19,.27),kugel(.014,'#241a16',-.045,1.0,.405),kugel(.014,'#241a16',.045,1.0,.405),kugel(.045,'#ffc145',-.2,.72,.3),kugel(.045,'#ffc145',.2,.72,.3))}
+ if(o.rucksack)R0.add(kiste(.36,.44,.2,o.rucksack,0,.82,-.29,.08),kiste(.26,.17,.08,dunkler(o.rucksack,.85),0,.72,-.4,.04),rohr(.045,.045,.16,'#ffffff',.22,.75,-.3),kiste(.05,.36,.04,dunkler(o.rucksack,.7),-.15,.94,.16,.01),kiste(.05,.36,.04,dunkler(o.rucksack,.7),.15,.94,.16,.01));
+ if(o.schal){const s=huelle(G('schal',()=>new T.TorusGeometry(.15,.062,10,22)),o.schal,0,1.135,.01);s.rotation.x=Math.PI/2;const e=kiste(.1,.3,.04,o.schal,.1,.98,.2,.02);e.rotation.z=.12;e.rotation.x=-.2;R0.add(s,e,kiste(.1,.04,.045,'#fff6e6',.115,.862,.226,.01))}
+ R0.children.forEach(m=>m.position.y-=y0);ober.add(backen(R0));
+ /* Arme */
+ const arm=s=>{const p=new T.Group(),u=new T.Group(),h=new T.Group();p.position.set(s*.25,1.02-y0,0);u.position.y=-.21;h.position.y=-.21;
+  p.add(backen(gruppe(kugel(.09,ob),rohr(.085,.074,.21,ob,0,-.105,0),kugel(.074,ob,0,-.21,0))));u.add(backen(gruppe(rohr(.073,.068,.17,ob,0,-.085,0),rohr(.075,.075,.04,rand,0,-.17,0),kugel(.076,haut,0,-.235,0,[1,1.05,.9]),kugel(.03,haut,-s*.06,-.215,.035,[.8,1.4,.8]))));p.add(u);u.add(h);ober.add(p);return[p,u,h]};
+ const[al,ul]=arm(-1),[ar,ur,hand]=arm(1);const becher=backen(tasse(0,-.06,.05));becher.visible=false;hand.add(becher);const handy=kiste(.09,.17,.025,'#2a2d33',-.02,-.05,.05,.02);handy.visible=false;hand.add(handy);
+ /* Kopf */
+ const k=new T.Group(),H=new T.Group();k.position.y=1.38-y0;ober.add(k);
+ H.add(kugel(.275,haut,0,0,0,[1,1.05,.96]));for(const s of[-1,1])H.add(kugel(.06,haut,s*.272,-.02,0,[.7,1.15,1]),kugel(.032,rot,s*.297,-.02,.012,[.5,1.1,1]),kugel(.05,rot,s*.165,-.065,.2,[1,.62,.45]));H.add(kugel(.044,rot,0,-.028,.268,[1,.95,.9]));
+ const kapG=G('haar',()=>new T.SphereGeometry(.295,28,16,0,Math.PI*2,0,Math.PI*.52));
+ if(o.muetze){const m=huelle(kapG,o.muetze,0,.06,-.01);m.rotation.x=-.22;m.scale.setScalar(1.035);const b=huelle(G('bund',()=>new T.TorusGeometry(.288,.036,10,30)),dunkler(o.muetze,.85),0,.075,-.012);b.rotation.x=Math.PI/2-.22;b.scale.z=1.5;H.add(m,b,kugel(.075,'#fff6e6',0,.385,-.085))}
+ else{const c=huelle(kapG,haar,0,.035,-.025);c.rotation.x=-.42;H.add(c);if(o.tolle!==false){H.add(kugel(.12,haar,-.11,.255,.13,[1.1,.8,1]),kugel(.135,haar,.02,.292,.135,[1.15,.85,1]),kugel(.1,haar,.145,.255,.11,[1,.8,1]),kugel(.09,haar,-.03,.33,.02,[1.4,.7,1.2]));for(let i=0;i<4;i++){const t=kugel(.045,dunkler(haar,1.18),-.1+i*.07,.318+(i%2)*.014,.175-i*.012,[.42,.42,1.7]);t.rotation.x=.5;H.add(t)}}for(const s of[-1,1])H.add(kiste(.045,.13,.09,haar,s*.262,.02,.055,.02))}
+ if(o.dutt)H.add(kugel(.13,haar,0,.33,-.13),kugel(.2,haar,0,.12,-.14,[1.25,1,.9]),kugel(.02,'#ffc145',-.3,-.09,.02),kugel(.02,'#ffc145',.3,-.09,.02));
+ if(o.zopf){H.add(kugel(.17,haar,-.12,.2,.12,[1.15,.6,.95]),kugel(.17,haar,.13,.2,.11,[1.1,.6,.95]),kugel(.2,haar,0,.02,-.15,[1.3,1.25,.8]));for(const s of o.kind?[-1,1]:[0])H.add(kugel(.05,'#d2362f',s*.25,.06,-.2),kugel(.1,haar,s*.29,-.08,-.22,[.85,1.35,.85]),kugel(.075,haar,s*.31,-.24,-.21,[.8,1.4,.8]))}
+ if(o.bart){const b=huelle(G('bart',()=>new T.SphereGeometry(.287,28,14,0,Math.PI*2,Math.PI*.63,Math.PI*.37)),haar,0,0,0);b.scale.set(1.01,1.06,.99);H.add(b,kugel(.05,haar,-.047,-.082,.252,[1.3,.5,.5]),kugel(.05,haar,.047,-.082,.252,[1.3,.5,.5]))}
+ const mund=huelle(bogen,o.bart?'#fffaf2':'#a34a3c',0,-.115,o.bart?.256:.243);mund.rotation.z=Math.PI;mund.scale.set(.85,.75,1);H.add(mund);
+ if(o.brille){for(const s of[-1,1]){const r=huelle(glasrand,'#17181c',s*.108,.035,.283);r.rotation.y=s*.16;H.add(r);const b=kiste(.012,.02,.24,'#17181c',s*.225,.05,.16,.004);b.rotation.y=s*.28;H.add(b)}H.add(kiste(.04,.018,.016,'#17181c',0,.05,.293,.005))}
+ k.add(backen(H));
+ const augen=new T.Group(),E=new T.Group();augen.position.set(0,.035,0);for(const s of[-1,1])E.add(kugel(.035,'#241a16',s*.1,0,.243,[1,1.28,.6]),kugel(.012,'#ffffff',s*.1+.012,.02,.264),kugel(.006,'#ffffff',s*.1-.012,-.014,.264));augen.add(backen(E));
+ const brauen=new T.Group(),B=new T.Group();for(const s of[-1,1]){const b=kiste(.1,.024,.024,haar==='#eeeae2'?'#d9d4ca':haar,s*.105,.138,.237,.01);b.rotation.set(0,s*.3,-s*.12);b.castShadow=false;B.add(b)}brauen.add(backen(B));k.add(augen,brauen);
+ if(o.kind){k.scale.setScalar(1.3);k.position.y=1.44-y0;g.scale.setScalar(.52)}
+ g.userData={K,ober,k,augen,brauen,becher,handy,al,ar,ul,ur,bl,br,sl,sr,ph:Math.random()*9,blinz:Math.random()*4,pose:'steh',tempo:o.kind?1.55:1,J:null,schritt:0};figur(g,0,g.userData.ph,true);return g}
+/* Posen: Zielwinkel je Gelenk, das Einschwingen übernimmt figur() */
+const S1=Math.sin,CO=Math.cos,puls=(t,d,a,b)=>{const x=((t%d)+d)%d;return x<a||x>b?0:S1((x-a)/(b-a)*Math.PI)};
+const POSEN={
+ steh:(t)=>({A1:.05+.03*S1(t*1.3),A2:.05-.03*S1(t*1.3),E1:-.28,E2:-.28,OX:.015*S1(t*1.7),OZ:.028*S1(t*.55),KY:.45*S1(t*.41)*S1(t*.93),KX:.05*S1(t*.7),L1:.02,L2:-.02,N1:.05,N2:.05}),
+ geh:(t,w)=>({L1:-.52*S1(w),L2:.52*S1(w),N1:.12+.85*Math.max(0,CO(w)),N2:.12+.85*Math.max(0,-CO(w)),A1:.5*S1(w),A2:-.5*S1(w),E1:-.5-.18*S1(w),E2:-.5+.18*S1(w),Y:.034*Math.abs(CO(w))-.012,OY:.11*S1(w),KY:-.07*S1(w)+.12*S1(t*.5),OZ:.03*CO(w),OX:.05,KX:-.03}),
+ traeg:(t,w)=>({...POSEN.geh(t,w),A2:-.62,E2:-.95,Z2:-.12,KX:.08}),
+ warte:(t)=>{const g=puls(t,7,1,2.6);return{...POSEN.steh(t),A2:-.85*g+.05,E2:-.28-.75*g,Z2:.1*g,KY:.12*S1(t*.8),KX:.06*g*S1(t*5)}},
+ sitz:(t)=>{const d=puls(t,8.5,2,4.6),w=puls(t,13,8,10);return{L1:-1.5,L2:-1.42,N1:1.42,N2:1.32+.12*S1(t*1.1),A1:-.62,E1:-.85,A2:-.62-.42*d,E2:-.85-1.2*d,Z1:.12,Z2:-.12-.3*d,OX:.07-.09*d+.012*S1(t*1.6),KX:.08-.24*d,KY:.38*w*S1(t*.9)+.08*S1(t*.5),trink:d}},
+ rede:(t)=>{const g=.5+.5*S1(t*1.9);return{...POSEN.sitz(0),trink:0,A2:-.75-.45*g,E2:-1.05+.35*S1(t*2.7),Z2:.22+.2*g,A1:-.62-.12*S1(t*1.3),KX:.05*S1(t*3.1),KY:.35+.08*S1(t*1.2),KZ:.07*S1(t*1.5),OX:.06,BR:.6+.4*S1(t*1.9)}},
+ zapf:(t,w,p)=>{const greif=p<.2?S1(p/.2*Math.PI):0,z=p>.18&&p<.78?1:0,gib=p>.8?S1((p-.8)/.2*Math.PI/2):0;return{A1:-.75-.25*z,E1:-.75-.2*z,Z1:.1,A2:-.75-.5*greif-.25*z*S1(t*2.2)-.75*gib,E2:-.95-.35*z+.6*gib,Z2:.35*z,OY:.42*z-.1*gib,OX:.06+.12*gib+.05*greif,KX:.2*z-.05*gib,KY:.18*z,OZ:.02*S1(t*2),L1:.02,L2:-.02,N1:.05,N2:.05,tasse:p>.2}},
+ theke:(t)=>{const w=S1(t*1.5);return{...POSEN.steh(t),A2:-.8,E2:-.75,Z2:.18*w,OY:.09*w,OX:.09,A1:-.35,E1:-.6}},
+ huepf:(t)=>{const j=Math.abs(S1(t*2.6));return{Y:.3*j,Z1:-1.5-.8*j,Z2:1.5+.8*j,E1:-.3,E2:-.3,L1:-.35*(1-j),L2:-.35*(1-j),N1:.6*(1-j),N2:.6*(1-j),KX:-.12*j,BR:1}},
+ spiel:(t)=>({Y:-.43,L1:-1.48,L2:-1.38,N1:.12,N2:.2,A1:-.75+.25*S1(t*1.9),A2:-.75+.25*S1(t*1.9+1.6),E1:-.55,E2:-.55,KX:.3+.05*S1(t*1.2),KY:.35*S1(t*.7),OX:.12}),
+ erzaehl:(t)=>{const g=.5+.5*S1(t*1.7);return{...POSEN.steh(t),A1:-.35-.3*g,E1:-1-.3*S1(t*2.3),Z1:-.1,A2:-.55-.35*S1(t*1.7+1),E2:-1.05+.3*S1(t*2.6),Z2:.15,KX:.06*S1(t*2.8),KZ:.05*S1(t*1.3),KY:.1*S1(t*.9),OX:.05,BR:.4+.4*S1(t*1.7)}},
+ telefon:(t)=>({...POSEN.steh(t),A2:-.95,E2:-2.05,Z2:.35,KZ:.1,KX:.07+.05*S1(t*1.1),KY:.2*S1(t*.5),A1:-.15}),
+ winkt:(t)=>({...POSEN.steh(t),Z2:2.35+.28*S1(t*6.5),E2:-.35,KZ:.09,KY:.1,BR:1}),
+ tanz:(t)=>({Y:.09*Math.abs(S1(t*4)),Z1:-1.5-.7*S1(t*4),Z2:1.5-.7*S1(t*4),E1:-.5,E2:-.5,OZ:.14*S1(t*4),KZ:-.12*S1(t*4),OY:.2*S1(t*2),L1:-.25*Math.max(0,S1(t*4)),L2:-.25*Math.max(0,-S1(t*4)),N1:.5*Math.max(0,S1(t*4)),N2:.5*Math.max(0,-S1(t*4)),BR:1}),
+ rad:(t)=>{const w=t*4.6;return{L1:-1.05+.38*S1(w),L2:-1.05-.38*S1(w),N1:1.1+.4*CO(w),N2:1.1-.4*CO(w),A1:-1.15,A2:-1.15,E1:-.2,E2:-.2,OX:.14,KY:.12*S1(t*.6)}}
+};
+const GELENKE=['A1','A2','Z1','Z2','E1','E2','L1','L2','N1','N2','KX','KY','KZ','OX','OY','OZ','Y','BR'];
+function figur(o,dt,t,sofort){const u=o.userData,z=POSEN[u.pose](t+u.ph,u.schritt,u.p||0),J=u.J||(u.J={}),q=sofort?1:1-Math.exp(-dt*(u.pose==='geh'||u.pose==='traeg'?16:7));
+ for(const n of GELENKE)J[n]=(J[n]||0)+((z[n]||0)-(J[n]||0))*q;
+ u.al.rotation.set(J.A1,0,-.17+J.Z1);u.ar.rotation.set(J.A2,0,.17+J.Z2);u.ul.rotation.x=J.E1;u.ur.rotation.x=J.E2;u.bl.rotation.x=J.L1;u.br.rotation.x=J.L2;u.sl.rotation.x=J.N1;u.sr.rotation.x=J.N2;u.k.rotation.set(J.KX,J.KY,J.KZ);u.ober.rotation.set(J.OX,J.OY,J.OZ);u.K.position.y=J.Y;u.brauen.position.y=J.BR*.022;
+ u.blinz-=dt;if(u.blinz<0)u.blinz=2+Math.random()*4;u.augen.scale.y=u.blinz<.13?.12:1;
+ const b=u.pose==='sitz'?(z.trink||0)>.12:u.pose==='traeg'||!!z.tasse;u.becher.visible=b;if(b)u.becher.rotation.x=-(J.A2+J.E2+J.OX);u.handy.visible=u.pose==='telefon';if(u.tischTasse)u.tischTasse.visible=!b}
+const gehen=(g,t,an)=>{const u=g.userData;u.pose=an?(u.traegt?'traeg':'geh'):u.ruhe||'steh'};
+const haltung=(g,p)=>{g.userData.pose=p};
+const JUPP={bart:1,brille:1,kapuze:1}, KALLE={haar:'#d9d4ca',oben:'#1d2f4f',muetze:'#d2362f',bart:1,schuerze:1};
+const papaLook=()=>({haut:zufall(['#f0bb94','#e0a277','#a86f47','#7a4d31','#f5c9a8']),haar:zufall(['#2b211c','#6b3f22','#b97a3c','#d8b069','#8d8a86']),oben:zufall(['#2f7f86','#e08a3c','#5b7f4f','#4a5f8f','#c9574e','#e9dcc3','#7d5a86']),hose:zufall(['#3d4351','#6d5a45','#2d3b57']),bart:Math.random()<.6,brille:Math.random()<.3,kapuze:Math.random()<.4,muetze:Math.random()<.25?zufall(['#2f7f86','#e08a3c','#1d2f4f']):0,tolle:Math.random()<.7});
+const kindLook=p=>({haut:p.haut,haar:p.haar,oben:zufall(['#ffc145','#e5726a','#59a9ae','#8fb56a','#f2a65a']),hose:zufall(['#4a5f8f','#6d5a45']),kind:1,tolle:Math.random()<.6});
+
+/* ---------- Möbel ---------- */
+const pflanze=(x,z,s=1)=>{const g=gruppe(rohr(.2,.15,.32,'#d2362f',0,.16,0));for(let i=0;i<9;i++){const b=kugel(.13,i%2?'#4f8a4c':'#66a35a',0,0,0,[.5,2.1,.28]);const w=i*2.4;b.position.set(Math.cos(w)*.15,.6+(i%3)*.13,Math.sin(w)*.15);b.rotation.set(Math.sin(w)*.5,-w,-Math.cos(w)*.5);g.add(b)}g.position.set(x,0,z);g.scale.setScalar(s);return g};
+const stuhl=(x,z,c)=>gruppe(kiste(.46,.07,.46,c,x,.44,z,.03),kiste(.06,.5,.44,c,x-.22,.72,z,.03),[-1,1].flatMap(a=>[-1,1].map(b=>rohr(.022,.022,.42,'#8b5e3b',x+a*.17,.21,z+b*.17))));
+const tisch=(c='#d2362f')=>gruppe(rohr(.56,.56,.06,'#e9c48f',0,.72,0),rohr(.05,.05,.68,'#5a4334',0,.36,0),rohr(.26,.3,.05,'#5a4334',0,.03,0),stuhl(-.75,0,c),rohr(.05,.05,.12,'#5f8f58',.12,.81,-.2));
+const siebtraeger=()=>gruppe(kiste(.5,.42,.72,'#d2362f',0,.33,0,.07),kiste(.52,.08,.76,'#dfe3e6',0,.06,0,.03),kiste(.4,.05,.6,'#dfe3e6',0,.57,0,.02),rohr(.045,.045,.16,'#2a2d33',.27,.28,-.16),rohr(.045,.045,.16,'#2a2d33',.27,.28,.16),tasse(-.05,.6,-.15),tasse(-.05,.6,.12));
+const kakao=()=>gruppe(rohr(.2,.24,.12,'#2a2d33',0,.06,0),rohr(.19,.19,.42,'#6b3f22',0,.33,0),rohr(.21,.21,.06,'#ffc145',0,.57,0),kugel(.06,'#ffc145',0,.63,0),rohr(.03,.03,.14,'#dfe3e6',.2,.2,0));
+const theke=()=>{const g=gruppe(kiste(.8,.92,3.1,'#1d2f4f',0,.46,0,.04),kiste(.98,.09,3.3,'#e3b77e',0,.97,0,.04));for(let i=0;i<9;i++)g.add(kiste(.04,.72,.2,i%2?'#fff6e6':'#d2362f',.42,.47,-1.36+i*.34,.02));
+ g.add(gruppe(rohr(.13,.13,.2,'#f7f3ea',0,1.1,1.25)),rohr(.26,.26,.03,'#ffffff',.1,1.03,.55),kugel(.1,'#c98945',.05,1.09,.5,[1,.7,1]),kugel(.1,'#c98945',.17,1.09,.62,[1,.7,1]),kugel(.1,'#c98945',.02,1.09,.66,[1,.7,1]));return g};
+const teppich=()=>{const g=gruppe(rohr(1.2,1.2,.04,'#59a9ae',0,.02,0),rohr(.85,.85,.045,'#fff6e6',0,.025,0),rohr(.5,.5,.05,'#ffc145',0,.03,0));
+ [['#d2362f',-.75,.5],['#ffc145',-.5,.72],['#1d2f4f',-.62,.6]].forEach(([c,x,z],i)=>{const k=kiste(.22,.22,.22,c,x,i==2?.38:.16,z,.03);k.rotation.y=i;g.add(k)});g.add(kugel(.17,'#d2362f',.75,.21,-.35),kugel(.172,'#fff6e6',.75,.21,-.35,[1.01,.3,1.01]));return g};
+const rutsche=()=>{const g=new T.Group();for(const s of[-1,1])g.add(kiste(.07,1.35,.07,'#1d2f4f',-.45,.67,s*.3,.02),kiste(.07,1.35,.07,'#1d2f4f',.0,.67,s*.3,.02));g.add(kiste(.6,.07,.68,'#ffc145',-.22,.95,0,.02));for(let i=0;i<3;i++)g.add(kiste(.05,.05,.6,'#fff6e6',-.5,.25+i*.25,0,.02));
+ const b=gruppe(kiste(1.55,.05,.5,'#d2362f',0,0,0,.02),kiste(1.55,.17,.05,'#b32a24',0,.07,.26,.02),kiste(1.55,.17,.05,'#b32a24',0,.07,-.26,.02));b.position.set(.68,.52,0);b.rotation.z=-.6;g.add(b);return g};
+const wickel=()=>gruppe(kiste(.7,.85,1.05,'#fff6e6',0,.42,0,.05),kiste(.72,.05,1.1,'#e3b77e',0,.87,0,.02),kiste(.55,.1,.9,'#59a9ae',0,.94,0,.05),kiste(.02,.28,.85,'#e9c48f',.36,.62,0,.01),kiste(.02,.28,.85,'#e9c48f',.36,.25,0,.01),kiste(.2,.13,.3,'#ffffff',-.18,1.03,.32,.03));
+const kartons=()=>gruppe(kiste(.8,.6,.7,'#c89a63',0,.3,0,.02),kiste(.82,.02,.12,'#e8d3ab',0,.605,0,.005),kiste(.55,.45,.55,'#b98a55',.1,.84,0,.02));
+
+/* ---------- Szene ---------- */
+const canvas=$('welt'),R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.86;
+const szene=new T.Scene();szene.background=farbe('#c3d3d6');
+const kam=new T.PerspectiveCamera(28,1,.1,120);
+szene.add(new T.HemisphereLight(0xfff8ee,0xb39a80,.78));
+const sonne=new T.DirectionalLight(0xfff0d8,.95);sonne.position.set(3.5,9,5.5);sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);Object.assign(sonne.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:22});sonne.shadow.bias=-.0006;sonne.shadow.normalBias=.03;szene.add(sonne);
+
+/* Boden */
+const parkett=bild(1024,1024,(c,w)=>{const t=['#d99a55','#cf8d48','#e2a865','#c98440','#dba05d'];const h=w/16;for(let r=0;r<16;r++){let x=-((r*137)%200);while(x<w){const l=170+((r*53+x*7)%90);c.fillStyle=t[Math.abs(Math.floor(r*3+x))%5];c.fillRect(x,r*h,l,h);c.strokeStyle='#8f592c55';c.lineWidth=2;c.strokeRect(x,r*h,l,h);c.strokeStyle='#8f592c22';for(let i=1;i<4;i++){c.beginPath();c.moveTo(x+8,r*h+i*h/4);c.lineTo(x+l-14,r*h+i*h/4+3);c.stroke()}x+=l}}});
+const boden=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({map:parkett,roughness:.62}));boden.rotation.x=-Math.PI/2;boden.receiveShadow=true;szene.add(boden);
+szene.add(kiste(8.3,.3,8.3,'#8b5e3b',0,-.17,0,.03));
+const pflaster=bild(512,512,(c,w)=>{c.fillStyle='#aebabb';c.fillRect(0,0,w,w);for(let y=0;y<8;y++)for(let x=-1;x<4;x++){c.fillStyle=['#b9c5c5','#b2bfc0','#c0cac9'][(x+y*2+9)%3];c.fillRect(x*128+(y%2)*64+2,y*64+2,124,60)}});pflaster.wrapS=pflaster.wrapT=T.RepeatWrapping;pflaster.repeat.set(16,16);
+const strasse=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({map:pflaster,roughness:.95}));strasse.rotation.x=-Math.PI/2;strasse.position.y=-.3;strasse.receiveShadow=true;szene.add(strasse);
+
+const pflanzen=[[5.1,-.4],[5.1,3]].map(([x,z])=>{const p=pflanze(0,0,1);for(let i=0;i<7;i++){const w=i*.9,b=kugel(.11,i%2?'#76b064':'#5f9450',Math.cos(w)*.1,.95+(i%3)*.09,Math.sin(w)*.1,[.4,2,.25]);b.rotation.set(Math.sin(w)*.35,-w,-Math.cos(w)*.35);p.add(b)}backen(p);p.scale.setScalar(1.3);p.position.set(x,-.29,z);return p});
+/* Wände: links glatt, rechts Fenster mit Blick über den Rhein */
+const wandGrau=bild(64,64,c=>{c.fillStyle='#b3aaa1';c.fillRect(0,0,64,64)});
+const wandM=new T.MeshStandardMaterial({map:wandGrau,roughness:.95});
+const wand=new T.Mesh(new T.PlaneGeometry(8,4),wandM);wand.rotation.y=Math.PI/2;wand.position.set(-4,2,0);wand.receiveShadow=true;szene.add(wand);
+szene.add(kiste(.2,4.1,8.3,'#e8e0d2',-4.12,2,0,.02),kiste(8.3,4.1,.2,'#e8e0d2',0,2,-4.22,.02),kiste(.06,.16,8,'#f6efe2',-3.97,.08,0,.02),kiste(8,.45,.1,'#b3aaa1',0,.22,-3.99,.02));
+const blick=bild(2048,960,(c,w,h)=>{let g=c.createLinearGradient(0,0,0,h*.66);g.addColorStop(0,'#7cc3e6');g.addColorStop(.65,'#cfe9ee');g.addColorStop(1,'#ffe2b8');c.fillStyle=g;c.fillRect(0,0,w,h);
+
+ const u=h*.66;const hs=['#8fb1bd','#9dbcc4','#86a7b6'];for(let x=0,i=0;x<w;i++){const b=56+(i*37)%60,z=60+(i*71)%95;c.fillStyle=hs[i%3];c.fillRect(x,u-z,b,z);c.fillStyle='#e9f4f266';for(let a=10;a<b-14;a+=20)for(let e=14;e<z-12;e+=24)c.fillRect(x+a,u-z+e,9,12);x+=b}
+ /* Dom */
+ c.fillStyle='#4c6277';const turm=x=>{c.fillRect(x-38,u-300,76,300);c.beginPath();c.moveTo(x-40,u-296);c.lineTo(x,u-530);c.lineTo(x+40,u-296);c.fill();for(const s of[-34,34]){c.beginPath();c.moveTo(x+s-10,u-290);c.lineTo(x+s,u-370);c.lineTo(x+s+10,u-290);c.fill()}c.fillStyle='#6d859a';c.fillRect(x-20,u-270,12,110);c.fillRect(x+8,u-270,12,110);c.fillStyle='#4c6277'};turm(760);turm(858);
+ c.fillRect(850,u-190,330,190);c.beginPath();c.moveTo(870,u-186);c.lineTo(900,u-250);c.lineTo(1160,u-250);c.lineTo(1190,u-186);c.fill();c.beginPath();c.moveTo(1040,u-245);c.lineTo(1054,u-350);c.lineTo(1068,u-245);c.fill();c.fillStyle='#6d859a';for(let x=900;x<1170;x+=36)c.fillRect(x,u-165,13,100);
+ /* Groß St. Martin */
+ c.fillStyle='#5d7689';c.fillRect(1500,u-210,84,210);c.beginPath();c.moveTo(1494,u-208);c.lineTo(1542,u-330);c.lineTo(1590,u-208);c.fill();for(const x of[1494,1590]){c.fillRect(x-9,u-225,18,100);c.beginPath();c.moveTo(x-11,u-223);c.lineTo(x,u-275);c.lineTo(x+11,u-223);c.fill()}
+ g=c.createLinearGradient(0,u,0,h);g.addColorStop(0,'#7fbccb');g.addColorStop(1,'#4d97ad');c.fillStyle=g;c.fillRect(0,u,w,h-u);c.fillStyle='#ffffff44';for(let i=0;i<60;i++)c.fillRect((i*173)%w,u+14+(i*47)%(h-u-20),50+(i*13)%70,4);
+ /* Brücke */
+ c.strokeStyle='#4d7a66';for(let i=0;i<3;i++){const x=40+i*215;c.lineWidth=13;c.beginPath();c.moveTo(x,u-14);c.quadraticCurveTo(x+107,u-190,x+215,u-14);c.stroke();c.lineWidth=5;for(let a=1;a<8;a++){const q=a/8;c.beginPath();c.moveTo(x+215*q,u-14);c.lineTo(x+215*q,u-14-352*q*(1-q));c.stroke()}}c.fillStyle='#4d7a66';c.fillRect(0,u-22,700,17);c.fillStyle='#5d6d72';for(let i=0;i<4;i++)c.fillRect(30+i*215,u-8,24,44);
+
+});
+const glas=new T.Mesh(new T.PlaneGeometry(8,3.6),new T.MeshBasicMaterial({map:blick}));glas.position.set(0,2.25,-4.08);szene.add(glas);
+for(let x=-4;x<=4;x+=2)szene.add(kiste(.12,3.6,.14,'#6e7f8c',x,2.2,-4,.02));szene.add(kiste(8,.1,.14,'#6e7f8c',0,3.05,-4,.02),kiste(8,.14,.2,'#6e7f8c',0,.5,-3.96,.02),kiste(8.2,.16,.2,'#6e7f8c',0,4.02,-4,.02));
+szene.add(kiste(1.1,.03,1.5,'#d2362f',3.3,.015,1.3,.01),...pflanzen);
+
+/* ---------- Kleine 3D-Bilder für die Karten ---------- */
+const fotos={};
+const MOTIVE={
+ buero:()=>gruppe(kiste(1.7,.08,.9,'#c9c5bd',0,.75,0,.02),kiste(.1,.75,.8,'#8d8a86',-.7,.37,0,.02),kiste(.1,.75,.8,'#8d8a86',.7,.37,0,.02),kiste(.8,.5,.06,'#2a2d33',0,1.2,-.1,.03),rohr(.04,.04,.2,'#2a2d33',0,.88,-.1),kiste(.4,.5,.4,'#ffffff',.55,1.04,.1,.01)),
+ cafe:()=>{const t=theke();t.rotation.y=-Math.PI/2;t.scale.setScalar(.62);const m=siebtraeger();m.scale.setScalar(.75);m.position.set(-.4,.62,0);m.rotation.y=-Math.PI/2;return gruppe(t,m)},
+ windeln:()=>gruppe(kiste(1,.8,.5,'#59a9ae',0,.4,0,.1),kiste(.6,.4,.05,'#fff6e6',0,.42,.26,.04),kiste(.5,.18,.4,'#ffffff',0,.9,0,.07),kiste(.46,.16,.36,'#ffffff',.05,1.05,0,.07)),
+ handtuch:()=>gruppe([0,1,2].map(i=>kiste(1,.18,.7,['#d2362f','#fff6e6','#ffc145'][i],0,.12+i*.2,0,.08)),kiste(.16,.4,.1,'#c98945',.3,.8,.1,.04)),
+ keks:()=>gruppe(rohr(.75,.75,.05,'#ffffff',0,.03,0),[[-.25,.1],[.28,.18],[0,-.28],[.05,.05]].map(([x,z],i)=>gruppe(rohr(.27,.27,.1,'#d59a55',x,.12+(i==3)*.11,z),[0,1,2,3].map(a=>kugel(.045,'#5a3420',x+Math.cos(a*1.7)*.13,.18+(i==3)*.11,z+Math.sin(a*1.7)*.13))))),
+ tanz:()=>{const p=person(JUPP),u=p.userData;u.pose='tanz';figur(p,0,.5-u.ph,true);return p},
+ beamer:()=>gruppe(kiste(1.7,1.05,.06,'#ffffff',0,.95,-.2,.02),kiste(1.55,.9,.05,'#5b9a56',0,.95,-.15,.01),kiste(.02,.9,.02,'#ffffff',0,.95,-.12,.005),kugel(.16,'#ffffff',.35,.8,.02),rohr(.04,.04,.5,'#2a2d33',0,.2,-.2)),
+ radio:()=>gruppe(kiste(1.4,.8,.45,'#d2362f',0,.45,0,.12),rohr(.26,.26,.05,'#fff6e6',-.35,.45,.24).rotateX(Math.PI/2),rohr(.26,.26,.05,'#fff6e6',.35,.45,.24).rotateX(Math.PI/2),rohr(.02,.02,.7,'#dfe3e6',.5,1.1,0)),
+ kuchen:()=>gruppe(rohr(.8,.8,.05,'#ffffff',0,.03,0),rohr(.6,.6,.32,'#e9c48f',0,.21,0),rohr(.62,.6,.1,'#fff6e6',0,.41,0),[0,1,2,3,4,5].map(i=>kugel(.09,'#d2362f',Math.cos(i*1.047)*.42,.52,Math.sin(i*1.047)*.42))),
+ stueck:()=>gruppe([-.5,0,.5].map((x,i)=>gruppe(rohr(.24,.24,.03,'#ffffff',x,.02+i*.02,i*.12-.1),kiste(.24,.22,.3,'#e9c48f',x,.15,i*.12-.1,.03),kiste(.24,.06,.3,'#fff6e6',x,.28,i*.12-.1,.02),kugel(.06,'#d2362f',x,.35,i*.12-.1)))),
+ herz:()=>gruppe(kugel(.34,'#d2362f',-.26,.85,0),kugel(.34,'#d2362f',.26,.85,0),(()=>{const k=new T.Mesh(new T.ConeGeometry(.57,.85,30),M('#d2362f'));k.rotation.x=Math.PI;k.position.y=.38;k.scale.z=.6;return k})()),
+ muenzen:()=>gruppe([0,1,2,3,4].map(i=>rohr(.36,.36,.11,i%2?'#ffc145':'#eba92c',(i%2)*.05,.08+i*.13,0)),[0,1].map(i=>rohr(.36,.36,.11,i%2?'#ffc145':'#eba92c',.65,.08+i*.13,.2))),
+ kasten:()=>gruppe(kiste(1.2,.6,.8,'#d2362f',0,.3,0,.05),[-.36,0,.36].flatMap(x=>[-.18,.18].map(z=>gruppe(rohr(.11,.11,.5,'#7a4a22',x,.55,z),rohr(.045,.09,.22,'#7a4a22',x,.9,z),rohr(.055,.055,.05,'#ffc145',x,1.03,z))))),
+ neustart:()=>kartons()
+};
+function foto(name){if(fotos[name])return fotos[name];
+ const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0xd0b89c,.95));const l=new T.DirectionalLight(0xffffff,.8);l.position.set(2,4,3);s.add(l);
+ const o=MOTIVE[name]();s.add(o);const b=new T.Box3().setFromObject(o),m=b.getCenter(V()),r=b.getSize(V()).length()/2;
+ const k=new T.PerspectiveCamera(28,1,.1,50),d=r/Math.sin(14*Math.PI/180)*.86;k.position.copy(m).add(V(.55,.5,1).normalize().multiplyScalar(d));k.lookAt(m);
+ /* eigener kleiner Renderer, einmal benutzt */
+ foto.r=foto.r||(()=>{const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(256,256);r.outputEncoding=T.sRGBEncoding;return r})();
+ foto.r.render(s,k);return fotos[name]=foto.r.domElement.toDataURL()}
+
+/* ---------- Läden ---------- */
+const PLATZ={tisch1:[1,0,-2.7],kaffee1:[-2.45,1.01,-2],teppich:[-2.5,0,2.65],tisch2:[3,0,-2.7],kalle:[-3.3,0,.1],wand:[0,0,0],tisch3:[3,0,-.3],wickel:[-3.55,0,1.45],kaffee2:[-2.45,1.01,-.75],rutsche:[-3.2,0,3.45],tisch4:[1.7,0,3.1],schild:[-3.95,2.55,-.9]};
+const ORT={tisch1:[1,1,-2.7],kaffee1:[-2.4,1.7,-2.2],teppich:[-2.5,.5,2.7],tisch2:[3,1,-2.7],kalle:[-3.1,2,.1],wand:[-3.9,2.7,1.6],tisch3:[3,1,-.3],wickel:[-3.4,1.4,1.5],kaffee2:[-2.4,1.7,-.7],rutsche:[-3.1,1.6,3.2],tisch4:[1.7,1,3.1],schild:[-3.9,3.3,-.9]};
+const REIHE=Object.keys(PLATZ), PREIS=[80,140,220,320,450,600,800,1000,1300,1700,2100,2600], MAXLV=5;
+const FAKTOR=[1,14,200,3000,45000], EROEFFNEN=[0,16000,180000,3e6,5e7], NOETIG=20;
+const reifen=(x,y,z,r=.3)=>{const m=new T.Mesh(G('reif'+r,()=>new T.TorusGeometry(r,r*.17,10,28)),M('#2a2d33'));m.position.set(x,y,z);m.castShadow=true;return m};
+const glaeser=()=>gruppe([['#d2362f',-.22],['#ffc145',.02],['#59a9ae',.26]].map(([c,z])=>gruppe(rohr(.12,.12,.26,c,0,.14,z),rohr(.13,.13,.05,'#f7f3ea',0,.3,z))));
+const slush=()=>gruppe(kiste(.4,.18,.6,'#2a2d33',0,.09,0,.04),kiste(.3,.36,.24,'#d2362f',0,.36,-.14,.05),kiste(.3,.36,.24,'#59a9ae',0,.36,.14,.05),kiste(.34,.06,.6,'#f7f3ea',0,.57,0,.02));
+const boller=()=>{const g=teppich();g.children.length=3;const b=gruppe(kiste(1,.3,.6,'#d9a05b',0,.42,0,.04),kiste(.86,.06,.46,'#7a5232',0,.56,0,.02),[-.32,.32].flatMap(x=>[-.32,.32].map(z=>reifen(x,.2,z,.17))));const s=rohr(.025,.025,.8,'#5a4334',.75,.62,0);s.rotation.z=-.9;b.add(s);b.position.set(.15,0,-.35);g.add(b);return g};
+const kuehl=()=>{const g=gruppe(kiste(.7,1.7,1,'#d2362f',0,.85,0,.05),kiste(.05,1.4,.84,'#dff0f2',.35,.85,0,.02));for(let y=0;y<4;y++){g.add(kiste(.06,.03,.8,'#8fa4ad',.38,.32+y*.34,0,.01));for(let z=0;z<4;z++)g.add(rohr(.05,.05,.2,['#7a4a22','#ffc145','#4f8a4c','#e5726a'][(y+z)%4],.4,.44+y*.34,-.27+z*.18))}return g};
+const zeitung=()=>{const g=gruppe(kiste(.4,1.3,1.1,'#8b5e3b',-.1,.65,0,.03));for(let y=0;y<3;y++)for(let z=0;z<3;z++){const k=kiste(.03,.32,.26,['#ffffff','#ffc145','#e5726a','#59a9ae'][(y*2+z)%4],.14,.3+y*.38,-.33+z*.33,.01);k.rotation.z=.18;g.add(k)}return g};
+const werkzeug=()=>gruppe(kiste(.36,.26,.7,'#e08a3c',0,.14,0,.04),kiste(.05,.05,.42,'#2a2d33',0,.36,0,.02),kiste(.05,.3,.07,'#dfe3e6',.06,.4,-.14,.02),kiste(.05,.34,.07,'#d2362f',-.06,.4,.13,.02));
+const pumpe=()=>{const m=rohr(.17,.17,.5,'#d2362f',0,.26,0);m.rotation.x=Math.PI/2;return gruppe(m,kiste(.2,.14,.2,'#2a2d33',0,.48,0,.03),rohr(.07,.07,.03,'#ffffff',.12,.45,.16),kiste(.3,.06,.5,'#2a2d33',0,.05,0,.02))};
+const parcours=()=>{const g=teppich();g.children.length=3;[[-.7,.4],[.1,.75],[.7,.1],[-.1,-.6]].forEach(([x,z])=>g.add(gruppe(rohr(.02,.13,.34,'#e08a3c',x,.2,z),rohr(.08,.1,.07,'#ffffff',x,.2,z))));return g};
+const lastenrad=()=>{const g=gruppe(reifen(-.55,.3,0),reifen(.8,.22,0,.22),kiste(.75,.38,.55,'#d2362f',.38,.55,0,.05),kiste(.62,.06,.42,'#7a5232',.38,.73,0,.02),kiste(.24,.07,.16,'#2a2d33',-.45,.88,0,.03),kiste(.05,.05,.5,'#2a2d33',-.02,1,0,.02),rohr(.03,.03,.6,'#1d2f4f',-.45,.6,0),rohr(.03,.03,.7,'#1d2f4f',-.02,.68,0));const s=rohr(.035,.035,.62,'#1d2f4f',-.27,.5,0);s.rotation.z=1.45;g.add(s);g.rotation.y=.5;return g};
+const regal=()=>{const g=gruppe(kiste(.4,1.35,.06,'#8b5e3b',0,.67,-.55,.02),kiste(.4,1.35,.06,'#8b5e3b',0,.67,.55,.02),kiste(.4,.05,1.1,'#8b5e3b',0,.08,0,.02),kiste(.4,.05,1.1,'#8b5e3b',0,.72,0,.02));for(const y of[.38,1.02])for(const z of[-.36,-.2,-.04,.12,.28])g.add(reifen(0,y,z,.27));return g};
+const popcorn=()=>{const g=gruppe(kiste(.44,.14,.6,'#d2362f',0,.07,0,.03),kiste(.38,.42,.52,'#fff0c9',0,.34,0,.03),kiste(.48,.12,.64,'#d2362f',0,.61,0,.05));for(let i=0;i<9;i++)g.add(kugel(.055,'#ffffff',.17,.2+(i%3)*.09,-.18+Math.floor(i/3)*.17));return g};
+const pommes=()=>{const g=gruppe(kiste(.34,.3,.4,'#d2362f',0,.17,0,.03));for(let i=0;i<12;i++){const p=kiste(.05,.34,.05,'#ffc145',-.1+(i%3)*.1,.38+(i%4)*.035,-.14+Math.floor(i/3)*.09,.01);p.rotation.z=(i%3-1)*.12;g.add(p)}return g};
+const baelle=()=>{const c=['#d2362f','#ffc145','#59a9ae','#fff6e6','#1d2f4f'],g=gruppe(rohr(1.25,1.25,.3,'#e5726a',0,.15,0),rohr(1.08,1.08,.31,'#ffe3bd',0,.16,0));for(let i=0;i<46;i++){const r=Math.sqrt(i/46),w=i*2.4;g.add(kugel(.12,c[i%5],Math.cos(w)*r*.98,.32+(i%3)*.03,Math.sin(w)*r*.98))}return g};
+const trampolin=()=>gruppe(rohr(.56,.56,.05,'#1d2f4f',0,.4,0),rohr(.44,.44,.06,'#2a2d33',0,.41,0),[0,1,2,3].map(i=>rohr(.035,.035,.4,'#ffc145',Math.cos(i*1.57+.8)*.48,.2,Math.sin(i*1.57+.8)*.48)));
+const zapf=()=>gruppe(rohr(.05,.07,.55,'#ffc145',0,.28,0),kiste(.1,.1,.7,'#ffc145',0,.56,0,.04),[-.22,0,.22].map(z=>gruppe(rohr(.025,.025,.12,'#dfe3e6',.08,.48,z),rohr(.03,.03,.16,'#d2362f',0,.68,z))));
+const fass=(s=1)=>{const g=gruppe(rohr(.26,.21,.24,'#a86a37',0,.12,0),rohr(.21,.26,.24,'#a86a37',0,.36,0),rohr(.267,.267,.05,'#2a2d33',0,.24,0),rohr(.235,.225,.04,'#2a2d33',0,.05,0),rohr(.225,.235,.04,'#2a2d33',0,.43,0));g.scale.setScalar(s);return g};
+const faesser=()=>{const g=new T.Group();[[0,0,-.3],[0,0,.3],[0,.5,0]].forEach(([x,y,z])=>{const f=fass(1.05);f.position.set(x,y,z);g.add(f)});return g};
+const kindertisch=()=>{const g=teppich();g.children.length=3;g.add(rohr(.4,.4,.05,'#e9c48f',0,.38,0),rohr(.05,.05,.36,'#5a4334',0,.2,0));[0,2.1,4.2].forEach((w,i)=>g.add(rohr(.15,.15,.22,['#d2362f','#ffc145','#1d2f4f'][i],Math.cos(w)*.72,.15,Math.sin(w)*.72)));return g};
+const kessel=()=>gruppe(rohr(.5,.5,.8,'#c9743a',0,.5,0),kugel(.5,'#d98a4c',0,.9,0,[1,.55,1]),rohr(.09,.13,.75,'#c9743a',0,1.45,0),rohr(.52,.52,.07,'#ffc145',0,.86,0),rohr(.12,.12,.05,'#ffc145',.48,.55,0).rotateZ(Math.PI/2),[0,1,2].map(i=>rohr(.05,.05,.14,'#2a2d33',Math.cos(i*2.1)*.38,.07,Math.sin(i*2.1)*.38)));
+const TF=['#d2362f','#2f7f86','#e08a3c','#1d2f4f'];
+const t4=()=>{const g=tisch('#1d2f4f');g.add(rohr(.16,.13,.1,'#e3b77e',.15,.8,.15),kugel(.09,'#c98945',.12,.88,.15),kugel(.09,'#c98945',.2,.88,.1));return g};
+const LAEDEN=[
+ {name:'Papa-Café',f:['#ffe3bd','#e0584d','#d2473d'],haus:'#e0584d',helfer:{...KALLE},hname:'Kalle',sorten:['Cappuccino','Hafer-Latte','Doppelter Espresso','Babyccino','Kakao mit Sahne','Kaffee, schwarz'],n:['Tisch','Siebträger','Krabbelecke','Fenstertisch','Kalle','Wände','Eltern-Tisch','Wickeltisch','Kakao-Maschine','Rutsche','Stammtisch','Leuchtschild'],m:{kaffee1:siebtraeger,teppich,wickel,kaffee2:kakao,rutsche}},
+ {name:'Büdchen',f:['#e7f1dc','#3f949a','#36868c'],haus:'#3f949a',helfer:{haar:'#d8b069',oben:'#e08a3c',schuerze:1,brille:1},hname:'Gerd',sorten:['Gemischte Tüte','Fassbrause','Salmiak-Pastillen','Sticker-Päckchen','Zeitung','Wassereis'],n:['Tisch','Bonbongläser','Bollerwagen','Fenstertisch','Gerd','Wände','Skat-Tisch','Zeitungsregal','Slush-Maschine','Kühlschrank','Stammtisch','Leuchtschild'],m:{kaffee1:glaeser,teppich:boller,wickel:zeitung,kaffee2:slush,rutsche:kuehl}},
+ {name:'Radschrauberei',f:['#f3ead9','#e08a3c','#d27d30'],haus:'#e08a3c',helfer:{haar:'#2b211c',haut:'#a86f47',oben:'#2f7f86',muetze:'#1d2f4f',bart:1},hname:'Murat',sorten:['Platten flicken','Kette ölen','Stützräder ab','Kindersitz dran','Bremse quietscht','Klingel richten'],n:['Wartetisch','Werkzeugkiste','Laufrad-Parcours','Fenstertisch','Murat','Wände','Kaffee-Ecke','Reifenregal','Kompressor','Lastenrad','Stammtisch','Leuchtschild'],m:{kaffee1:werkzeug,teppich:parcours,wickel:regal,kaffee2:pumpe,rutsche:lastenrad}},
+ {name:'Tobehalle',f:['#fff0c9','#7d6aa8','#705d9b'],haus:'#7d6aa8',helfer:{haar:'#b97a3c',oben:'#ffc145',tolle:1},hname:'Jens',sorten:['1 × Toben','Pommes rot-weiß','Stoppersocken','Popcorn','Kühlpack','10er-Karte'],n:['Elterntisch','Popcorn','Bällebad','Fenstertisch','Jens','Wände','Pausentisch','Trampolin','Pommes','Riesenrutsche','Stammtisch','Leuchtschild'],m:{kaffee1:popcorn,teppich:baelle,wickel:trampolin,kaffee2:pommes,rutsche}},
+ {name:'Papa-Brauhaus',f:['#fff6e6','#1d2f4f','#263b60'],haus:'#1d2f4f',helfer:{haar:'#8d8a86',oben:'#1d2f4f',schuerze:1,bart:1,tolle:0},hname:'Köbes Pitter',sorten:['Kölsch','Halver Hahn','Malzbier','Himmel un Ääd','Kinderteller','Alkoholfreies'],n:['Tisch','Zapfanlage','Kindertisch','Fenstertisch','Köbes Pitter','Wände','Familientisch','Fässer','Pittermännchen','Braukessel','Stammtisch','Leuchtschild'],m:{kaffee1:zapf,teppich:kindertisch,wickel:faesser,kaffee2:fass,rutsche:kessel}}
+];
+const teilName=(id,k=S.laden)=>LAEDEN[k].n[REIHE.indexOf(id)];
+const teilPreis=(id,k=S.laden)=>PREIS[REIHE.indexOf(id)]*FAKTOR[k]*(1+.5*k)*Math.pow(2.1,lv(id,k));
+const herz=i=>S.herz[i]||0;
+const bonus=()=>1+.03*(S.stamm.length+S.post.length)+.01*STAMM.reduce((a,_,i)=>a+Math.max(0,herz(i)-1),0);
+const preis=(k=S.laden)=>40*FAKTOR[k]*(1+.13*summe(k))*bonus();
+const dauer=(k=S.laden)=>5.2-.17*lv('kaffee1',k)-.17*lv('kaffee2',k);
+const nebenbei=k=>lv('kalle',k)?preis(k)*.22/(dauer(k)+1.6)*(1+.1*lv('kalle',k)):0;
+const nebenSumme=ohne=>S.laeden.reduce((a,_,k)=>a+(k===ohne?0:nebenbei(k)),0);
+
+/* ---------- Raum einrichten ---------- */
+let D={},raum=new T.Group(),sterne=[];szene.add(raum);
+const LOOKS=[['Rot','#d2362f',0],['Rheinblau','#2f7f86',8],['Orange','#e08a3c',12],['Navy','#1d2f4f',18],['Senfgelb','#e0ac2e',26],['Rot mit Mütze','#d2362f',35,'#1d2f4f'],['Flieder','#8a74b8',45],['Ganz in Gold','#ffc145',80,'#ffc145']];
+const juppLook=i=>({...JUPP,oben:LOOKS[i][1],muetze:LOOKS[i][3]});
+let jupp=person(JUPP),kalle=person(KALLE);
+const wandBild=f=>bild(1024,512,(c,w,h)=>{c.fillStyle=f[0];c.fillRect(0,0,w,h);c.fillStyle=f[1];c.fillRect(0,h*.6,w,h*.4);c.fillStyle='#fff6e6';c.fillRect(0,h*.585,w,h*.03);c.fillStyle=f[2];for(let x=0;x<w;x+=64)c.fillRect(x,h*.62,30,h*.38)});
+const wandBilder=[];
+const schildBild=(t,bg='#1d2f4f')=>bild(1024,300,(c,w,h)=>{c.fillStyle=bg;c.beginPath();c.moveTo(60,10);c.arcTo(w-10,10,w-10,h-10,60);c.arcTo(w-10,h-10,10,h-10,60);c.arcTo(10,h-10,10,10,60);c.arcTo(10,10,w-10,10,60);c.fill();c.strokeStyle='#ffc145';c.lineWidth=12;c.stroke();c.fillStyle='#fff6e6';c.textAlign='center';c.textBaseline='middle';let g=170;do{c.font='800 '+g+'px "Baloo 2","Trebuchet MS",sans-serif';g-=8}while(c.measureText(t).width>w-110);c.fillText(t,w/2,h/2+12)});
+function wimpel(){const g=new T.Group(),cs=['#d2362f','#ffc145','#1d2f4f','#59a9ae'];for(let i=0;i<17;i++){const m=new T.Mesh(G('wimpel',()=>{const s=new T.Shape();s.moveTo(-.17,0);s.lineTo(.17,0);s.lineTo(0,-.34);return new T.ShapeGeometry(s)}),mats['w'+i%4]||(mats['w'+i%4]=new T.MeshStandardMaterial({color:farbe(cs[i%4]),side:T.DoubleSide,roughness:.8})));m.rotation.y=Math.PI/2;m.position.set(-3.93,3.85-.42*Math.sin(((i%8.5)/8.5)*Math.PI),3.6-i*.44);g.add(m)}return g}
+function leuchtschild(t){const m=new T.Mesh(new T.PlaneGeometry(3,.88),new T.MeshBasicMaterial({map:schildBild(t),transparent:true}));m.rotation.y=Math.PI/2;m.position.x=.06;const g=gruppe(m);for(let i=0;i<9;i++){const b=new T.Mesh(G('k'),mats.birne||(mats.birne=new T.MeshBasicMaterial({color:0xffe9a8})));b.scale.setScalar(.055);b.position.set(.1,-.56,-1.3+i*.325);g.add(b)}return g}
+const stern=G('stern',()=>{const s=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.075:.17,w=i*Math.PI/5+Math.PI/2;s[i?'lineTo':'moveTo'](Math.cos(w)*r,Math.sin(w)*r)}const g=new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1});g.translate(0,0,-.025);return g});
+const TISCHE=['tisch1','tisch2','tisch3','tisch4'].map(id=>({id,x:PLATZ[id][0],z:PLATZ[id][2],gast:null}));
+function sterneNeu(){sterne.forEach(s=>raum.remove(s));sterne=[];for(const id of REIHE){if(lv(id)<3||id==='wand')continue;const m=new T.Mesh(stern,M('#ffc145',.35));m.position.set(...ORT[id]);m.position.y+=id==='kalle'?.15:.35;if(id==='schild')m.position.x+=.3;m.scale.setScalar(lv(id)>=MAXLV?1.5:.9);raum.add(m);sterne.push(m)}}
+function einrichten(){szene.remove(raum);entsorgen(raum);raum=new T.Group();szene.add(raum);D={};const L=LAEDEN[S.laden];
+ const setz=(id,o,p,ry=0)=>{const h=gruppe(o);h.position.set(...p);h.rotation.y=ry;h.visible=false;raum.add(h);D[id]=h};
+ setz('theke',backen(theke()),[-2.4,0,-.75]);TISCHE.forEach((t,i)=>{setz(t.id,backen(i<3?tisch(TF[i]):t4()),PLATZ[t.id]);t.cup=backen(tasse(-.2,.75,.05));t.cup.visible=false;D[t.id].add(t.cup);t.gast=null;t.tip=0;t.geld=backen(gruppe([0,1,2,3].map(i=>rohr(.1,.1,.035,i%2?'#ffc145':'#eba92c',.27+(i%2)*.012+(i===3)*.17,.775+(i%3)*.037,.2))));t.geld.visible=false;D[t.id].add(t.geld)});
+ for(const id in L.m)setz(id,backen(L.m[id]()),PLATZ[id]);const wi=wimpel();setz('wand',wi,[0,0,0]);raum.userData.wimpel=wi.children.slice();haenge.length=0;D.tisch1.add(lampe(0,-.65));D.tisch2.add(lampe(0,-.65));{const f=flaschenregal();f.position.set(-1.35,.62,-1.45);D.kaffee1.add(f);const t=tafel();t.position.set(-3.9,2.2,-3.1);D.wand.add(t)}setz('schild',leuchtschild(L.name),PLATZ.schild);
+ setz('kartons',backen(kartons()),[-1.6,0,-1.7],.4);setz('kartons2',backen(kartons()),[2.4,0,-2.6],-.3);
+ jupp=mitSchatten(person(juppLook(S.look)));raum.add(jupp);kalle=mitSchatten(person(L.helfer));kalle.visible=false;kalle.position.set(...PLATZ.kalle);kalle.rotation.y=Math.PI/2;raum.add(kalle);D.kalle=kalle;
+ wandM.map=wandGrau;wandM.needsUpdate=true;wachsen.length=0;
+ if(S.offen){D.theke.visible=true;REIHE.forEach(id=>hat(id)&&zeigDing(id,true));D.kartons.visible=!hat('tisch1');D.kartons2.visible=!hat('tisch2');jupp.position.set(-3.3,0,-1.5);jupp.rotation.y=Math.PI/2}
+ else{D.kartons.visible=D.kartons2.visible=true;jupp.position.set(-.5,0,-.5);jupp.rotation.y=Math.PI/4}sterneNeu();erinnerungen()}
+const wachsen=[];const erscheine=(o,sofort)=>{o.visible=true;o.scale.setScalar(1);if(!sofort){o.scale.setScalar(.01);wachsen.push({o,t:0})}};
+function zeigDing(id,sofort){erscheine(D[id],sofort);if(id==='wand'){wandM.map=wandBilder[S.laden]||(wandBilder[S.laden]=wandBild(LAEDEN[S.laden].f));wandM.needsUpdate=true}if(id==='tisch2')D.kartons2.visible=false;if(id==='tisch1')D.kartons.visible=false}
+
+/* ---------- Die Straße ---------- */
+const gasse=new T.Scene();gasse.background=farbe('#a9d6e6');gasse.fog=new T.Fog(farbe('#a9d6e6'),40,75);
+gasse.add(new T.HemisphereLight(0xfff8ee,0xb39a80,.8));const s2=new T.DirectionalLight(0xfff0d8,.95);s2.position.set(6,12,10);s2.castShadow=true;s2.shadow.mapSize.set(1024,1024);Object.assign(s2.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:40});s2.shadow.normalBias=.05;gasse.add(s2,s2.target);
+{const g=new T.Mesh(new T.PlaneGeometry(120,60),M('#9fb98a',1));g.rotation.x=-Math.PI/2;g.position.y=-.12;g.receiveShadow=true;gasse.add(g);
+ const w=new T.Mesh(new T.PlaneGeometry(60,4.4),new T.MeshStandardMaterial({map:pflaster.clone(),roughness:.95}));w.material.map.repeat.set(16,1.2);w.material.map.needsUpdate=true;w.rotation.x=-Math.PI/2;w.position.set(10,0,2.6);w.receiveShadow=true;gasse.add(w);
+ const a=kiste(60,.1,4.6,'#6c7479',10,-.08,7.2,.02);gasse.add(a);for(const z of[6.5,7.9])gasse.add(kiste(60,.04,.08,'#c9d0d2',10,0,z,.01));}
+const HX=k=>k*5.4, haeuser=[];
+const schnee=[11,0,1].includes(new Date().getMonth()),baeume=[];
+const baum=(x,z)=>{const g=gruppe(rohr(.09,.14,1.3,'#7a5232',0,.65,0),kugel(.62,'#6da65c',0,1.7,0),kugel(.45,'#7fb56b',.36,2.05,.1),kugel(.42,'#5f9450',-.36,1.98,-.1),kugel(.36,'#76b064',.1,2.3,-.05),kugel(.33,'#68a157',-.2,1.5,.4),kugel(.3,'#7fb56b',.42,1.5,.22),rohr(.34,.38,.12,'#8b5e3b',0,.04,0));if(schnee)g.add(kugel(.33,'#f4f8fa',.1,2.42,-.03,[1.05,.62,1]),kugel(.36,'#f4f8fa',.38,2.24,.1,[1,.6,1]),kugel(.33,'#f4f8fa',-.36,2.18,-.08,[1,.6,1]));backen(g);g.position.set(x,0,z);baeume.push(g);return g};
+function haus(k){const g=new T.Group(),L=LAEDEN[k],auf=k<S.laeden.length;g.position.x=HX(k);
+ if(!auf){g.add(kiste(4.4,3.2,3.4,'#c3bdb2',0,1.6,-1.2,.05));for(let i=0;i<6;i++)g.add(kiste(.7,2.1,.06,i%2?'#e9e2d3':'#d2362f',-1.85+i*.74,1.05,.75,.02));
+  for(const x of[-2.1,2.1])g.add(rohr(.04,.04,3.9,'#8d969b',x,1.95,.6));g.add(kiste(4.4,.05,.6,'#a87c4f',0,2.5,.65,.02));const f=new T.Mesh(new T.PlaneGeometry(1.7,.5),new T.MeshBasicMaterial({map:schildBild(k===S.laeden.length?'Zu vermieten':'?','#8b5e3b'),transparent:true}));f.position.set(0,2.95,.98);g.add(f);return g}
+ const st=2+(k%2),h=1.9+st*1.35;g.add(kiste(4.4,h,3.4,L.haus,0,h/2,-1.2,.05),kiste(4.55,.14,3.5,'#fff6e6',0,1.95,-1.2,.03),kiste(4.6,.2,3.6,'#fff6e6',0,h,-1.2,.04));
+ const d=new T.Mesh(G('dach',()=>{const s=new T.Shape();s.moveTo(-2.3,0);s.lineTo(2.3,0);s.lineTo(0,1.5);const x=new T.ExtrudeGeometry(s,{depth:3.5,bevelEnabled:false});x.translate(0,0,-2.95);return x}),M('#8c4a3a'));d.position.y=h+.1;d.castShadow=true;if(schnee)for(const s of[-1,1]){const w=kiste(2.72,.1,3.56,'#f4f8fa',s*1.17,h+.87,-1.2,.04);w.rotation.z=-s*.578;g.add(w)}g.add(kiste(.4,1.1,.4,'#a65b48',1.2,h+1.1,-1.4,.03),kiste(.48,.1,.48,'#e8e0d2',1.2,h+1.66,-1.4,.03),kiste(4.5,.35,.12,dunkler(L.haus,.72),0,.17,.5,.02),kugel(.035,'#ffc145',1.05,.8,.58));for(const s of[-1,1])g.add(rohr(.18,.13,.3,'#8b5e3b',s*1.98,.15,.95),kugel(.24,'#5f9450',s*1.98,.45,.95),kugel(.07,s<0?'#d2362f':'#ffc145',s*1.98+.1,.58,1.1),kugel(.07,s<0?'#ffc145':'#d2362f',s*1.98-.1,.5,1.13),kiste(.1,.34,.16,'#26384a',s*2.05,1.55,.62,.03),kiste(.08,.2,.1,'#ffe6ae',s*2.05,1.5,.7,.02));g.add(d,kugel(.28,'#fff6e6',0,h+.65,.5,[1,1,.3]));
+ for(let e=0;e<st;e++)for(let x=-1;x<=1;x++)g.add(kiste(.86,1,.08,'#fff6e6',x*1.35,2.65+e*1.3,.5,.03),kiste(.68,.82,.1,'#8fc4d6',x*1.35,2.65+e*1.3,.52,.02),kiste(.05,.82,.12,'#fff6e6',x*1.35,2.65+e*1.3,.53,.01),kiste(.9,.14,.22,'#7a5232',x*1.35,2.12+e*1.3,.6,.03),kugel(.12,e%2?'#ffc145':'#d2362f',x*1.35-.2,2.27+e*1.3,.62),kugel(.12,'#e5726a',x*1.35+.15,2.27+e*1.3,.62));
+ g.add(kiste(2.5,1.35,.08,'#26384a',-.75,.95,.5,.03),kiste(2.3,1.15,.1,'#ffe6ae',-.75,.95,.51,.02),kiste(.9,1.6,.1,'#7a5232',1.35,.82,.5,.03),kiste(.6,.8,.12,'#8fc4d6',1.35,1.08,.51,.02));
+ for(let i=0;i<8;i++){const m=kiste(.56,.06,1,i%2?'#fff6e6':L.haus==='#1d2f4f'?'#ffc145':L.haus,-1.96+i*.56,1.8,.95,.02);m.rotation.x=.42;g.add(m)}
+ const f=new T.Mesh(new T.PlaneGeometry(2.6,.76),new T.MeshBasicMaterial({map:schildBild(L.name),transparent:true}));f.position.set(0,2.25,1.36);f.rotation.x=-.12;g.add(f);return g}
+function haeuserNeu(){haeuser.forEach(h=>{gasse.remove(h);entsorgen(h)});haeuser.length=0;LAEDEN.forEach((_,k)=>{const h=haus(k);{const p=h.position.x;h.position.x=0;h.updateMatrixWorld(true);backen(h);h.position.x=p}gasse.add(h);haeuser.push(h)})}
+for(let k=-1;k<5;k++)gasse.add(baum(HX(k)+2.7,4.1));
+gasse.add(gruppe(kiste(1.5,.08,.45,'#a87c4f',4.6,.45,3.2,.03),kiste(1.5,.4,.07,'#a87c4f',4.6,.78,3,.03),kiste(.08,.45,.4,'#2a2d33',4,.22,3.2,.02),kiste(.08,.45,.4,'#2a2d33',5.2,.22,3.2,.02)));
+const bahn=(()=>{const g=new T.Group();for(const x of[-3,0,3]){g.add(kiste(2.9,1.9,1.5,'#f7f3ea',x,1.3,0,.14),kiste(2.92,.5,1.52,'#d2362f',x,.6,0,.08),kiste(2.5,.7,1.53,'#2f4257',x,1.6,0,.05),kiste(2.6,.1,1.2,'#8d969b',x,2.27,0,.04),[-.9,-.3,.3,.9].map(q=>kiste(.5,.56,1.56,'#ffe6ae',x+q,1.6,0,.03)))}for(const x of[-3.8,-2.2,-.8,.8,2.2,3.8])g.add(rohr(.22,.22,1.4,'#2a2d33',x,.2,0).rotateX(Math.PI/2));g.add(rohr(.02,.02,.7,'#2a2d33',0,2.6,0),kiste(.06,.04,1.1,'#2a2d33',0,2.95,0,.01),kugel(.1,'#ffffff',4.4,.75,-.45),kugel(.1,'#ffffff',4.4,.75,.45));backen(g);g.position.set(-40,0,7.2);gasse.add(g);return g})();
+let bahnT=6;const passanten=[];
+/* Postkarten: Wissen aus den Veedeln, versteckt auf der Straße */
+const POST=[
+ ['Dellbrück','In Thielenbruch steht das Straßenbahn-Museum.',0,[-1.9,2.42,.75]],['Brück','Ab 1906 fuhr hier die Kleinbahn. Heute rollt da die Linie 1.',0,[2.45,.25,3.9]],
+ ['Poll','Die Poller Wiesen: viel Platz zum Drachensteigen.',1,[-.8,.72,3.25]],['Neubrück','„Der Pavillon“ ist eine Bibliothek und hat Musikkassetten verliehen, bevor es andere taten.',1,[1.5,4.15,.8]],
+ ['Flittard','Hier stand eine Station der optischen Telegrafie.',2,[-2.2,.25,1.7]],['Buchforst','Die Weiße Stadt ist eine Siedlung in Buchforst.',2,[2.75,2.75,4.2]],
+ ['Finkenberg','Der jüngste Stadtteil auf der Schäl Sick.',3,[1.9,.25,2.2]],['Gremberghoven','Eine ganze Kolonie für Eisenbahner.',3,[-1.35,5,.8]],['Lind','Hier sitzt das DLR. Näher kommt ein Papa dem Weltraum kaum.',3,[-2.6,.25,4.6]],
+ ['Eil','Gut Leidenhausen, ein Klassiker für Sonntage mit Gummistiefeln.',4,[2,.25,1.5]],['Wahn','Ja, da gibt es ein Schloss: Schloss Wahn.',4,[-1.3,3.75,.8]],['Langel','Hier steht die Friedenseiche.',4,[.4,1.1,1.75]]];
+const postObj=POST.map((p,i)=>{const k=gruppe(kiste(.55,.38,.03,'#fffdf6',0,0,0,.02),kiste(.24,.3,.035,['#d2362f','#59a9ae','#ffc145'][i%3],-.12,0,.005,.01),kiste(.1,.11,.04,'#1d2f4f',.18,.09,.005,.01));k.position.set(HX(p[2])+p[3][0],p[3][1],p[3][2]);k.rotation.set(-.25,.25,.12);gasse.add(k);return k});
+
+/* ---------- Kamera ---------- */
+let ansicht='laden',fokus=null;
+const ziel=V(-1.6,1,-.4),istZiel=ziel.clone();let breite=5.6,istBreite=5.6,zoom=1,schub=V(0,0,0),gx=0,istGx=0;
+function kamera(sofort){const w=innerWidth,h=innerHeight,tan=Math.tan(14*Math.PI/180),q=sofort?1:.05;
+ if(ansicht==='strasse'){istGx+=(gx-istGx)*q;const b=fokus?5.2:7.6*zoom,d=Math.max(b/(2*tan*(w/h)),b*1.15/(2*tan));kam.position.set(istGx+d*.28,2.2+d*.36,1+d*.89);kam.lookAt(istGx,fokus?.75:2.1,fokus?2.4:1);kam.near=1;kam.far=d+80;gasse.fog.near=d+14;gasse.fog.far=d+55;s2.position.set(istGx+6,12,10);s2.target.position.set(istGx,0,1)}
+ else{const f=Math.min(1,Object.keys(S.laeden[S.laden]).length/9);
+ if(!S.offen){breite=4.6;ziel.set(-.9,.35,-.5)}else{breite=5.8+f*1.7;ziel.set(-1.35+f*1.05,.45-f*.3,-.35+f*.3)}
+ const fo=fokus&&!sofort;istBreite+=((fo?(fokus.story?4.1:3.4):breite*zoom)-istBreite)*(fo?.05:q);istZiel.lerp(fo?V(fokus.position.x+.3,fokus.position.y+(fokus.story?-.25:.05),fokus.position.z):ziel.clone().add(schub),fo?.05:q);
+ const d=Math.max(istBreite/(2*tan*(w/h)),istBreite*.98/(2*tan));kam.position.copy(istZiel).add(V(1+.018*Math.sin(uhr*.13),.92+.012*Math.sin(uhr*.17),1-.018*Math.sin(uhr*.13)).normalize().multiplyScalar(d));kam.lookAt(istZiel);kam.far=d+60;kam.near=Math.max(.5,d-20)}
+ kam.updateProjectionMatrix();kam.updateMatrixWorld()}
+const groesse=()=>{R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(innerWidth,innerHeight,false);kam.aspect=innerWidth/innerHeight;kamera(true)};
+addEventListener('resize',groesse);
+{const f=new Map();let weg=0,abst=0;
+ canvas.addEventListener('pointerdown',e=>{f.set(e.pointerId,[e.clientX,e.clientY]);weg=0;abst=0;try{canvas.setPointerCapture(e.pointerId)}catch(x){}});
+ canvas.addEventListener('pointermove',e=>{const a=f.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];f.set(e.pointerId,[e.clientX,e.clientY]);weg+=Math.abs(dx)+Math.abs(dy);
+  if(f.size===2){const[p,q]=[...f.values()],n=Math.hypot(p[0]-q[0],p[1]-q[1]);if(abst)zoom=Math.min(1.5,Math.max(.5,zoom*abst/n));abst=n;return}
+  if(weg<10)return;if(ansicht==='strasse'){gx=Math.max(-1,Math.min(HX(4)+1,gx-dx*7.6*zoom/Math.min(innerWidth,innerHeight)));return}
+  const s=istBreite/Math.min(innerWidth,innerHeight*1.02);schub.x+=(-dx-dy*1.5)*s*.707;schub.z+=(dx-dy*1.5)*s*.707;schub.x=Math.max(-3.5,Math.min(3.5,schub.x));schub.z=Math.max(-3.5,Math.min(3.5,schub.z))});
+ const hoch=e=>{if(f.has(e.pointerId)&&weg<10&&f.size===1&&e.type==='pointerup')tippen(e.clientX,e.clientY);f.delete(e.pointerId);abst=0};canvas.addEventListener('pointerup',hoch);canvas.addEventListener('pointercancel',hoch);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.5,Math.max(.5,zoom*(1+Math.sign(e.deltaY)*.07)))},{passive:false})}
+
+/* ---------- Anzeigen ---------- */
+const BL=$('blasen'),proj=V();const aufSchirm=(x,y,z)=>{proj.set(x,y,z).project(kam);return[(proj.x+1)/2*innerWidth,(1-proj.y)/2*innerHeight]};
+const braucht=()=>25+13*S.ruf;
+const zeigGeld=plus=>{$('geld').textContent=euro(S.geld);$('ladenname').textContent=ansicht==='strasse'?'Papa-Straße':LAEDEN[S.laden].name;$('ruf').textContent='Ruf '+S.ruf;$('balken').firstElementChild.style.width=S.xp/braucht()*100+'%';$('tuete').style.display=S.tueten&&!fokus&&ansicht==='laden'?'block':'none';$('tuete').textContent=S.tueten>1?S.tueten+' Wundertüten':'Wundertüte';
+ $('n-jupp').classList.toggle('neu',S.ziele.some(z=>z.ist>=z.ziel));$('n-ausbau').classList.toggle('neu',S.offen&&REIHE.some(i=>lv(i)<MAXLV&&S.geld>=teilPreis(i)));$('n-strasse').classList.toggle('neu',ansicht==='laden'&&(kannEroeffnen()||bereit()&&naechsteSzene().akt!==S.laden));$('n-story').classList.toggle('neu',bereit());
+ if(plus){$('geld').classList.remove('plus');void $('geld').offsetWidth;$('geld').classList.add('plus')}};
+let sprT;const spruch=(t,ms=2600)=>{const s=$('spruch');s.textContent=t;s.classList.add('da');clearTimeout(sprT);sprT=setTimeout(()=>s.classList.remove('da'),ms)};
+const floats=[];const muenze=(t,x,y,z,gut)=>{const e=el('div','muenze'+(gut?' gut':''),t);BL.append(e);floats.push({e,x,y,z,t:0})};
+const verdiene=(n,x,y,z,gut)=>{S.geld+=n;muenze((gut||'')+'+'+euro(n),x,y,z,gut);zeigGeld(true);kling()};
+const xp=n=>{S.xp+=n;while(S.xp>=braucht()){S.xp-=braucht();S.ruf++;S.tueten++;[523,659].forEach((f,i)=>setTimeout(()=>klang(f,.5,'sine',.06),i*160))}zeigGeld()};
+
+let angebote=[];
+function angeboteNeu(){angebote.forEach(a=>a.e.remove());angebote=[];if(!S.offen)return;
+ const mach=(n,p,ort,tu,frei=true)=>{const e=el('button','blase',n);e.append(el('b','',typeof p==='number'?euro(p):p));e.onclick=tu;BL.append(e);angebote.push({p:typeof p==='number'?p:0,ort,e,frei,w:e.offsetWidth,h:e.offsetHeight});return e};
+ if(ansicht==='strasse'){LAEDEN.forEach((L,k)=>{const ort=[HX(k),k<S.laeden.length?(k%2?7.7:6.4):4.3,0];if(k<S.laeden.length)mach(L.name+(lv('kalle',k)?' · '+euro(nebenbei(k))+' pro Sek.':' · noch ohne Hilfe'),bereit()&&naechsteSzene().akt===k?'Besuch wartet':'Reingehen',ort,()=>betrete(k)).id='laden-'+k;
+   else if(k===S.laeden.length){const f=NOETIG-summe(k-1);mach(f>0?'Noch '+f+' Stufen im Laden davor':L.name+' eröffnen',EROEFFNEN[k],ort,eroeffne,f<=0).id='eroeffnen'}else mach('Was wird das?','Kommt später',ort,()=>spruch('Erst mal den nächsten Laden, Jupp.'),false)});return}
+ /* im Raum schwebt höchstens ein Vorschlag, der Rest steht unter Ausbauen */
+ const id=REIHE.find(i=>!hat(i));if(id&&summe(S.laden)<12)mach(id==='kalle'?teilName(id)+' einstellen':id==='wand'?'Wände streichen':teilName(id),teilPreis(id),ORT[id],()=>kaufe(id)).id='kauf-'+id}
+const FREUDE=['Sitzt, wackelt und hat Luft.','Läuft bei dir, Jupp.','Et wird, et wird.','Da staunt die Krabbelgruppe.','Selbst gebaut. Fast ohne Fluchen.','Das hat sich gelohnt.','Schick! Bitte keine Kinderhände.','Die Papas sind begeistert.'];
+function kaufe(id){const p=teilPreis(id);if(lv(id)>=MAXLV)return;if(S.geld<p){spruch('Dafür fehlen noch '+euro(p-S.geld)+'.',1500);klang(170,.15,'square',.05);return}
+ S.geld-=p;const L=S.laeden[S.laden];L[id]=(L[id]||0)+1;{const neuDa=L[id]===1;zeigDing(id);if(!neuDa&&id!=='wand')wachsen[wachsen.length-1].t=.12;const o=ORT[id];setTimeout(()=>jubel(o[0],o[1],o[2]),neuDa?170:0)}sterneNeu();plopp();zaehl('ausbau');xp(3);zeigGeld();angeboteNeu();
+ spruch(L[id]===1?(id==='kalle'?teilName(id)+' ist da und arbeitet auch, wenn du weg bist.':zufall(FREUDE)):L[id]===MAXLV?teilName(id)+' ist auf der höchsten Stufe!':zufall(FREUDE));
+ if(summe(S.laden)===NOETIG&&S.laden===S.laeden.length-1&&S.laden<4)setTimeout(()=>spruch('An der Straße wird ein Laden frei. Schau mal raus!',4000),1800);
+ if(summe(S.laden)===60){S.deckel+=20;konfetti();setTimeout(()=>zeigFund(LAEDEN[S.laden].name+' ist komplett!','60 von 60 Stufen. Dafür gibt es 20 Kronkorken.','cafe'),1400)}
+ if(!S.ende&&S.laeden.length===5&&S.laeden.every((_,k)=>summe(k)===60)){S.ende=true;setTimeout(()=>zeigFund('Die Straße gehört den Papas!',S.gaeste+' Gäste, fünf Läden, ein müder Jupp.','herz'),2500)}sichern()}
+const kannEroeffnen=()=>{const k=S.laeden.length;return k<5&&summe(k-1)>=NOETIG&&S.geld>=EROEFFNEN[k]};
+function eroeffne(){const k=S.laeden.length;if(summe(k-1)<NOETIG){spruch('Bau erst '+LAEDEN[k-1].name+' weiter aus. Es fehlen '+(NOETIG-summe(k-1))+' Stufen.');return}if(S.geld<EROEFFNEN[k]){spruch('Dafür fehlen noch '+euro(EROEFFNEN[k]-S.geld)+'.');return}
+ S.geld-=EROEFFNEN[k];S.geld+=300*FAKTOR[k];S.laeden.push({});haeuserNeu();wachsen.push({o:haeuser[k],t:0});plopp();xp(25);sichern();angeboteNeu();zeigGeld();zeigFund(LAEDEN[k].name+' eröffnet!',['','Jupp hat jetzt eine eigene Theke voller Bonbons. Und auf der Straße liegen neue Postkarten.','Endlich Leute, die wissen, wie man Stützräder abmacht. Neue Postkarten gibt es auch.','Pommes, Popcorn, Bällebad. Ohropax bringst du mit.','Der letzte Laden der Straße. Prost, Jupp!'][k],'laden'+k)}
+const deckMotiv=k=>()=>{const h=haus(k);h.position.x=0;return h};
+
+/* ---------- Fundkarte, Blätter ---------- */
+let fundAuf=false,blattAuf=null,nachFund=null;
+function zeigFund(t,x,b,weiter){fundAuf=true;$('fund-bild').src=foto(b);$('fund-bild').onclick=null;$('fund-bild').className='';$('fund-titel').textContent=t;$('fund-text').textContent=x;$('fund-ok').style.display='';$('fund-ok').textContent='Weiter';$('fund').classList.add('auf');nachFund=weiter||null;[523,659,784,1046].forEach((f,i)=>setTimeout(()=>klang(f,.2,'triangle',.08),i*80))}
+$('fund-ok').onclick=()=>{$('fund').classList.remove('auf');fundAuf=false;zeigGeld();sichern();if(nachFund){const f=nachFund;nachFund=null;f()}};
+const pausiert=()=>karteOffen||fundAuf||!!blattAuf||!!fokus;
+function oeffneTuete(){if(!S.tueten||pausiert())return;fundAuf=true;let n=0;const b=$('fund-bild');b.className='';b.src=foto('tuete');$('fund-titel').textContent='Tipp die Tüte auf!';$('fund-text').textContent='Dreimal feste, wie bei einer Brotdose.';$('fund-ok').style.display='none';$('fund').classList.add('auf');
+ b.onclick=()=>{b.className='';void b.offsetWidth;b.className='ruettel';klang(220+n*140,.12,'square',.07);if(++n<3)return;b.onclick=null;S.tueten--;tuetenInhalt()}}
+function tuetenInhalt(){const w=Math.random(),g=preis()*22;
+ if(w<.34){S.geld+=g;zeigFund('+'+euro(g),'Da war noch was in der Jackentasche.','muenzen')}
+ else if(w<.72){const n=3+Math.floor(Math.random()*4);S.deckel+=n;zeigFund(n+' Kronkorken','Dafür gibt es neue Hoodies für Jupp.','deckel')}
+ else{launeT=90;laune=1.5;zeigFund('Gute Laune','Die nächsten anderthalb Minuten geben alle etwas mehr.','herz')}angeboteNeu()}
+$('tuete').onclick=oeffneTuete;
+function blatt(art){blattAuf=art;const I=$('inhalt');I.textContent='';I.scrollTop=0;$('titel').textContent={ausbau:LAEDEN[S.laden].name+' ausbauen',jupp:'Jupp',album:'Album',story:'Die Geschichte'}[art];
+ if(art==='story')storyBlatt(I);
+ if(art==='ausbau'){I.append(el('p','','Ein Gast zahlt gerade '+euro(preis())+'. Jede Stufe macht den Laden schöner und bringt mehr.'));REIHE.map(id=>[id,lv(id)]).sort((a,b)=>(a[1]>=MAXLV)-(b[1]>=MAXLV)).forEach(([id,n])=>{const d=el('div','zeile'),p=teilPreis(id),t=el('div');t.append(el('b','',teilName(id)),el('small','',n?'Stufe '+n+' von '+MAXLV:id==='kalle'?'Hilft an der Theke, auch wenn du weg bist':'Noch nicht da'));const k=el('button','knopf',n>=MAXLV?'Fertig':euro(p));k.id='bau-'+id;k.disabled=n>=MAXLV||S.geld<p;k.onclick=()=>{const neuDa=!lv(id);kaufe(id);if(neuDa)blattZu();else{const y=I.scrollTop;blatt('ausbau');I.scrollTop=y}};d.append(t,k);I.append(d)})}
+ if(art==='jupp'){I.append(el('h3','','Jupps Zettel'));S.ziele.forEach((z,i)=>{const d=el('div','zeile'),f=z.ist>=z.ziel;d.append(el('b','',ZIELE[z.t].n.replace('#',z.ziel)));const k=el('button','knopf',f?'Abhaken':Math.min(z.ist,z.ziel)+' von '+z.ziel);k.disabled=!f;k.onclick=()=>{S.deckel+=3;S.ziele[i]=neuesZiel();plopp();xp(12);blatt('jupp');sichern()};d.append(k);I.append(d)});I.append(el('p','','Hat Zeit. Jeder Haken bringt 3 Kronkorken.'),el('h3','','Kleiderschrank'),el('p','','Du hast '+S.deckel+' Kronkorken.'));const g=el('div','gitter');LOOKS.forEach((l,i)=>{const d=el('div');const im=new Image();im.alt='';MOTIVE['look'+i]=MOTIVE['look'+i]||(()=>person(juppLook(i)));im.src=foto('look'+i);const da=S.looks.includes(i),k=el('button','knopf',S.look===i?'An':da?'Anziehen':l[2]+' Korken');k.disabled=S.look===i||(!da&&S.deckel<l[2]);k.onclick=()=>{if(!da){S.deckel-=l[2];S.looks.push(i)}S.look=i;plopp();juppNeu();zeigGeld();blatt('jupp');sichern()};d.append(im,el('b','',l[0]),k);g.append(d)});I.append(g,el('h3','','Schälsick Dads'));{const z=el('div','links'),a=el('a','knopf','Spiel in WhatsApp teilen'),h=el('a','knopf dunkel','Zur Startseite');a.href='https://wa.me/?text='+encodeURIComponent('Mein Papa-Café hat schon '+S.gaeste+' Gäste bedient. Mach deins auf: https://schaelsickdads.github.io/papa-cafe/');h.href='https://schaelsickdads.github.io/';z.append(a,h);I.append(z)}I.append(el('h3','','Neu anfangen'));const k=el('button','knopf','Von vorn anfangen');let s=0;k.onclick=()=>{if(!s++){k.textContent='Wirklich alles löschen?';return}S=neu();S.herz={};S.wahl={};S.story=0;storyT=10;festAn(false);try{localStorage.removeItem('papa-cafe-1')}catch(e){}blattZu();ansicht='laden';haeuserNeu();zieleFuellen();betrete(0);anfang();sichern()};I.append(k)}
+ if(art==='album'){I.append(el('p','','Wer hier gern sitzt, bringt Freunde mit. Einnahmen gerade: +'+Math.round((bonus()-1)*100)+' %.'),el('h3','','Stammgäste '+S.stamm.length+'/'+STAMM.length));const g=el('div','gitter');STAMM.forEach((s,i)=>{const d=el('div');if(S.stamm.includes(i)){const im=new Image();im.alt='';im.src=foto('stamm'+i);d.append(im,el('b','',s[0]),s[1],el('span','herzen','♥'.repeat(Math.max(1,herz(i)))+'♡'.repeat(3-Math.max(1,herz(i)))))}else{d.className='zu';d.append(el('i','','?'),S.stamm.length<stammFrei()?'Kommt noch vorbei':'Kommt mit dem nächsten Laden')}g.append(d)});I.append(g,el('h3','','Postkarten von der Schäl Sick '+S.post.length+'/'+POST.length));const h=el('div','gitter');POST.forEach((p,i)=>{const d=el('div');if(S.post.includes(i)){d.className='post';d.append(el('b','',p[0]),p[1])}else{d.className='zu';d.append(el('i','','?'),p[2]<S.laeden.length?'Liegt irgendwo auf der Straße':'Erst nach dem nächsten Laden')}h.append(d)});I.append(h)}
+ $('blatt').classList.add('auf')}
+const blattZu=()=>{$('blatt').classList.remove('auf');blattAuf=null;zeigGeld()};
+$('zu').onclick=blattZu;for(const a of['ausbau','jupp','album','story'])$('n-'+a).onclick=()=>{if(karteOffen||fundAuf||fokus||!S.offen)return;if(a==='ausbau'&&ansicht==='strasse')betrete(S.laden);blatt(a)};
+$('n-strasse').onclick=()=>{if(pausiert()||!S.offen)return;ansicht==='strasse'?betrete(S.laden):aufStrasse()};
+function juppNeu(){const a=jupp;jupp=mitSchatten(person(juppLook(S.look)));jupp.position.copy(a.position);jupp.rotation.copy(a.rotation);raum.remove(a);raum.add(jupp)}
+function leeren(){storyWeg();gaeste.splice(0).forEach(raeum);TISCHE.forEach(t=>{S.geld+=t.tip||0;t.tip=0;t.gast=null});fokus=null;$('talk').classList.remove('auf');frageDa=false;gastBlase.style.display='none';stationen.forEach(s=>{s.gast=null;s.p=0;s.e.style.display='none'});lose.splice(0).forEach(l=>{szene.remove(l.o);l.e.remove()})}
+const blende=()=>{const b=$('blende');b.classList.remove('an');void b.offsetWidth;b.classList.add('an')};
+function betrete(k){blende();ansicht='laden';S.laden=k;$('n-strasse').textContent='Straße';leeren();schub.set(0,0,0);zoom=1;einrichten();angeboteNeu();zeigGeld();kamera(true);spawn=.2;sichern()}
+function aufStrasse(){blende();ansicht='strasse';$('n-strasse').textContent='Zurück';zoom=1;gx=HX(S.laden)+(kannEroeffnen()?5.4:0);istGx=gx;stationen.forEach(s=>s.e.style.display='none');lose.splice(0).forEach(l=>{szene.remove(l.o);l.e.remove()});angeboteNeu();zeigGeld();kamera(true);if(S.post.length===0)spruch('Hier liegen Postkarten rum. Wisch die Straße entlang und tipp sie an.',4200)}
+
+/* ---------- Ziele ---------- */
+const ZIELE={gast:{n:'# Gäste bedienen',z:[15,25]},ausbau:{n:'# Stufen ausbauen',z:[3,4]},tip:{n:'# × Trinkgeld einsammeln',z:[6,10]},rede:{n:'Mit # Stammgästen reden',z:[1,2]},fund:{n:'# verlorene Sachen aufheben',z:[2,3]},wahl:{n:'Jupp # × einen Rat geben',z:[1,2]},bahn:{n:'Der Bahn auf der Straße zuwinken',z:[1]}};
+function neuesZiel(){const t=zufall(Object.keys(ZIELE).filter(t=>!S.ziele.some(z=>z&&z.t===t)));return{t,ziel:zufall(ZIELE[t].z),ist:0}}
+const zieleFuellen=()=>{S.ziele=S.ziele.filter(z=>ZIELE[z.t]);while(S.ziele.length<3)S.ziele.push(S.ziele.length===0?{t:'tip',ziel:5,ist:0}:neuesZiel())};
+function zaehl(t,n=1){for(const z of S.ziele)if(z.t===t)z.ist+=n}
+
+/* ---------- Stammgäste ---------- */
+const STAMM=[
+ ['Meeting-Michael','Bestellt mit Headset. Sein Mikro ist an.',{haar:'#2b211c',oben:'#4a5f8f',brille:1}],['Trage-Tim','Hat seit Mai nicht mehr beide Hände frei.',{haar:'#b97a3c',oben:'#5b7f4f',bart:1,trage:1}],
+ ['Grill-Guido','Fragt im Dezember nach Kohle.',{haar:'#8d8a86',oben:'#1d2f4f',schuerze:1,bart:1,tolle:0}],['Schlafmangel-Sven','Schüttet Salz in den Kaffee. Merkt nix.',{haar:'#d8b069',oben:'#b9b2a6',bart:1}],
+ ['Bollerwagen-Bernd','Hat alles dabei. Außer dem Kind.',{haar:'#6b3f22',oben:'#e08a3c',muetze:'#5b7f4f'}],['Sneaker-Sinan','Weiße Schuhe, Spielplatz, kein Fleck. Wie?',{haar:'#17181c',haut:'#c98f63',oben:'#17181c',kapuze:1,bart:1}],
+ ['Playlist-Paul','Kennt nur noch Kinderlieder. Alle Strophen.',{haar:'#b5532c',oben:'#ffc145',kapuze:1}],['Thermo-Thomas','Trägt seit 2019 dieselbe Funktionsjacke.',{haar:'#8d8a86',oben:'#2f7f86',brille:1,muetze:'#e08a3c'}],
+ ['Bastel-Basti','Hat Glitzer im Bart. Seit Sankt Martin.',{haar:'#6b3f22',oben:'#8a74b8',bart:1,brille:1}],['Kita-Kwame','Weiß immer, wann Schließtag ist.',{haar:'#17181c',haut:'#7a4d31',oben:'#d2362f',bart:1}],
+ ['Hausschuh-Hannes','Ist so losgegangen. Bleibt jetzt so.',{haar:'#d8b069',oben:'#e9dcc3',schuh:'#d2362f'}],['Opa Jupp senior','Hat das früher alles ohne Wickeltisch gemacht.',{haar:'#eeeae2',oben:'#d2362f',brille:1,bart:1,kapuze:1}]];
+STAMM.forEach((s,i)=>MOTIVE['stamm'+i]=()=>person(s[2]));
+LAEDEN.forEach((_,k)=>MOTIVE['laden'+k]=deckMotiv(k));
+MOTIVE.deckel=()=>gruppe([[0,0,0],[.5,.05,.3],[-.35,.08,.45]].map(([x,y,z],i)=>{const g=gruppe(rohr(.36,.4,.13,['#d2362f','#ffc145','#1d2f4f'][i],0,.07,0),rohr(.24,.24,.02,'#fff6e6',0,.145,0));for(let a=0;a<14;a++)g.add(kugel(.05,['#d2362f','#ffc145','#1d2f4f'][i],Math.cos(a*.449)*.4,.03,Math.sin(a*.449)*.4));g.position.set(x,y+i*.02,z);return g}));
+MOTIVE.tuete=()=>{const g=gruppe(kiste(.9,1.15,.4,'#d2362f',0,.58,0,.06),kiste(.92,.18,.42,'#ffc145',0,.62,0,.03));for(let i=0;i<7;i++)g.add(kiste(.13,.16,.36,'#d2362f',-.38+i*.127,1.2,0,.02));const s=new T.Mesh(stern,M('#fff6e6'));s.scale.setScalar(1.6);s.position.set(0,.62,.24);g.add(s);return g};
+
+/* ---------- Gespräche: je Stammgast drei Besuche [Satz, Antwort A, Reaktion, Antwort B, Reaktion] ---------- */
+const REDEN=[
+ [['Moment, Jupp. Ich bin eigentlich in einem Call.','Mikro aus, Kaffee an','Mist. Die haben gerade alle „Kaffee an“ gehört.','Ich flüster nur','Danke. Du bist der Erste heute, der flüstert.'],
+  ['Heute hat die Kleine in die Kamera gewunken. Vor dem ganzen Vorstand.','Und dann?','Der Vorstand hat zurückgewunken. Bestes Meeting seit Jahren.','Beförderung für sie','Sie verhandelt schon. Zwei Kekse mehr am Tag.'],
+  ['Ich hab freitags jetzt frei. Einfach so gefragt.','Stark, Michael','Weißt du, was wir freitags machen? Nix. Es ist herrlich.','Und was macht ihr?','Wir gucken Baggern zu. Stundenlang. Beide.']],
+ [['Kannst du mir den Becher an den Mund halten? Er schläft grad.','Klar, komm her','Du ahnst nicht, wie gut das tut. Der letzte warme Kaffee war im Mai.','Strohhalm?','Ein Strohhalm! Jupp, du bist ein Genie.'],
+  ['Ich wippe sogar, wenn er gar nicht drin ist.','Mach ich auch','An der Supermarktkasse haben neulich drei Papas im Takt gewippt.','Hör einfach auf','Hab ich versucht. Dann wippt mein Fuß allein weiter.'],
+  ['Er ist heute gelaufen. Drei Schritte. Von der Trage weg.','Glückwunsch!','Ja. Und ich steh da mit zwei freien Händen und weiß nicht, wohin damit.','Alles gut bei dir?','Bisschen stolz, bisschen wehmütig. Machst du mir trotzdem einen Kaffee?']],
+ [['Riechst du das? Nix. Genau das ist das Problem.','Ist doch Winter','Das Wetter ist dem Rost egal, Jupp.','Dann grill halt','Das wollte ich hören. Ich hab die Kohle zufällig dabei.'],
+  ['Mein Sohn isst nur Nudeln. Ohne alles. Bei MIR.','Grill die Nudeln','Du lachst. Hab ich gemacht. Er hat zwei Teller gegessen.','Das geht vorbei','Sagt meine Mutter auch. Ich war angeblich genauso.'],
+  ['Gestern hat er die Zange gehalten. Zum ersten Mal.','Ein großer Moment','Er hat „Papa, zurücktreten“ gesagt. Ich hatte was im Auge. Rauch.','Und die Wurst?','Verkohlt. Beste Wurst meines Lebens.']],
+ [['Sag mal, welcher Tag ist heute?','Donnerstag','Dann war ich gestern umsonst in der Kita.','Spielt das eine Rolle?','Nein. Das ist das Schönste, was heute jemand gesagt hat.'],
+  ['Vier Uhr früh. Wir haben Autos sortiert. Nach Gefühl.','Nach Gefühl?','Traurige links, mutige rechts. Der Müllwagen ist der mutigste.','Weckst du mich nächstes Mal?','Nein. Einer von uns muss den Kaffee machen.'],
+  ['Jupp. Er hat durchgeschlafen. Ich nicht. Ich hab geguckt, ob er atmet.','Klassiker','Um fünf bin ich davon wach geworden, dass es so still war.','Setz dich hin','Nur kurz die Augen zu, ja? Weck mich, wenn er in die Schule kommt.']],
+ [['Pflaster? Wechselhose? Reiswaffel? Seil? Hab ich alles.','Wofür das Seil?','Frag nicht. Aber letzten Samstag war ich froh.','Und das Kind?','Moment. Oh. Der ist noch bei Oma. Heute ist ja Oma-Tag.'],
+  ['Der Bollerwagen quietscht. Meine Tochter sagt, er singt.','Dann lass ihn singen','Genau. Ich hab das Öl wieder weggepackt.','Ich hab Öl da','Lieb von dir. Aber sie würde es merken.'],
+  ['Sie passt nicht mehr rein. Die Beine hängen raus.','Und nun?','Jetzt zieht sie. Und ich sitz drin. Bis zur Ecke hat es geklappt.','Behalt ihn trotzdem','Natürlich. Irgendwo muss das Seil ja hin.']],
+ [['Guck. Weiß. Komplett weiß. Nach zwei Stunden Matschküche.','Wie machst du das?','Ich stehe auf einem Bein und bewege mich nicht.','Gleich nicht mehr','Jupp, stell den Kakao weg. Langsam.'],
+  ['Mein Sohn hat meine Schuhe angemalt. Mit Edding.','Oh nein','Ein Hai und ein Bagger. Ich hab geschluckt. Dann hab ich genauer geguckt.','Zeig mal!','Der Hai hat sogar Zähne. Der Bagger auch, irgendwie.'],
+  ['Die Leute fragen, wo man die mit dem Hai kaufen kann.','Und, was sagst du?','Gibt es nur einmal. Künstler ist fünf und macht gerade Mittagsschlaf.','Mach mir auch welche','Er nimmt Aufträge an. Bezahlung in Gummibärchen.']],
+ [['Ich hab seit Tagen dasselbe Lied im Kopf. Das mit dem Hund.','Sing mal','Lieber nicht. Dann hast du es auch.','Ich mach Musik an','Danke. Endlich eine Trompete, die nicht aus Plastik ist.'],
+  ['Neulich allein im Auto. Zwanzig Minuten Kinderlieder. Allein, Jupp.','Kenn ich','Und bei der zweiten Strophe hab ich richtig Gas gegeben.','Such dir Hilfe','Die Hilfe sitzt zu Hause, ist drei und kennt alle Texte.'],
+  ['Ich hab ihr meine alte Lieblingsplatte vorgespielt.','Und?','Sie hat getanzt. Dann hat sie gesagt: Nochmal, Papa. Nochmal!','Bestimmt Protest','Kurz. Dann hat sie den Kopf an die Box gelegt und zugehört.']],
+ [['Es gibt kein schlechtes Wetter, Jupp.','Nur nasse Socken','Dafür hab ich Ersatzsocken. Und Ersatz-Ersatzsocken.','Es ist sonnig','Noch.'],
+  ['Der Reißverschluss ist durch. Nach all den Jahren.','Neue Jacke?','Du redest von einem Familienmitglied.','Sicherheitsnadel?','Hält! Siehst du, die Jacke und ich, wir geben nicht auf.'],
+  ['Der Große will jetzt auch so eine Jacke. „Wie Papa“, hat er gesagt.','Hat er Geschmack','Endlich sagt es mal jemand.','Und jetzt?','Jetzt stehen wir im Regen nebeneinander und nicken. Mehr brauchst du nicht.']],
+ [['Weißt du, wie man Glitzer aus dem Bart bekommt?','Gar nicht','Das sagt der Kinderarzt auch.','Rasieren','Dann hab ich ihn im Gesicht. Hab ich probiert.'],
+  ['Wir bauen ein Raumschiff aus Klorollen. Uns fehlen noch vierzig.','Ich sammel mit','Der Kapitän dankt. Er ist vier und sehr streng.','Vierzig?!','Es hat jetzt auch eine Garage.'],
+  ['Das Raumschiff steht. Es geht nur nicht mehr durch die Tür.','Dann bleibt es','Wohnzimmer ist jetzt Weltraum. Das Sofa ist der Mond.','Säge?','Sag das Wort nie vor dem Kapitän.']],
+ [['Nur damit du es weißt: Nächsten Freitag ist Schließtag.','Woher weißt du das?','Ich lese die Zettel an der Kita-Tür. Alle. Auch die alten.','Oh nein','Komm mit zu uns. Ich koch einen großen Topf, dann sind alle satt.'],
+  ['Elternabend. Zwei Stunden über Matschhosen.','Mit Ergebnis?','Ja. Wir treffen uns nochmal.','Du Armer','Ach, der Kakao war gut. Und die Stühlchen gehen auf den Rücken.'],
+  ['Letzter Kita-Tag. Sie hat ihr Fach selbst ausgeräumt.','Wie war es?','Drei Stöcke, ein Stein, ein Bild von uns beiden. Ich hab alles behalten.','Und die Zettel?','Lese ich weiter. Einer muss den Neuen ja Bescheid sagen.']],
+ [['Ja, das sind Hausschuhe. Ja, ich weiß.','Sieht bequem aus','Ist es auch. Ihr macht euch alle was vor mit euren Schnürsenkeln.','Draußen ist es nass','Ich weiß. Ich weiß es seit der ersten Pfütze.'],
+  ['In der Kita hatten heute alle Hausschuhe an. Ich hab dazugehört.','Endlich zu Hause','Eine Erzieherin hat gefragt, in welcher Gruppe ich bin.','Bei den Igeln?','Bei den Igeln! Woher weißt du das?'],
+  ['Meine Tochter hat mir neue geschenkt. Mit Sohle für draußen.','Sie hat aufgegeben','Nein. Sie hat gesagt: Dann bekommst du keine kalten Füße, Papa.','Zeig her','Schön, oder? Ich hab sie sofort angezogen. Im Laden.']],
+ [['Soso. Mein Junge macht Kaffee. Mit Schaum.','Setz dich, Papa','Schwarz, bitte. Aber der Schaum sieht schon gut aus.','Willst du probieren?','Hm. Sag es keinem. Ich nehm noch einen.'],
+  ['Einen Wickeltisch hatten wir früher nicht. Wir hatten die Waschmaschine.','Beim Schleudern?','Da bist du am besten eingeschlafen.','Hast du gewickelt?','Selten. Zu selten, wenn ich euch hier so sehe.'],
+  ['Ich hab eine Weile zugeguckt, Jupp. Wie du das machst hier.','Und?','Gut machst du das. Hätte ich dir öfter sagen sollen.','Fehlt noch was?','Ja. Ein zweiter Kaffee und du. Setz dich mal fünf Minuten.']]
+];
+
+/* ---------- Entscheidungskarten ---------- */
+let karteOffen=false;
+function karte(frage,opt){karteOffen=true;$('spruch').classList.remove('da');$('frage').textContent=frage;const w=$('wahl');w.textContent='';opt.forEach((o,i)=>{const b=el('button');b.id='wahl-'+i;const im=new Image();im.alt='';im.src=foto(o.bild);b.append(el('b','',o.n),im,el('span','',o.klein||''));b.onclick=()=>{if(!karteOffen)return;$('karte').classList.remove('auf');karteOffen=false;plopp();o.tu();sichern()};w.append(b)});$('karte').classList.add('auf')}
+let laune=1,launeT=0;
+const stoss=n=>{launeT=n*3;laune=1.5;spruch('Gute Stimmung im Laden.')};
+const zahl=n=>{S.geld=Math.max(0,S.geld+n);zeigGeld(n>0);muenze((n>0?'+':'−')+euro(Math.abs(n)),jupp.position.x,2.3,jupp.position.z)};
+const mal=n=>preis()*n;
+const w=(n,bild,klein,tu)=>({n,bild,klein,tu(){zaehl('wahl');xp(4);tu()}});
+const EREIGNISSE=[
+ ()=>karte('Windel-Alarm! Der Papa hat keine mehr dabei.',[w('Eigene Windel spenden','windeln','−'+euro(mal(2))+', spricht sich rum',()=>{zahl(-mal(2));stoss(20)}),w('Geschirrtuch falten','handtuch','Gratis. Mutig.',()=>{if(Math.random()<.55){zahl(mal(9));spruch('Hält! Er gibt fettes Trinkgeld.')}else{zahl(-mal(5));spruch('Hält nicht. Teppichreinigung …')}})]),
+ ()=>karte('Ein Kind brüllt seit zehn Minuten. Alle gucken dich an.',[w('Keks reichen','keks','Kostet '+euro(mal(2)),()=>{zahl(-mal(2));launeT=30;laune=1.6;spruch('Stille. Alle zahlen eine Weile mehr.')}),w('Ententanz','tanz','Kostet nur Würde',()=>{tanzT=5;launeT=20;laune=1.4;spruch('Das Kind lacht. Drei Papas filmen.')})]),
+ ()=>karte('Heute ist Derby. Die Papas wollen gucken.',[w('Beamer leihen','beamer','−'+euro(mal(5))+', Bude voll',()=>{zahl(-mal(5));stoss(35)}),w('Radio reicht','radio','Gratis, gemütlich',()=>{stoss(10)})]),
+ ()=>karte('Oma Trude steht mit einem Kuchen in der Tür.',[w('Stücke verkaufen','stueck','+'+euro(mal(10))+' sofort',()=>{zahl(mal(10));spruch('Ausverkauft in vier Minuten.')}),w('Alle einladen','kuchen','Kommt zurück',()=>{launeT=45;laune=1.6;spruch('Alle selig. Trinkgeld läuft!')})]),
+ ()=>karte('Ein Papa hat sein Portemonnaie im Wickelrucksack verloren.',[w('Geht aufs Haus','herz','Gutes Karma',()=>{S.deckel+=3;zeigGeld();spruch('Er lässt dir 3 Kronkorken da. Sammlerstücke!')}),w('Spülen lassen','muenzen','+'+euro(mal(6))+' gespart',()=>{zahl(mal(6));spruch('Zwei Tassen kaputt, aber sauber.')})]),
+ ()=>karte('Vor der Tür steht eine Kiste ohne Absender.',[w('Aufmachen','neustart','Kann alles sein',()=>{const r=Math.random();if(r<.35){S.tueten++;zeigGeld();spruch('Eine Wundertüte!')}else if(r<.75){zahl(mal(12));spruch('Altes Spielzeug. Läuft im Verkauf super!')}else spruch('Einzelne Kindersocken. 43 Stück. Alle links.')}),w('Zum Nachbarn bringen','herz','Sicher ist sicher',()=>{zahl(mal(5));spruch('War seine. Er bringt die ganze Familie mit.')})]),
+ ()=>karte('Die Kita ruft an: heute spontan früher zu.',[w('Alle Kinder her','tanz','Laut, aber voll',()=>stoss(25)),w('Papas trösten','kasten','−'+euro(mal(3))+' für Brause',()=>{zahl(-mal(3));launeT=45;laune=1.7;spruch('Männer in den Armen. Trinkgeld im Glas.')})]),
+ ()=>karte('Ein Blogger will den Laden testen.',[w('Normal behandeln','cafe','Ehrlich bleibt ehrlich',()=>{xp(20);spruch('„Endlich ein Laden ohne Getue.“ Viel Ruf!')}),w('Kuchen auftürmen','kuchen','−'+euro(mal(5))+', Risiko',()=>{zahl(-mal(5));if(Math.random()<.6)stoss(35);else spruch('Er ist auf Diät. Ups.')})])
+];
+const BUERO=['Drei Stunden Meeting. „Das hätte eine Mail sein können.“ +50 €','Der Drucker geht nicht. Du bist jetzt der Drucker-Mann. +50 €','Um 16 Uhr ruft die Kita an. Um 15:58 der Chef. +50 €'];
+function anfang(){karte(S.buero?'Und jetzt nochmal ehrlich, Jupp:':'Elternzeit vorbei, 300 € in der Tasche. Was nun, Jupp?',[
+ {n:'Zurück ins Büro',bild:'buero',klein:S.buero<3?'+50 € und ein Meeting':'Nur noch Meetings',tu(){if(S.buero<3){S.geld+=50;zeigGeld(true)}spruch(BUERO[S.buero++]||'Das Budget ist eingefroren. Jupp auch.',3000);setTimeout(anfang,2300)}},
+ {n:'Papa-Café aufmachen',bild:'cafe',klein:'Leerer Raum, voller Plan',tu(){S.offen=true;erscheine(D.theke);jupp.position.set(-3.3,0,-1.5);jupp.rotation.y=Math.PI/2;angeboteNeu();zeigGeld();spruch('Jupp zapft von allein. Du machst es hier schön. Lass dir Zeit.',6000)}}])}
+
+/* ---------- Konfetti ---------- */
+const schnipsel=[];function konfetti(){const cs=['#d2362f','#ffc145','#59a9ae','#fff6e6','#1d2f4f'];for(let i=0;i<110;i++){const m=new T.Mesh(G('schnipsel',()=>new T.PlaneGeometry(.12,.08)),mats['s'+i%5]||(mats['s'+i%5]=new T.MeshBasicMaterial({color:farbe(cs[i%5]),side:T.DoubleSide})));m.position.set(Math.random()*8-4,4+Math.random()*4,Math.random()*8-4);szene.add(m);schnipsel.push({m,v:.8+Math.random(),r:Math.random()*6})}}
+
+/* ---------- Verlorene Sachen ---------- */
+const lose=[];
+const SACHEN=[()=>gruppe(rohr(.13,.13,.04,'#59a9ae',0,.1,0),kugel(.08,'#ffe3bd',0,.17,0),kugel(.05,'#d2362f',0,.05,.09)),()=>{const g=gruppe(kugel(.15,'#c98945',0,.16,0),kugel(.12,'#c98945',0,.36,0),kugel(.05,'#c98945',-.1,.46,0),kugel(.05,'#c98945',.1,.46,0));return g},()=>gruppe(kiste(.32,.16,.22,'#ffc145',0,.09,0,.04),kiste(.33,.05,.23,'#d2362f',0,.18,0,.02)),()=>gruppe(kiste(.13,.3,.13,'#e5726a',0,.2,0,.05),kiste(.13,.12,.28,'#e5726a',0,.07,.09,.05),kiste(.14,.07,.14,'#ffffff',0,.34,0,.02))];
+function verliere(){const o=zufall(SACHEN)();const[x,z]=zufall([[-.2,2.4],[1.3,-.9],[.2,.6],[3.2,1.6],[1.9,.9],[-.8,3.4]]);o.scale.setScalar(1.35);o.position.set(x,0,z);szene.add(o);const e=el('div','fund');BL.append(e);lose.push({o,e})}
+
+/* ---------- Gespräche ---------- */
+const gastBlase=el('button','blase ruhig');BL.append(gastBlase);gastBlase.style.display='none';let gastDa=null,frageDa=false;
+gastBlase.onclick=()=>{if(pausiert())return;if(storyDa&&storyDa.da&&!storyDa.geht)storyStart();else if(gastDa)reden(gastDa);else if(frageDa){frageDa=false;EREIGNISSE[S.ereignis++%EREIGNISSE.length]()}};
+function reden(g){const i=g.stamm,n=Math.min(2,herz(i)),[satz,a,ra,b,rb]=REDEN[i][n];fokus=g.o;zeigGeld();$('talk-name').textContent=STAMM[i][0];$('talk-text').textContent=satz;const w=$('talk-wahl');w.textContent='';
+ [[a,ra],[b,rb]].forEach(([t,r],x)=>{const k=el('button','',t);k.id='antwort-'+x;k.onclick=()=>{klang(520,.3,'sine',.07);$('talk-text').textContent=r;w.textContent='';const e=el('button','fertig','Bis bald, '+STAMM[i][0].split('-').pop());e.id='tschuess';e.onclick=()=>{$('talk').classList.remove('auf');fokus=null;gastDa=null;g.t=9;S.herz[i]=n+1;for(let q=0;q<7;q++)setTimeout(()=>teil(szene,g.o.position.x,1.6,g.o.position.z,'herz'),q*120);const neuK=!S.stamm.includes(i);if(neuK)S.stamm.push(i);zaehl('rede');xp(15);const p=preis()*8;S.geld+=p;muenze('♥ +'+euro(p),g.o.position.x,1.9,g.o.position.z,1);kling();zeigGeld(true);if(neuK)spruch(STAMM[i][0]+' ist jetzt im Album.');else if(n===2)spruch(STAMM[i][0]+' gehört jetzt zur Familie.');sichern()};w.append(e)};w.append(k)});
+ $('talk').classList.add('auf')}
+
+/* ---------- Tippen: alles ohne Zeitdruck ---------- */
+function tippen(x,y){if(pausiert()||!S.offen)return;const nah=(o,h=.2)=>{const[a,b]=aufSchirm(o.position.x,o.position.y+h,o.position.z);return Math.hypot(a-x,b-y)};
+ if(ansicht==='strasse'){for(let i=0;i<POST.length;i++)if(postObj[i].visible&&nah(postObj[i],0)<42){S.post.push(i);xp(15);zeigFund('Postkarte aus '+POST[i][0],POST[i][1]+' (+3 % Einnahmen)','post'+i%3);return}
+  if(!bahn.userData.weg&&Math.abs(bahn.position.x-istGx)<9){const[,b]=aufSchirm(bahn.position.x,1.3,7.2);if(Math.abs(b-y)<55){bahn.userData.weg=true;zaehl('bahn');S.geld+=mal(8);zeigGeld(true);muenze('Kling kling! +'+euro(mal(8)),istGx,2.6,7.2,1);klang(1500,.25,'triangle',.1);setTimeout(()=>klang(1500,.3,'triangle',.1),180)}}return}
+ for(let i=lose.length-1;i>=0;i--)if(nah(lose[i].o)<44){const l=lose[i];zaehl('fund');xp(4);if(Math.random()<.35){S.deckel++;muenze('+1 Kronkorken',l.o.position.x,.8,l.o.position.z,1);zeigGeld()}else verdiene(preis()*4,l.o.position.x,.8,l.o.position.z,'Gefunden! ');plopp();szene.remove(l.o);l.e.remove();lose.splice(i,1);return}
+ for(const t of TISCHE){if(!t.tip)continue;const[a,b]=aufSchirm(t.x+.1,.8,t.z);if(Math.hypot(a-x,b-y)<46){const n=t.tip;t.tip=0;t.geld.visible=false;zaehl('tip');xp(2);muenzflug(t.x,.85,t.z);verdiene(n,t.x,1.3,t.z,' ');return}}
+ if(kater.visible&&nah(kater,.3)<40){for(let i=0;i<4;i++)teil(szene,kater.position.x,.6,kater.position.z,'herz');muenze(zufall(['Miau!','Mrrrr …','Schnüss!']),kater.position.x,.8,kater.position.z);klang(640,.35,'triangle',.05,420);if(kater.userData.z==='schlaf')kater.userData.t=.5;return}
+ if(gastDa&&nah(gastDa.o,1)<44)return reden(gastDa);
+ const g=gaeste.find(g=>nah(g.o,.9)<34);if(g){muenze(zufall(['Moin!','Na?','Tach, Jupp!','Schön hier.','Lecker!','Alles jot?']),g.o.position.x,1.9,g.o.position.z);g.wink=2.2;klang(420,.2,'sine',.05);return}
+ if(nah(jupp,1)<40){tanzT=Math.max(tanzT,1.2);klang(480,.25,'sine',.06)}}
+function bedient(s){const g=s.gast;s.gast=null;s.p=0;S.gaeste++;zaehl('gast');xp(1);S.geld+=preis()*laune;zeigGeld();
+ const t=g.tisch||TISCHE.find(t=>hat(t.id)&&!t.gast&&!(storyDa&&t.id==='tisch4'));g.o.userData.traegt=true;if(t){t.gast=g;g.sitz=t;g.z='zumTisch';g.weg=WEGE[t.id].slice()}else{g.z='geht';g.weg=[[-.2,1.2],[4.6,1.3],[9,1.4]]}}
+
+/* ---------- Gäste ---------- */
+const gaeste=[];
+const stationen=[-1.5,.1].map((z,i)=>{const e=el('div','blase auftrag'+''),t=el('span'),b=el('i'),u=el('u');b.append(u);e.append(t,b);e.style.display='none';BL.append(e);return{z,gast:null,p:0,e,t,u,wer:()=>i?kalle:jupp,an:()=>i?hat('kalle'):true}});
+const raeum=g=>{szene.remove(g.o);entsorgen(g.o);if(g.kind){szene.remove(g.kind);entsorgen(g.kind)}};
+let momentT=25,momentNr=0;const stammFrei=()=>Math.min(STAMM.length,2+2*S.laeden.length+(S.laeden.length===5?2:0));
+const offeneGeschichten=()=>STAMM.map((_,i)=>i).filter(i=>i<stammFrei()&&herz(i)<3&&(i!==11||S.story>=38));
+/* Höchstens eine Sache gleichzeitig, und nichts läuft weg */
+function moment(){const frei=TISCHE.find(t=>hat(t.id)&&!t.gast),off=offeneGeschichten(),n=momentNr++%4;
+ if((n===0||n===2)&&frei&&off.length){const w=Math.min(...off.map(herz));neuerGast(zufall(off.filter(i=>herz(i)===w)),frei);return true}
+ if(n===1&&summe(S.laden)>=2){frageDa=true;return true}
+ if(!lose.length){verliere();return true}return false}
+const wartetWas=()=>!!storyDa||frageDa||lose.length>0||gaeste.some(g=>g.stamm!=null&&g.z!=='geht');
+function neuerGast(st=null,tisch=null){const l=st!=null?STAMM[st][2]:papaLook(),mitKind=st==null&&Math.random()<.6;if(!mitKind&&st==null)l.trage=Math.random()<.6;if(st==null){if(!l.trage&&Math.random()<.35)l.rucksack=zufall(['#59a9ae','#ffc145','#7d6aa8','#8b5e3b']);if(winter&&Math.random()<.55)l.schal=zufall(['#d2362f','#ffc145','#2f7f86','#fff6e6'])}const o=mitSchatten(person(l));o.position.set(6.4,-.3,1.3+Math.random()*.5);szene.add(o);const g={o,weg:[[4.6,1.3],[1.6,1.2]],z:'kommt',t:0,sitz:null,stamm:st,tisch};if(tisch)tisch.gast=g;
+ if(mitKind){g.kind=mitSchatten(person({...kindLook(l),...(winter&&Math.random()<.5?{muetze:zufall(['#d2362f','#59a9ae','#ffc145']),schal:zufall(['#fff6e6','#e5726a'])}:{})}));g.kind.position.set(7,-.3,1.6);szene.add(g.kind);g.spiel=V(-2.5+(Math.random()-.5)*1.3,.05,2.6+(Math.random()-.5)*1.1)}gaeste.push(g)}
+function lauf(o,x,z,v,dt){const dx=x-o.position.x,dz=z-o.position.z,d=Math.hypot(dx,dz);if(d<.05)return true;const s=Math.min(d,v*dt);if(o.userData.K&&o.userData.J)o.userData.schritt+=s*4.7*o.userData.tempo;o.position.x+=dx/d*s;o.position.z+=dz/d*s;const w=Math.atan2(dx,dz);let a=w-o.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));o.rotation.y+=a*Math.min(1,dt*10);o.position.y=o.position.x>4.1?-.3:0;return d-s<.05}
+const WEGE={tisch1:[[.1,-1.2],[.25,-2.7]],tisch2:[[1.6,-1.55],[2.25,-2.7]],tisch3:[[.9,-.4],[2.25,-.3]],tisch4:[[-.2,1.4],[.95,3.1]]};
+let uhr=0,spawn=1,tanzT=0;
+function schritt(dt){uhr+=dt;S.zeit+=dt;S.geld+=nebenSumme(ansicht==='laden'?S.laden:-1)*dt;
+ if(ansicht==='strasse')return;
+ launeT-=dt;if(launeT<=0)laune=1;
+ const wartend=gaeste.filter(g=>g.z==='kommt'||g.z==='wartet');
+ spawn-=dt;if(spawn<=0&&wartend.length<2&&gaeste.length<8){neuerGast();spawn=(hat('kalle')?3:4.2)*(.7+Math.random()*.6)}
+ if(!wartetWas()&&!fokus&&S.gaeste>3&&!(storyT<=4&&bereit()&&S.laden===naechsteSzene().akt)){momentT-=dt;if(momentT<=0){momentT=16+Math.random()*12;moment()}}
+ storySchritt(dt);
+ lose.forEach(l=>l.o.rotation.y+=dt*.8);
+ for(const s of stationen){if(!s.an())continue;const w=s.wer(),ich=w===jupp;if(ich&&(juppWeg||fokus&&fokus.story))continue;
+  if(!s.gast){const g=gaeste.find(g=>g.z==='wartet'&&(ich||g.stamm==null));if(g){s.gast=g;g.z='zurTheke';g.weg=[[-1.3,s.z+.25]];g.s=s}}
+  else if(s.gast.z==='bestellt'){s.p+=dt/(dauer()*(ich?1:1.6/(1+.1*lv('kalle'))));s.u.style.width=Math.min(100,s.p*100)+'%';if(s.p>=1)bedient(s)}
+  const arb=s.gast&&s.gast.z==='bestellt';w.userData.p=s.p;haltung(w,ich&&tanzT>0?'tanz':arb?'zapf':'theke')}
+ tanzT-=dt;
+ let slot=0;
+ for(let i=gaeste.length-1;i>=0;i--){const g=gaeste[i],o=g.o;let geht=false;
+  if(g.weg.length){geht=true;if(lauf(o,...g.weg[0],g.z==='zurTheke'?1.9:1.6,dt))g.weg.shift();if(!g.weg.length){geht=false;
+    if(g.z==='kommt')g.z='wartet';else if(g.z==='zurTheke'){g.z='bestellt';const s=g.s;s.t.textContent=zufall(LAEDEN[S.laden].sorten);s.p=0;o.rotation.y=-Math.PI/2}
+    else if(g.z==='zumTisch'){g.z='sitzt';g.t=g.stamm!=null?1e9:13+Math.random()*9;if(g.stamm!=null)gastDa=g;o.rotation.y=Math.PI/2;o.position.y=-.07;o.userData.traegt=false;o.userData.ruhe='steh';g.sitz.cup.visible=true;o.userData.tischTasse=g.sitz.cup;haltung(o,'sitz')}
+    else if(g.z==='geht'){raeum(g);gaeste.splice(i,1);continue}}}
+  if(g.z==='sitzt'){g.t-=dt;haltung(o,fokus===o?'rede':'sitz');if(g.t<=0){g.sitz.tip+=preis()*1.1*laune;g.sitz.geld.visible=true;g.sitz.gast=null;o.userData.tischTasse=null;g.sitz.cup.visible=false;o.position.y=0;g.z='geht';const w=WEGE[g.sitz.id][0];g.weg=[w,[1.7,1.2],[4.6,1.3],[9,1.4]]}}
+  else{o.userData.ruhe=g.z==='bestellt'?'warte':g.wink>0?'winkt':'steh';if(g.wink>0)g.wink-=dt;gehen(o,uhr,geht)}
+  if(g.kind){const k=g.kind,spielt=hat('teppich')&&['zurTheke','bestellt','zumTisch','sitzt'].includes(g.z);let l;
+   if(spielt){l=!lauf(k,g.spiel.x,g.spiel.z,1.7,dt);k.position.y=l?0:.045;k.userData.ruhe=((uhr+k.userData.ph*7)%22)<14?'spiel':'huepf'}
+   else{const zx=o.position.x+(g.z==='sitzt'?1.35:.45),zz=o.position.z+(g.z==='sitzt'?.35:.42);k.userData.ruhe='steh';l=!lauf(k,zx,zz,2,dt)}
+   gehen(k,uhr,l)}}
+ gaeste.filter(g=>g.z==='wartet').forEach(g=>{const an=lauf(g.o,-.25+slot*.72,-.45,1.6,dt);g.o.userData.ruhe=g.wink>0?'winkt':'steh';if(g.wink>0)g.wink-=dt;gehen(g.o,uhr,!an);if(an)g.o.rotation.y=-Math.PI/2;slot++});
+}
+function gassenSchritt(dt){bahnT-=dt;if(bahnT<=0){bahnT=26;bahn.position.x=istGx-20;bahn.userData.weg=false}bahn.position.x+=dt*3.4;
+ if(passanten.length<7){const o=mitSchatten(person({...papaLook(),...(winter?{schal:zufall(['#d2362f','#ffc145','#2f7f86']),muetze:Math.random()<.5?zufall(['#1d2f4f','#d2362f','#5b7f4f']):0}:{}),rucksack:Math.random()<.3?'#59a9ae':0})),r=Math.random()<.5?1:-1;o.position.set(Math.random()*24-1,0,2+Math.random()*2);gasse.add(o);passanten.push({o,r,v:.5+Math.random()*.4})}
+ for(const p of passanten){p.o.position.x+=p.r*p.v*dt;p.o.userData.schritt+=p.v*dt*4.7;p.o.rotation.y=p.r*Math.PI/2;gehen(p.o,uhr*.7,true);if(p.o.position.x>26||p.o.position.x<-4)p.r*=-1}
+ postObj.forEach((o,i)=>{o.visible=POST[i][2]<S.laeden.length&&!S.post.includes(i);o.rotation.z=.12+Math.sin(uhr*1.4+i)*.1;o.scale.setScalar(1.05+Math.sin(uhr*1.6+i)*.06)})}
+
+/* ---------- Leben: Dampf, Staub, Funkeln, Münzen, Kater, Fluss ---------- */
+const punkt=(f)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');f(x);return new T.CanvasTexture(c)};
+const weich=punkt(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#ffffffff');g.addColorStop(.5,'#ffffff77');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,64,64)});
+const blitz=punkt(x=>{x.translate(32,32);x.fillStyle='#fff';for(let i=0;i<2;i++){x.beginPath();x.moveTo(0,-30);x.quadraticCurveTo(3,-3,30,0);x.quadraticCurveTo(3,3,0,30);x.quadraticCurveTo(-3,3,-30,0);x.quadraticCurveTo(-3,-3,0,-30);x.fill();x.rotate(Math.PI/4);x.scale(.5,.5)}});
+const herzT=punkt(x=>{x.fillStyle='#fff';x.beginPath();x.moveTo(32,56);x.bezierCurveTo(-6,30,8,6,24,10);x.quadraticCurveTo(30,12,32,20);x.quadraticCurveTo(34,12,40,10);x.bezierCurveTo(56,6,70,30,32,56);x.fill()});
+const TEILE=[];for(let i=0;i<54;i++){const s=new T.Sprite(new T.SpriteMaterial({map:weich,transparent:true,depthWrite:false,opacity:0}));s.visible=false;TEILE.push({s,t:1,d:1})}
+const teil=(sz,x,y,z,art)=>{const p=TEILE.find(p=>p.t>=p.d);if(!p)return;const r=()=>Math.random()-.5;p.art=art;p.t=0;sz.add(p.s);p.s.visible=true;p.s.position.set(x+r()*.06,y,z+r()*.06);const m=p.s.material;
+ if(art==='dampf'){m.map=weich;m.color.set('#ffffff');p.d=2+Math.random();p.v=[r()*.05,.17,r()*.05];p.a=.24;p.g=[.09,.3]}
+ else if(art==='rauch'){m.map=weich;m.color.set('#e8edf0');p.d=5;p.v=[.16,.42,-.05];p.a=.5;p.g=[.25,1.1]}
+ else if(art==='staub'){m.map=weich;m.color.set('#d9b98c');p.d=.8+Math.random()*.4;p.v=[r()*1.7,.25+Math.random()*.3,r()*1.7];p.a=.6;p.g=[.22,.6]}
+ else if(art==='funkel'){m.map=blitz;m.color.set(Math.random()<.5?'#ffd772':'#ffffff');p.d=.9+Math.random()*.7;p.v=[r()*.9,.5+Math.random()*.7,r()*.9];p.a=1;p.g=[.26,.04]}
+ else{m.map=herzT;m.color.set('#e2473f');p.d=2.2;p.v=[r()*.22,.42,r()*.22];p.a=.95;p.g=[.16,.24]}};
+function teileSchritt(dt){for(const p of TEILE){if(p.t>=p.d)continue;p.t+=dt;const q=Math.min(1,p.t/p.d);if(q>=1){p.s.visible=false;continue}p.s.position.x+=p.v[0]*dt+(p.art==='herz'?Math.sin(p.t*3+p.d)*.002:0);p.s.position.y+=p.v[1]*dt;p.s.position.z+=p.v[2]*dt;if(p.art==='staub'){p.v[0]*=.94;p.v[2]*=.94}p.s.scale.setScalar(p.g[0]+(p.g[1]-p.g[0])*q);p.s.material.opacity=p.a*Math.min(1,q*6)*(1-q)*(p.art==='dampf'||p.art==='rauch'?1:1.4)}}
+const jubel=(x,y,z)=>{for(let i=0;i<9;i++)teil(szene,x,Math.max(.1,y-.75),z,'staub');for(let i=0;i<9;i++)teil(szene,x+(Math.random()-.5)*.8,y+Math.random()*.4,z+(Math.random()-.5)*.8,'funkel')};
+/* Münzen fliegen in die Kasse */
+function muenzflug(x,y,z){const[a,b]=aufSchirm(x,y,z);for(let i=0;i<6;i++){const e=el('i','taler');BL.append(e);const dx=(Math.random()-.5)*60,k=e.animate?e.animate([{transform:`translate(${a}px,${b}px) scale(.5)`},{transform:`translate(${a+dx}px,${b-46-Math.random()*26}px) scale(1.1)`,offset:.3,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translate(34px,46px) scale(.65)'}],{duration:820+i*85,delay:i*45,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'}):null;if(k)k.onfinish=()=>{e.remove();if(i===0)zeigGeld(true)};else e.remove()}}
+
+/* Kater Schnüss: schläft, streckt sich, spaziert */
+const kater=(()=>{const g=new T.Group(),f='#e39a4e',d='#c67c34',w='#fff3e0',K=new T.Group(),kopf=new T.Group(),beine=[];g.add(K);
+ K.add(backen(gruppe(kugel(.17,f,0,.27,-.02,[.85,.82,1.45]),kugel(.12,w,0,.235,.12,[.75,.75,.8]),[-.12,0,.12].map(z=>kugel(.12,d,0,.345,z-.03,[.9,.55,.22])))));
+ kopf.position.set(0,.4,.22);kopf.add(backen(gruppe(kugel(.135,f,0,0,0,[1.05,.95,.95]),kugel(.06,w,-.035,-.045,.105,[1,.75,.7]),kugel(.06,w,.035,-.045,.105,[1,.75,.7]),kugel(.018,'#d96a5f',0,-.015,.14),[-1,1].map(s=>{const m=new T.Mesh(G('ohr',()=>new T.ConeGeometry(.05,.1,10)),M(f));m.position.set(s*.075,.125,0);m.rotation.z=-s*.25;m.castShadow=true;return m}),[-1,0,1].map(s=>kugel(.03,d,s*.045,.115,.05,[.4,.4,1.2])))));
+ const auf=new T.Group(),zu=new T.Group();for(const s of[-1,1]){auf.add(kugel(.02,'#26201a',s*.055,.02,.12,[.9,1.2,.6]));zu.add(kiste(.045,.008,.01,'#7a4a20',s*.055,.015,.128,.003))}kopf.add(auf,zu);K.add(kopf);
+ for(const[x,z]of[[-.07,.15],[.07,.15],[-.07,-.17],[.07,-.17]]){const b=new T.Group();b.position.set(x,.22,z);b.add(backen(gruppe(rohr(.035,.03,.2,f,0,-.1,0),kugel(.04,w,0,-.195,.015,[1,.7,1.3]))));K.add(b);beine.push(b)}
+ const sch=[];let p=K;for(let i=0;i<4;i++){const s=new T.Group();s.position.set(0,i?.0:.3,i?-.11:-.24);s.add(backen(gruppe(kugel(.042-.003*i,i%2?d:f,0,0,-.055,[1,1,1.75]))));p.add(s);sch.push(s);p=s}
+ g.userData={K,kopf,auf,zu,beine,sch,z:'schlaf',t:20,ziel:null};g.position.set(-.5,0,3.2);g.scale.setScalar(1.15);g.rotation.y=.9;g.visible=false;szene.add(g);return g})();
+const KATZE=[[-.5,3.2],[2.6,1.9],[.3,2.3],[3.5,3.3],[-.2,1.75]];
+function katerSchritt(dt){const u=kater.userData,t=uhr;kater.visible=ansicht==='laden'&&hat('teppich');if(!kater.visible)return;u.t-=dt;let geh=false;
+ if(u.z==='geh'){geh=true;if(lauf(kater,...u.ziel,.55,dt)){u.z='sitz';u.t=5+Math.random()*5}}
+ else if(u.t<=0){if(u.z==='schlaf'){u.z='sitz';u.t=4}else if(Math.random()<.5){u.z='schlaf';u.t=18+Math.random()*16}else{u.z='geh';u.ziel=zufall(KATZE)}}
+ const q=Math.min(1,dt*4),sl=u.z==='schlaf',si=u.z==='sitz';const lerp=(o,k,v)=>o[k]+=(v-o[k])*q;
+ lerp(u.K.position,'y',sl?-.13+.008*Math.sin(t*1.5):si?-.05:0);lerp(u.K.rotation,'x',si?-.42:0);u.K.scale.y+=((sl?.95+.03*Math.sin(t*1.5):1)-u.K.scale.y)*q;
+ lerp(u.kopf.rotation,'x',sl?.35:si?.42+.05*Math.sin(t*.8):0);lerp(u.kopf.rotation,'y',sl?.5:.4*Math.sin(t*.5)*Math.sin(t*.23));lerp(u.kopf.position,'y',sl?.3:.4);u.auf.visible=!sl&&Math.sin(t*1.3)>-.97;u.zu.visible=!u.auf.visible;
+ u.beine.forEach((b,i)=>{lerp(b.rotation,'x',geh?.55*Math.sin(t*7+(i===0||i===3?0:Math.PI)):sl?(i<2?-1.25:1.25):si?(i<2?.42:-.9):0)});
+ u.sch.forEach((s,i)=>{s.rotation.x=sl?0:.42-(i*.05);s.rotation.y=sl?.55:.24*Math.sin(t*(geh?2.6:1.2)-i*.8)});}
+
+/* Fenster: Schiff, Bahn auf der Brücke, Wolken, Glitzern auf dem Rhein */
+R.localClippingEnabled=true;const schnitt=[new T.Plane(V(1,0,0),3.98),new T.Plane(V(-1,0,0),3.98)];
+const fensterding=(w,h,map,y,z,cl=schnitt)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,clippingPlanes:cl}));m.position.set(0,y,z);m.renderOrder=1;szene.add(m);return m};
+const wolken=[0,1,2].map(i=>{const m=fensterding(2.2-i*.4,.75-i*.12,bild(256,96,c=>{c.fillStyle='#ffffffdd';[[60,58,46],[105,42,40],[150,46,44],[198,60,38],[128,64,60]].forEach(([x,y,r])=>{c.beginPath();c.ellipse(x,y,r,r*.62,0,0,7);c.fill()})}),3.72-i*.28,-4.075+i*.001);m.position.x=-3+i*2.9;return m});
+const schiff=fensterding(1.5,.46,bild(384,118,c=>{c.fillStyle='#ffffff';c.fillRect(60,44,250,34);c.fillRect(110,16,150,30);c.fillStyle='#8fc4d6';for(let i=0;i<8;i++)c.fillRect(72+i*29,52,18,14);for(let i=0;i<4;i++)c.fillRect(120+i*34,23,22,13);c.fillStyle='#d2362f';c.beginPath();c.moveTo(20,74);c.lineTo(372,74);c.lineTo(338,108);c.lineTo(46,108);c.fill();c.fillStyle='#fff6e6';c.fillRect(30,82,330,5);c.fillStyle='#1d2f4f';c.fillRect(196,0,16,18);c.fillStyle='#ffffff88';c.fillRect(0,108,384,4)}),1.18,-4.068);
+const zug=fensterding(.95,.11,bild(256,30,c=>{c.fillStyle='#f7f3ea';for(let i=0;i<3;i++){c.fillRect(i*86,2,80,24)}c.fillStyle='#d2362f';for(let i=0;i<3;i++)c.fillRect(i*86,18,80,8);c.fillStyle='#2f4257';for(let i=0;i<12;i++)c.fillRect(6+i*21+Math.floor(i/4)*2,6,13,9)}),1.79,-4.066,[new T.Plane(V(1,0,0),3.98),new T.Plane(V(-1,0,0),-1.35)]);
+const glitz=[0,1].map(i=>{const t=bild(512,128,c=>{c.fillStyle='#ffffff';for(let k=0;k<46;k++)c.fillRect((k*73+i*31)%500,(k*37)%124,14+(k*11)%26,2)});t.wrapS=T.RepeatWrapping;return fensterding(8,1.05,t,1.1,-4.072+i*.001)});
+let zugT=8;
+/* Hängelampen, Wandlampen, Regal, Tafel */
+const haenge=[];function lampe(x,z){const g=new T.Group();g.position.set(x,4,z);const k=rohr(.012,.012,1.05,'#2a2d33',0,-.52,0),s=rohr(.09,.27,.2,'#d2362f',0,-1.12,0),r=rohr(.275,.275,.025,'#ffc145',0,-1.22,0);g.add(backen(gruppe(k,s,r)));const b=new T.Mesh(G('k'),new T.MeshBasicMaterial({color:0xfff0c4}));b.scale.setScalar(.085);b.position.y=-1.22;g.add(b);const h=new T.Sprite(new T.SpriteMaterial({map:weich,color:0xffc070,transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));h.scale.setScalar(1.7);h.position.y=-1.24;g.add(h);g.userData={b,h,ph:x};haenge.push(g);return g}
+const flaschenregal=()=>{const g=gruppe(kiste(.3,.05,2.1,'#a87c4f',0,0,0,.02),kiste(.3,.05,2.1,'#a87c4f',0,.46,0,.02));for(let e=0;e<2;e++)for(let i=0;i<9;i++){const z=-.92+i*.23,y=.025+e*.46;if((i+e)%3===0)g.add(tasse(0,y,z),tasse(0,y+.09,z));else if((i+e)%3===1)g.add(rohr(.05,.055,.2,['#4f8a4c','#7a4a22','#59a9ae'][i%3],0,y+.1,z),rohr(.02,.03,.09,['#4f8a4c','#7a4a22','#59a9ae'][i%3],0,y+.24,z));else g.add(rohr(.065,.065,.16,['#d2362f','#ffc145','#e5726a'][i%3],0,y+.08,z),rohr(.068,.068,.03,'#f7f3ea',0,y+.175,z))}return backen(g)};
+const tafel=()=>{const t=bild(256,340,(c,w,h)=>{c.fillStyle='#27333a';c.fillRect(0,0,w,h);c.fillStyle='#ffffffcc';c.font='700 34px "Baloo 2","Trebuchet MS",sans-serif';c.textAlign='center';c.fillText('Heute',w/2,48);c.font='600 23px "Baloo 2","Trebuchet MS",sans-serif';c.textAlign='left';LAEDEN[S.laden].sorten.slice(0,5).forEach((s,i)=>{c.fillStyle=['#ffffffcc','#ffd98a'][i%2];c.fillText(s,20,104+i*44,216)});c.strokeStyle='#ffd98a';c.lineWidth=3;c.beginPath();c.moveTo(70,62);c.quadraticCurveTo(128,72,186,60);c.stroke()});const m=new T.Mesh(new T.PlaneGeometry(.92,1.2),new T.MeshStandardMaterial({map:t,roughness:.9}));m.rotation.y=Math.PI/2;m.position.x=.035;return gruppe(kiste(.05,1.32,1.04,'#a87c4f',0,0,0,.02),m)};
+/* weiche Schatten in den Ecken und unter den Figuren */
+{const e=bild(64,64,c=>{const g=c.createLinearGradient(0,0,64,0);g.addColorStop(0,'#3a241466');g.addColorStop(1,'#3a241400');c.fillStyle=g;c.fillRect(0,0,64,64)});const mk=(w,rz,x,z)=>{const m=new T.Mesh(new T.PlaneGeometry(1.1,w),new T.MeshBasicMaterial({map:e,transparent:true,depthWrite:false}));m.rotation.set(-Math.PI/2,0,rz);m.position.set(x,.006,z);szene.add(m)};mk(8,0,-3.45,0);mk(8,-Math.PI/2,0,-3.45)}
+const schattenM=new T.MeshBasicMaterial({map:weich,color:0x2a1608,transparent:true,opacity:.36,depthWrite:false});
+const mitSchatten=o=>{const m=new T.Mesh(G('schatten',()=>new T.PlaneGeometry(1,1)),schattenM);m.rotation.x=-Math.PI/2;m.position.y=.014;m.scale.setScalar(.95);o.add(m);return o};
+/* sanfte Spiegelungen */
+{const s=new T.Scene(),b=(c,w,h,d,x,y,z,k=1)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.BackSide}));m.position.set(x,y,z);s.add(m)};b('#a59b90',20,12,20,0,4,0);const f=(c,w,h,x,y,z,ry,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;s.add(m)};f('#dff2ff',12,6,0,4,-9,0,3.2);f('#ffe2b8',8,5,9,5,2,Math.PI/2,2);const p=new T.PMREMGenerator(R);const e=p.fromScene(s,.04).texture;szene.environment=gasse.environment=e;p.dispose()}
+let dampfT=0,lichtAlt=-1;
+function leben(dt){const im=ansicht==='laden';teileSchritt(dt);katerSchritt(dt);dampfT-=dt;
+ if(im){if(dampfT<=0){dampfT=.34;for(const t of TISCHE)if(t.cup&&t.cup.visible&&Math.random()<.4)teil(szene,t.x-.2,.87,t.z+.05,'dampf');for(const s of stationen)if(s.gast&&s.p>.3&&s.p<.8)teil(szene,-2.45,1.5,s.z,'dampf');if(fokus&&!fokus.story&&Math.random()<.25)teil(szene,fokus.position.x,1.75,fokus.position.z,'herz')}
+  wolken.forEach((w,i)=>{w.position.x+=dt*(.035+i*.014);if(w.position.x>5.2)w.position.x=-5.2;w.material.color.copy(glas.material.color)});schiff.position.x-=dt*.13;if(schiff.position.x<-9)schiff.position.x=5;schiff.position.y=1.18+.012*Math.sin(uhr*1.1);schiff.rotation.z=.008*Math.sin(uhr*.9);
+  zugT-=dt;zug.position.x+=dt*.55;if(zugT<0){zugT=21;zug.position.x=-4.6}for(const m of[schiff,zug])m.material.color.copy(glas.material.color).lerp(farbe('#ffffff'),.25);
+  glitz.forEach((g,i)=>{g.material.map.offset.x=(i?-1:1)*uhr*.012;g.material.opacity=(.2+.14*Math.sin(uhr*(.9+i*.4)+i*2))*(1-.4*nacht)});
+  (raum.userData.wimpel||[]).forEach((m,i)=>{m.rotation.z=.1*Math.sin(uhr*1.3+i*.55);m.rotation.x=.05*Math.sin(uhr*.9+i)});
+  haenge.forEach(l=>{l.rotation.z=.022*Math.sin(uhr*.9+l.userData.ph);l.rotation.x=.018*Math.sin(uhr*.7+l.userData.ph);l.userData.h.material.opacity=storyDa&&storyDa.s.aus&&fokus?0:.62*nacht+.05});
+  pflanzen.forEach((p,i)=>{p.rotation.z=.025*Math.sin(uhr*.9+i*2);p.rotation.x=.02*Math.sin(uhr*.7+i)});
+  for(const o of[jupp,kalle])figur(o,dt,uhr);if(storyDa)for(const w in storyDa.leute)figur(storyDa.leute[w],dt,uhr);for(const g of gaeste){figur(g.o,dt,uhr);if(g.kind)figur(g.kind,dt,uhr)}}
+ else{if(dampfT<=0){dampfT=.7;S.laeden.forEach((_,k)=>{if(Math.abs(HX(k)-istGx)<9)teil(gasse,HX(k)+1.2,3.5+(2+k%2)*1.35+1,-1.4,'rauch')})}baeume.forEach((b,i)=>{b.rotation.z=.018*Math.sin(uhr*.8+i*1.7);b.rotation.x=.012*Math.sin(uhr*.6+i)});for(const p of passanten)figur(p.o,dt,uhr);if(storyDa)for(const w in storyDa.leute){haltung(storyDa.leute[w],storyDa.redet===w?'erzaehl':storyDa.s.fest&&w!=='j'&&w!=='o'?'winkt':'steh');figur(storyDa.leute[w],dt,uhr)}for(const o of tanzende)figur(o,dt,uhr);if(storyDa&&storyDa.s.fest&&Math.random()<.12)teil(gasse,istGx+(Math.random()-.5)*7,2.4+Math.random()*2.4,2+Math.random()*2,'funkel');laternen.forEach(l=>l.material.opacity=.5*nacht);
+  radler.position.x+=radler.userData.r*dt*1.5;if(Math.abs(radler.position.x-11)>19)radler.userData.r*=-1;radler.rotation.y=radler.userData.r>0?0:Math.PI;radler.position.y=.012*Math.sin(uhr*9);figur(radler.userData.papa,dt,uhr);radler.userData.raeder.forEach(r=>r.rotation.z-=dt*5)}
+ if(Math.abs(nacht-lichtAlt)>.02){lichtAlt=nacht;const e=.26-.14*nacht;for(const k in mats)if(mats[k].isMeshStandardMaterial)mats[k].envMapIntensity=e;netzM.envMapIntensity=e;glanzM.envMapIntensity=e*2.4;[boden.material,wandM,strasse.material].forEach(m=>m.envMapIntensity=e*.7)}}
+
+/* Die Straße bekommt mehr Leben */
+const winter=[11,0,1].includes(new Date().getMonth());
+const laternen=[];for(let k=0;k<5;k++){const x=HX(k)+1.9,g=backen(gruppe(rohr(.045,.07,2.7,'#26384a',x,1.35,4.45),rohr(.12,.14,.12,'#26384a',x,.06,4.45),rohr(.17,.09,.12,'#26384a',x,3.12,4.45),kugel(.14,'#ffe6ae',x,2.95,4.45),kiste(.34,.04,.04,'#26384a',x,2.45,4.45,.01)));gasse.add(g);const h=new T.Sprite(new T.SpriteMaterial({map:weich,color:0xffbf6a,transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));h.scale.setScalar(2.6);h.position.set(x,2.95,4.5);gasse.add(h);laternen.push(h)}
+{const c=['#c9b8a3','#b9a99a','#c4a08c','#a9b0ab'],g=new T.Group();for(let i=0;i<13;i++){const h=3.4+(i*37%5)*.55,x=-9+i*3.4;g.add(kiste(3.3,h,2,c[i%4],x,h/2,-7.5,.04));const d=new T.Mesh(G('dach2',()=>{const s=new T.Shape();s.moveTo(-1.75,0);s.lineTo(1.75,0);s.lineTo(0,1.1);const x=new T.ExtrudeGeometry(s,{depth:2.1,bevelEnabled:false});x.translate(0,0,-1.05);return x}),M(winter?'#eef2f4':'#80564a'));d.position.set(x,h,-7.5);g.add(d);for(let e=0;e<2;e++)for(let q=-1;q<2;q++)g.add(kiste(.55,.75,.06,'#8fc4d6',x+q,1.5+e*1.3,-6.48,.02))}gasse.add(backen(g))}
+{const g=new T.Group();for(let i=0;i<9;i++){const x=-3+i*3.2;g.add(kugel(.42,winter?'#dfe8e6':'#6da65c',x,.25,.35,[1.4,.7,.7]))}g.add(kiste(60,.12,.22,'#cfd6d6',10,0,4.86,.03));for(let i=0;i<3;i++){const x=HX(i)+4.05;g.add(kiste(.5,.75,.42,'#d2362f',x,.55,1.6,.05),kiste(.52,.05,.44,'#ffc145',x,.9,1.6,.02),rohr(.04,.04,.4,'#2a2d33',x,.1,1.6))}gasse.add(backen(g))}
+const radler=(()=>{const g=new T.Group(),b=lastenrad();b.rotation.y=0;const raeder=b.children.filter(m=>m.geometry&&m.geometry.type==='TorusGeometry');raeder.forEach(r=>{b.remove(r);for(let i=0;i<3;i++){const s=rohr(.008,.008,r===raeder[0]?.56:.4,'#dfe3e6');s.rotation.z=i*Math.PI/3;r.add(s)}});g.add(backen(b),...raeder);const p=person({haar:'#b5532c',oben:'#59a9ae',bart:1,muetze:'#ffc145',schal:'#d2362f'});p.position.set(-.45,.42,0);p.rotation.y=Math.PI/2;haltung(p,'rad');const k=person({haar:'#d8b069',oben:'#ffc145',kind:1,muetze:'#d2362f'});k.position.set(.38,.42,0);k.rotation.y=Math.PI/2;haltung(k,'spiel');figur(k,0,1,true);g.add(p,k);g.position.set(-4,0,5.6);g.scale.setScalar(1.05);g.userData={papa:p,raeder,r:1};gasse.add(g);return g})();
+
+const STORYTEXT=`# 0 1 b schluessel | Fünf Schlüssel
+b Sie sind also der mit dem Kaffee.
+j Jupp. Und Sie sind Frau Billa Esser, meine Vermieterin.
+b Billa reicht. Ich bin zweiundachtzig, ich hab keine Zeit für Nachnamen.
+* Sie legt einen schweren Schlüsselbund auf die Theke. Fünf Schlüssel hängen dran.
+j Einer hätte gereicht.
+b Einer passt hier. Die anderen vier gehen dich noch nix an.
+? neugier | Was ist mit den anderen Häusern? | Dann frag ich nicht
+A b Leer. Seit über dreißig Jahren. Und jetzt mach mir einen Kaffee, bevor ich es mir anders überlege.
+B b Siehst du, das gefällt mir. Der Letzte hat gefragt. Der hat jetzt einen Laden in Leverkusen.
+b Eins noch, Jung. Wenn es in der Wand klopft: Das ist nur die Heizung.
+j Und wenn es nicht die Heizung ist?
+b Dann ruf mich an.
+# 0 4 fn maschine | Die Chefin kommt
+f Papa! Hier riecht es nach Büro!
+n Das ist Kaffee, Fine.
+f Sag ich doch.
+j Willkommen im Papa-Café. Du bist der erste Gast unter einem Meter zehn.
+f Die Kaffeemaschine hat noch gar keinen Namen.
+? name | Dann heißt sie Dampfi | Dann heißt sie Herr Brumm
+A f Dampfi! Hallo, Dampfi. Du darfst nur Papa verbrennen, sonst keinen.
+B f Herr Brumm! Guten Tag, Herr Brumm. Sie arbeiten jetzt für meinen Papa.
+n Und ich geh wieder arbeiten, während ihr zwei Geräte tauft.
+* Fine klopft die Wand ab. Tock. Tock. Tack.
+f Papa? Da hinten klingt es anders.
+j Das ist die Heizung, Mäuschen.
+f Die Heizung ist auf der anderen Seite.
+# 0 8 k kiste | Hinter der Wand
+k Chef, ich will nix sagen. Aber dein Kind hat recht.
+j Womit?
+k Wand klingt hohl. Heizung ist drüben. Ich hab mal vorsichtig gedrückt.
+j Kalle. Da ist ein Loch in meiner Wand.
+k Sag ich ja. Vorsichtig.
+* In dem Loch steht eine Blechkiste. Der Deckel klemmt, dann springt er auf.
+j Ein Stück von einem Holzschild. „VÄTER“ steht drauf. Der Rest ist abgebrochen.
+k Und ein Foto. Fünf Kerle vor diesem Laden. Schau dir die Frisuren an.
+j Einer hat den Daumen vor dem Gesicht vom Fotografen. Den Fünften erkennt man nicht.
+k Ja, weil der Fotograf nämlich …
+* Die Tür geht auf. Vier Kinderwagen gleichzeitig.
+j Erzähl mir das später, Kalle!
+k Is gut. Später.
+# 0 12 - telefon | Ein kurzes Gespräch
+* Jupp ruft seinen Vater an. Es klingelt lange.
+o Ja?
+j Papa, ich bin's. Der Laden läuft! Du musst mal vorbeikommen.
+o Schön, Jung. Wo ist das nochmal genau?
+j Auf der Schäl Sick. Die kleine Straße, wo Frau Esser die Häuser hat.
+* Stille. Im Hintergrund tickt eine Uhr.
+o Welche Straße?
+? anruf | Kennst du die? | Alles in Ordnung, Papa?
+A o Nein. Woher denn. Du, mein Essen steht auf dem Herd.
+B o Sicher. Nur der Rücken. Du, mein Essen steht auf dem Herd.
+j Es ist drei Uhr nachmittags.
+o Dann ist es fertig. Mach et jot, Jung.
+* Aufgelegt. Jupp schaut noch eine Weile auf das Telefon.
+# 0 16 b altesfoto | Frau Billa setzt sich
+j Billa, wir haben was gefunden. In der Wand.
+b Ich hab doch gesagt, das ist die Heizung.
+* Er legt das Foto auf den Tisch. Frau Billa setzt sich, ohne hinzusehen, wohin.
+b Wo habt ihr das her?
+j Wer sind die?
+b Fünf Väter mit einem Plan. Und mit zu wenig Schlaf. Das war 1994.
+j Was für ein Plan?
+b Frag deinen Vater.
+j Meinen Vater? Was hat der damit zu tun?
+? druck | Ich ruf ihn sofort an | Ich lass ihm Zeit
+A b Dann ruf ihn an. Aber wunder dich nicht, wenn keiner drangeht.
+B b Das ist klug. Manche Türen klemmen. Da hilft kein Treten.
+b Und den Kaffee nehm ich zum Mitnehmen. Ich muss an die Luft.
+# 0 21 h brief | Der Mann mit der Mappe
+h Reuter. Rheinblick Immobilien. Hübsch haben Sie es hier.
+j Danke. Hafer oder Kuh?
+h Weder noch. Ich will ehrlich sein: Diese Straße hat großes Potenzial.
+j Hab ich auch gemerkt.
+h Als Parkhaus. Mit Wohnungen obendrauf. Frau Esser und wir sind im Gespräch.
+? reuter | Erst mal einen Kaffee | Da ist die Tür
+A h Das ist … nett. Das hat heute noch keiner gesagt. Schwarz, bitte.
+B h Verstehe. Das höre ich öfter. Ich lasse Ihnen die Karte da.
+* Sein Telefon vibriert. Er schaut kurz drauf, und für einen Moment sieht er sehr müde aus.
+h Genießen Sie die Zeit hier, Herr Jupp. Mehr kann ich Ihnen nicht sagen.
+# 0 27 nf kerze nacht | Nach Feierabend
+n Sie ist auf dem Teppich eingeschlafen. Mit einer Brezel in der Hand.
+j Lass sie. Die Brezel ist ihr Kuscheltier.
+n Jupp. Was, wenn der wirklich ein Parkhaus baut?
+j Dann hab ich drei Monate Kaffee gekocht und einen Haufen Papas glücklich gemacht.
+n Und wenn nicht?
+j Dann mach ich das zwanzig Jahre.
+? sorge | Hast du Angst? | Glaubst du an den Laden?
+A n Klar hab ich Angst. Aber ich hab dich lange nicht mehr so pfeifen gehört. Das ist es mir wert.
+B n Ich glaub nicht an den Laden. Ich glaub an dich. Der Laden ist nur das Drumherum.
+f … und Herr Reuter kriegt keinen Keks …
+n Redet sie im Schlaf?
+j Sie verhandelt.
+# 0 34 jk altesfoto | Der fünfte Mann
+j Kalle, guck mal hier. Das Foto. Der Fünfte mit dem Daumen davor.
+k Ja?
+j Der trägt einen roten Kapuzenpulli. Mit weißen Kordeln.
+k Stimmt. So einen wie du.
+j Den hab ich von meinem Vater. Der lag jahrelang in einer Kiste.
+* Jupp dreht das Foto um. Auf der Rückseite steht etwas, mit Bleistift.
+j „Vätertreff. Eröffnung am 24. Dezember 1994.“
+k Und da drunter?
+j Da drunter steht: „Fällt aus.“
+k Chef, ich müsste dir dazu mal was …
+* Das Telefon klingelt. Es ist Frau Billa.
+b Jupp? Nimm den zweiten Schlüssel. Und bring Taschentücher mit. Da drin ist es staubig.
+# 1 1 b kalender | Unter weißen Tüchern
+* Der zweite Schlüssel dreht sich, als wäre er gestern geölt worden.
+j Ein Büdchen. Da liegen ja noch Zeitungen!
+b Fass nix an. Oder doch, fass alles an. Dafür hab ich dir den Schlüssel gegeben.
+j Der Kalender hängt auf dem 23. Dezember 1994.
+b Da war hier noch Betrieb. Am Abend haben sie gehämmert und gesungen. Schlimm gesungen.
+j Und am nächsten Tag?
+b Am nächsten Tag war es still. So eine Stille hab ich nie wieder gehört.
+? still | Was ist passiert? | Er legt ihr die Hand auf die Schulter
+A b Einer hat was genommen, was allen gehört hat. Mehr sag ich nicht, solange ich es nicht besser weiß.
+B b Du hast warme Hände. Das hatte er auch. … Vergiss, was ich gesagt habe.
+b Mach das Licht an, Jung. Es war lange genug dunkel hier drin.
+# 1 4 g bonbon | Gerd kennt sich aus
+g Moment! Nicht da drauftreten! Die dritte Diele knarzt.
+j Woher wissen Sie das?
+g Weil ich unter dieser Theke groß geworden bin. Gerd. Mein Vater war der Willi.
+j Dem gehörte das Büdchen?
+g Dem hätte es gehören sollen. Er hat ein halbes Jahr renoviert. Ich hab die Bonbons sortiert. Nach Lautstärke beim Lutschen.
+j Und wie kommst du jetzt hierher?
+g Ich hatte einen Zettel im Briefkasten. „Büdchen sucht jemanden, der die Dielen kennt.“ Kein Absender.
+? gerd | Wann fängst du an? | Wie geht es deinem Vater?
+A g Ich hab schon angefangen. Ich hab die Diele übersprungen, hast du nicht gesehen?
+B g Der ist vor sechs Jahren gestorben. Er hat bis zuletzt gefragt, ob in dem Laden Licht brennt.
+g Heute brennt es. Das hätte ihm gefallen.
+# 1 8 fg zettel | Was im Automaten steckt
+f Onkel Gerd, der Kaugummi-Automat ist kaputt.
+g Der war schon kaputt, als ich so groß war wie du.
+f Ich hab reingepustet. Dann hat er gehustet.
+* Unten im Fach liegt kein Kaugummi. Da liegt ein gerollter Zettel.
+j „Erstens Kaffee. Zweitens Büdchen. Drittens Räder. Viertens Toben. Fünftens Bier.“
+g Das ist die Schrift von meinem Vater.
+j Fünf Väter. Fünf Häuser. Fünf Läden.
+f Und du hast schon zwei, Papa!
+j Ich hab den Plan doch gar nicht gekannt.
+f Vielleicht kennt der Plan dich.
+? plan | Dann bauen wir den Rest | Ich brauch kurz einen Stuhl
+A g Meinst du das ernst? Alle fünf? Mein Vater hätte jetzt laut gelacht. Und dann den Hammer geholt.
+B g Setz dich. Nimm eine Lakritz-Schnecke. Die hilft nicht, aber sie dauert.
+# 1 12 h brief | Post vom Parkhaus
+h Herr Jupp. Zwei Läden inzwischen. Sie machen es mir nicht leichter.
+j Was genau mach ich Ihnen nicht leichter?
+h Frau Esser hat vor Jahren einen Vorvertrag unterschrieben. Das wissen Sie, oder?
+j Nein.
+h Am 24. Dezember läuft die Frist ab. Dann gehört die Straße meiner Firma.
+A@reuter h Sie haben mir damals einen Kaffee gemacht. Deshalb wollte ich es Ihnen selbst sagen.
+B@reuter h Sie haben mir damals die Tür gezeigt. Ich dachte, ich komme trotzdem selbst. Das gehört sich so.
+* Aus seinem Telefon kommt ein Geräusch. Kurz, hell, wütend. Er drückt es sofort weg.
+j War das ein Baby?
+h Das war … ein Klingelton. Schönen Tag noch.
+# 1 16 - telefon | Ein Satz
+* Diesmal ruft der Vater selbst an.
+o Jung? Ich bin's.
+A@druck o Du hast elf Mal angerufen. Ich hab gezählt.
+B@druck o Du hast gar nicht mehr gefragt. Das ist schlimmer, als wenn du fragst.
+j Ich hab ein Foto gefunden, Papa. Du trägst meinen Pulli.
+o Es ist mein Pulli.
+j Was war 1994?
+* Man hört ihn atmen.
+o Ich hab es versaut, Jung. Für alle fünf. Und mehr sag ich dir nicht, weil ich es jemandem versprochen hab.
+? versprechen | Wem? | Ich hab dich trotzdem lieb
+A o Einem, der sich nicht mehr wehren kann. Gute Nacht.
+B o … Das macht es nicht einfacher. … Ich dich auch. Gute Nacht.
+# 1 21 gk kassette nacht | Seite A
+g Ich hab die Kassette repariert. Mit einem Bleistift und viel Liebe.
+k Oh, die Kassette! Da war ich ja …
+g Pscht, Kalle, es geht los!
+* Rauschen. Dann Hämmern, Lachen, ein Chor aus fünf Männern, die den Text nicht können.
+g Der ganz hohe, das ist mein Vater.
+j Und das da … das ist meiner. Ich hab den noch nie so lachen gehört.
+* „Jetzt sag du mal was, Jupp!“ Dann die junge Stimme seines Vaters:
+* „Also gut. Wenn mein Jung mal groß ist und selber Vater wird, dann soll er …“
+* Klack. Bandsalat.
+j Dann soll er was? Gerd! Was soll er?
+g Der Rest ist auf Seite B. Aber die ist völlig verknotet. Das kann Wochen dauern.
+k Ich könnte euch ja einfach …
+g Kalle, halt mal die Lampe.
+# 1 27 gfb zettel | Die Straße braucht Licht
+g Wenn am 24. Schluss ist, dann sollen wenigstens alle wissen, was hier mal war.
+b Früher kam keiner mehr in diese Straße. Weil keiner Licht gemacht hat.
+f Dann machen wir ganz viel Licht!
+j Wir laden alle ein. Alle Papas von der Schäl Sick. Mit Kindern und Omas und allem.
+? fest | Wir machen einen Laternenzug | Wir machen einen Flohmarkt bei Nacht
+A f Ich bau eine Laterne, die aussieht wie Kalle!
+B f Ich verkauf meine alten Socken! Für hundert Euro!
+b Und wenn keiner kommt?
+j Dann essen wir den Kuchen allein.
+b Das ist auch kein schlechter Plan.
+# 1 34 gn laterne nacht | Viele, viele Lichter
+A@fest g Hast du raus geguckt? Die Laternen gehen bis zur Ecke. Bis zur Ecke, Jupp!
+B@fest g Hast du raus geguckt? Die stehen mit Taschenlampen bis zur Ecke. Bis zur Ecke, Jupp!
+n Ich hab bei zweihundert aufgehört zu zählen.
+j Da hinten. Unter dem Baum. Ist das nicht der Reuter?
+n Der steht da schon die ganze Zeit. Ganz allein.
+g Nicht ganz allein. Er schiebt was.
+* Es ist ein Kinderwagen. Reuter schuckelt ihn, viel zu schnell, wie jemand, der es gerade erst lernt.
+j Der Mann mit dem Parkhaus ist ein Papa.
+? winken | Jupp winkt ihm zu | Jupp lässt ihn in Ruhe
+A n Er hat zurückgewunken. Glaub ich. Dann ist er schnell um die Ecke.
+B n Du bist ein Guter. Manchmal muss man erst mal nur da stehen dürfen.
+b Jupp. Hier. Der dritte Schlüssel. Du hast ihn dir verdient.
+# 2 1 bj rad | Unter der Plane
+* Der dritte Schlüssel. Es riecht nach Öl und altem Gummi.
+b Das war die Schrauberei. Oder sollte es werden.
+j Was ist da unter der Plane?
+* Ein Fahrrad. Nein, ein halbes Fahrrad. Mit einer Holzkiste vorne dran, groß genug für zwei Kinder.
+j Ein Lastenrad. Selbst gebaut. 1994!
+b Alle haben gelacht. „Cemal, wer soll denn so was fahren?“, haben sie gesagt.
+j Heute stehen die vor jeder Kita.
+b Cemal hat nur mit den Schultern gezuckt. „Ihr kommt schon noch drauf“, hat er gesagt.
+? cemal | Den hätte ich gern gekannt | Wir bauen es fertig
+A b Ich zeig dir gleich was Besseres. Ich glaub, sein Sohn steht vor der Tür.
+B b Dafür brauchst du aber einen, der weiß, wie. Und ich glaub, der steht vor der Tür.
+# 2 4 m rad | Das Rad, das nie gefahren ist
+m Entschuldigung, ich hatte einen Zettel im … oh.
+* Er bleibt vor dem Rad stehen. Sehr lange.
+m Mein Vater hat mir davon erzählt. Jeden Sommer. Ich dachte, das hat er sich ausgedacht.
+j Du bist der Sohn von Cemal.
+m Murat. Er hat gesagt: „Es gibt ein Rad, das ist noch nie gefahren. Aber es wartet.“
+j Lebt er noch?
+m Und wie. Er sitzt auf seinem Balkon und erklärt den Nachbarn, wie man bremst.
+? murat | Dann überraschen wir ihn | Ruf ihn sofort an
+A m Ja! Aber es muss perfekt sein. Er merkt sofort, wenn eine Mutter schief sitzt.
+B m Nein. Nein, warte. Ich will es ihm fahrend zeigen. Das ist er wert.
+m Es ist fast alles da. Nur eins fehlt.
+j Was denn?
+m Die Klingel. Hier vorne. Da ist nur noch die Schraube.
+# 2 8 fm klingel | Ohne Klingel geht nix
+f Warum fahren wir nicht einfach ohne?
+m Weil dann keiner weiß, dass wir kommen.
+f Dann schrei ich halt.
+j Das glauben wir dir alle, Fine.
+m Mein Vater hat gesagt, die Klingel war besonders. Messing. Mit einem kleinen Dom drauf.
+j Moment. Mit einer Macke an der Seite?
+m Ja! Woher weißt du das?
+j Weil die bei meinem Vater auf dem Schreibtisch steht. Seit ich denken kann. Er benutzt sie als Briefbeschwerer.
+f Opa hat unsere Klingel?!
+? klingel | Ich ruf ihn an | Fine, willst du ihn anrufen?
+A f Nein, ich! Du machst Opa immer traurig am Telefon.
+B f Ja! Bei mir legt er nie auf.
+# 2 12 f telefon | Fine telefoniert
+f Hallo Opa, hier ist die Fine. Ich bin im Fahrradladen.
+o Na, mein Mädchen. In welchem Fahrradladen denn?
+f In dem, wo du dich nicht hintraust.
+* Lange Pause.
+o Wer sagt denn so was?
+f Keiner. Das hab ich mir selber gedacht. Opa, wir brauchen die Klingel.
+o Welche … ach so. Die.
+f Papa hat früher auch immer Sachen versteckt, die er kaputt gemacht hat. Dann hab ich gesagt, ist nicht schlimm. Dann war es nicht mehr schlimm.
+* Man hört, wie sich jemand die Nase putzt.
+o Ich schick sie dir, Fine. Morgen ist sie da.
+f Du kannst sie auch bringen.
+o Noch nicht, mein Mädchen. Noch nicht.
+f Is gut. Ich warte einfach.
+# 2 16 hm wagen | Ein Rad ab
+h Ich weiß, das ist jetzt unpassend. Aber Sie sind der Einzige, der offen hat.
+* Am Kinderwagen fehlt ein Rad. Reuter hat einen Schnuller an der Krawatte klemmen.
+m Achse verbogen. Bordstein?
+h Drei Bordsteine. Und eine Treppe. Ich dachte, es ist eine Rampe.
+j Wie alt?
+h Elf Wochen. Emil. Er schläft nur, wenn man läuft. Also laufe ich.
+? helfen | Geht aufs Haus | Warum bauen Sie dann ein Parkhaus?
+A h Das kann ich nicht annehmen. … Doch. Ich glaub, ich nehm es an. Danke.
+B h Weil ich vor elf Wochen noch jemand anders war. Fragen Sie mich das morgen nochmal.
+m So. Läuft wieder. Und jetzt einmal langsam um den Block. Langsam, hab ich gesagt!
+h Langsam. Das hat mir auch noch keiner gesagt.
+# 2 21 b muenzen | Was Billa weiß
+b Setz dich, Jupp. Ich sag es dir jetzt, dann hab ich es hinter mir.
+b Die fünf hatten zusammengelegt. Alles, was sie hatten. Für die Eröffnung. Das Geld lag in der Blechkiste.
+j In meiner Wand.
+b Am 23. Dezember war es noch da. Am 24. war es weg. Und dein Vater auch.
+j Er ist abgehauen?
+b Er stand morgens in der Tür und hat gesagt: „Ich hab es genommen. Fragt mich nicht.“ Dann ist er gegangen.
+j Und keiner hat gefragt?
+b Wir haben geschrien. Das ist was anderes als fragen.
+? schuld | Das passt nicht zu ihm | Warum hast du mir den Laden gegeben?
+A b Das hab ich auch immer gedacht. Zweiunddreißig Jahre lang. Aber gedacht ist nicht gewusst.
+B b Weil du die gleichen Augen hast. Und weil ich zu alt bin, um noch lange böse zu sein.
+# 2 27 n kerze nacht | Zwei Uhr nachts
+n Du liegst seit einer Stunde wach. Jetzt sitzen wir auch noch im Laden.
+j Mein Vater hat fünf Familien die Zukunft geklaut, Nina.
+n Hat er das gesagt?
+j Er hat gesagt, er hat es genommen.
+n Das ist nicht dasselbe.
+? glaube | Er war es nicht. Da steckt was anderes hinter | Ich weiß nicht, was ich glauben soll
+A n Dann such weiter. Du suchst ja auch nach Fines Schnuller, bis du ihn hast. Und der ist nie da, wo man denkt.
+B n Musst du auch nicht. Nicht heute Nacht. Heute Nacht musst du nur diesen Tee trinken.
+j Er hat mir das Fahrradfahren beigebracht. Er ist hinter mir hergerannt und hat gerufen: „Ich halt dich!“
+n Und? Hat er dich gehalten?
+j Nein. Er hatte längst losgelassen. Aber er ist weitergerannt.
+# 2 34 mf beleg | Die erste Fahrt
+* Das Paket ist da. Darin liegt die Klingel, eingewickelt in ein altes Taschentuch.
+f Pling! Pling! Pling! Pling!
+m Sie passt. Nach all den Jahren. Sie passt einfach.
+j Dann los. Fine, Helm auf. Einmal bis zur Ecke.
+f Schneller, Papa! Der Opa von Murat guckt!
+m Das ist mein Vater. Er steht da. Er … Jupp, er weint.
+* An der Ecke rutscht etwas aus dem Rahmenrohr. Ein Stück Papier, eng gerollt.
+j Ein Beleg. „Amtsgericht. Eingezahlt am 23. Dezember 1994.“ Den Namen kann man nicht lesen.
+m Ist das viel Geld?
+j Das ist genau das Geld aus der Blechkiste.
+m Also hat er es nicht behalten.
+j Nein. Er hat es irgendwo hingebracht. Aber wofür?
+# 3 1 jf haende | Kleine Hände
+* Der vierte Schlüssel klemmt. Fine drückt dagegen, und die Tür geht auf.
+f Papa! Hier hallt es! HALLO!
+j Eine leere Halle. Viertens Toben.
+f Guck mal, die Wand. Da haben Kinder draufgemalt.
+* Fünf Handabdrücke in bunter Farbe. Unter jedem steht ein Name.
+j Gerd. Murat. Jens. Pit.
+f Und die ganz kleine da?
+j Da steht „Jupp“.
+f Aber das bist ja du!
+? erinnern | Ich war schon mal hier | Fine, halt mal meine Hand
+A j Ich weiß noch, dass die Farbe kalt war. Und dass mich jemand hochgehoben hat, damit ich drankomme.
+B f Deine ist ja ganz schwitzig, Papa. … Ich halt sie trotzdem.
+# 3 4 eg haende | Passt nicht mehr
+e Hallo? Ich such eine Halle. Ich hatte einen Zettel im Briefkasten.
+g Lass mich raten. Kein Absender.
+e Woher … Moment. Gerd? Der Gerd mit den Bonbons?
+g Jens? Der Jens, der vom Schrank gesprungen ist?
+e Ich spring immer noch! Nur niedriger.
+* Jens legt seine Hand auf den kleinen Abdruck. Er verschwindet darunter.
+e Wir haben hier alle zusammen gespielt. Ich hab gedacht, das war ein Traum.
+j Gerd, Murat, Jens. Alle mit einem Zettel im Briefkasten.
+? zettel | Das ist doch kein Zufall | Wer schreibt solche Zettel?
+A g Ich glaub nicht an Zufälle. Ich glaub an zweiundachtzigjährige Damen mit guter Handschrift.
+B g Jemand, der weiß, wo die Diele knarzt. Und der fünf Schlüssel hat.
+e Und wer ist Pit?
+g Der hatte immer Hunger. Der taucht schon auf.
+# 3 8 fb haende | Die sechste Hand
+b Ja. Die Zettel waren von mir. Und jetzt guckt nicht so.
+j Du hast uns alle zusammengesucht.
+b Ich hab fünf Kinder gesehen, die sich mochten. Und fünf Väter, die nicht mehr geredet haben. Das konnte ich nicht mit ins Grab nehmen.
+f Du gehst doch noch gar nicht ins Grab.
+b Nein. Heute geh ich höchstens zum Friseur.
+f Ich will auch eine Hand an die Wand!
+? farbe | Dann nimm Rot | Dann nimm Blau
+A f Rot wie Papas Pulli. Und wie Opas.
+B f Blau wie der Rhein, wenn er gute Laune hat.
+* Platsch. Sechs Hände. Die Farbe läuft ihr bis zum Ellbogen.
+b So. Jetzt ist das wieder eine Wand, die lebt.
+# 3 12 h wagen | Im Bällebad
+* Im Bällebad sitzt ein Mann im Anzug. Auf seinem Bauch schläft ein Baby.
+h Bitte nicht reden. Er ist vor vier Minuten eingeschlafen. Ich spüre meine Beine nicht mehr.
+j Soll ich später wiederkommen?
+h Nein. Bleiben Sie. Ich hab seit gestern mit keinem Erwachsenen gesprochen.
+j Und im Büro?
+h Da reden wir über Stellplätze.
+* Er schaut auf die Handabdrücke.
+h Mein Vater war nie irgendwo mit mir. Es gibt keine Wand mit meiner Hand drauf.
+? freund | Donnerstags treffen wir uns hier. Komm dazu | Noch ist Platz an der Wand
+A h Sie laden mich ein? Mich? … Donnerstag. Ich bringe Kuchen. Kann ich Kuchen? Ich lerne Kuchen.
+B h Emils Hand ist gerade mal so groß wie ein Keks. … Nächste Woche. Vielleicht nächste Woche.
+h Übrigens: Ich heiße Martin.
+# 3 16 ekb kerze aus | Als das Licht ausging
+* Draußen stürmt es. Dann ein Klacken, und die ganze Straße ist dunkel.
+e Alle Kinder zu mir! Wir spielen jetzt „Höhle“!
+b Ich hab Kerzen. In meinem Alter hat man immer Kerzen.
+j Dreißig Leute, ein Bällebad und keine Musik. Und keiner will nach Hause.
+b So hat es sich damals auch angefühlt. Am letzten Abend.
+? dunkel | Erzähl uns davon | Dann singen wir jetzt
+A b Sie haben Suppe gekocht. Zu dünn, zu salzig. Und dein Vater hat gesagt: „Das wird mal der wärmste Ort von Köln.“
+B b Aber bitte besser als damals. … Nein. Genauso schlimm. Wunderschön.
+k Wo wir gerade alle hier sitzen: Ich hab damals übrigens …
+* Das Licht geht an. Alle jubeln.
+k Ach, is egal.
+# 3 21 bh brief | Die Frist
+h Ich hab versucht, es aufzuhalten. Meine Firma besteht auf dem Vertrag.
+b Ich hab ihn unterschrieben, Jupp. Vor Jahren. Ich war müde und allein, und die Dächer waren undicht.
+j Und am 24. ist es vorbei?
+h Um Mitternacht. Es sei denn, jemand hat ältere Rechte an den Häusern. Aber davon steht nichts in den Akten.
+b Es tut mir leid. Ich hab gedacht, ich mach vorher noch was gut.
+? billa | Du hast was gut gemacht | Wir geben nicht auf
+A b Sag das nochmal. Aber lauter. Mein gutes Ohr ist auf der anderen Seite.
+B b Das hat dein Vater auch immer gesagt. Bis zum 24. Dezember.
+h Ich such weiter. Nachts bin ich ja sowieso wach.
+# 3 27 fk altesfoto | Endlich fragt mal einer
+f Onkel Kalle? Was wolltest du eigentlich immer sagen?
+k Ich?
+f Du fängst immer an, und dann klingelt was.
+* Kalle setzt sich hin. Zum ersten Mal, seit Jupp ihn kennt, ist er still.
+k Der Daumen auf dem Foto. Das ist meiner. Ich hab das Bild gemacht.
+j Du warst dabei?!
+k Ich war der mit dem Auto. Ich hab deinen Vater am 23. zum Amtsgericht gefahren. Er hatte die Blechkiste auf dem Schoß.
+j Warum hast du das nie gesagt?!
+k Ich hab ihm versprochen: Ich sag nix. Außer es fragt mich einer. Es hat mich nur nie einer gefragt.
+? kalle | Jupp umarmt ihn | Kalle! Wochenlang!
+A k Is ja gut, Chef. Is ja gut. Du zerdrückst mir die Brezel.
+B k Ich hab es siebenmal versucht! Einmal hast du mir eine Lampe in die Hand gedrückt!
+j Kalle. Wofür war das Geld?
+k Das soll dir die Billa sagen. Zeig ihr den Beleg.
+# 3 34 b beleg nacht | Was auf dem Beleg steht
+b Gib mal her. Ich brauch meine andere Brille.
+* Sie liest. Dann liest sie noch einmal, ganz langsam, mit dem Finger auf der Zeile.
+b „Zwangsversteigerung abgewendet.“ Das ist unsere Hausnummer.
+j Was heißt das?
+b Mein Schorsch hatte Schulden. Er hat mir nie was gesagt. Am 24. Dezember 1994 hätten sie uns alles genommen. Alle fünf Häuser.
+j Und mein Vater hat davon gewusst.
+b Er hat bezahlt. Mit allem, was die fünf hatten. Und Schorsch muss ihn gebeten haben, mir nix zu sagen.
+* Frau Billa hält sich am Tisch fest.
+b Dein Vater hat mir das Dach über dem Kopf gerettet. Und ich hab ihn zweiunddreißig Jahre nicht gegrüßt.
+A@glaube j Ich hab es gewusst. Ich hab es irgendwie gewusst.
+B@glaube j Und ich hab an ihm gezweifelt.
+b Nimm den letzten Schlüssel, Jupp. Es wird Zeit.
+# 4 1 bj karten | Gedeckt für alle
+* Der fünfte Schlüssel. Dahinter liegt das Brauhaus.
+j Der Tisch ist gedeckt. Billa, der Tisch ist gedeckt!
+b Für den 24. Dezember 1994. Fünf Familien. Ich hab es nie übers Herz gebracht, ihn abzuräumen.
+* Auf jedem Teller steht ein Kärtchen. Willi. Cemal. Dieter. Hannes. Und am Kopfende: Jupp.
+j Da steht ja noch einer. „Klein-Jupp, bitte Kissen“.
+b Du konntest noch nicht über die Tischkante gucken.
+? tisch | Wir lassen alles so stehen | Wir decken neu, für alle
+A b Ja. Aber abgestaubt wird. Ich bin sentimental, nicht schlampig.
+B b Dann brauchen wir mehr Stühle. Viel mehr Stühle. Ach, ist das schön, das zu sagen.
+# 4 4 p braten | Pit hat Hunger
+p Tach zusammen. Is hier noch wat zu essen da?
+j Du bist Pit.
+p Köbes Pitter, bitte. Ich hab das gelernt. Sechsundzwanzig Jahre im Brauhaus, und alle Gäste hatten Angst vor mir.
+j Zettel im Briefkasten?
+p Nee. Mir hat einer aufs Schnitzel geschrieben. Mit Senf. „Komm nach Hause.“
+b Du hast ja auf Briefe nicht reagiert!
+? pit | Willkommen zu Hause | Was wurde aus deinem Vater?
+A p Jetzt hör auf. Ich bin Köbes. Köbesse weinen nicht. Dat is die Zwiebel.
+B p Der Hannes? Zapft in der Eifel. Sagt jeden Tag, das Bier wär woanders besser gewesen. Jetzt weiß ich, wo.
+p Fünf Kinder von damals. Alle wieder da. Fehlen nur noch die Väter.
+j Einer vor allem.
+# 4 8 - telefon nacht | Ich weiß es, Papa
+* Jupp wählt. Diesmal geht sein Vater nach dem ersten Klingeln dran.
+o Jung.
+j Ich weiß es, Papa. Das Amtsgericht. Schorsch. Die Häuser.
+* Die Uhr im Hintergrund tickt. Dann hört man, wie sich ein alter Mann hinsetzt.
+o Wer hat es dir gesagt?
+j Keiner. Wir haben es gefunden. Stück für Stück. Du hast dein Wort gehalten.
+? worte | Danke, Papa | Warum hast du mir nie was gesagt?
+A o Danke hat noch nie einer gesagt. … Ich weiß gar nicht, was man da antwortet.
+B o Ich hab mich geschämt, Jung. Nicht für das Geld. Dafür, dass ich vier Freunde im Stich gelassen hab, um einem fünften zu helfen.
+j Komm her. Bitte. Dein Teller steht noch da.
+o Ich kann nicht. Die hassen mich da.
+j Papa. Du bist damals neben meinem Rad hergerannt. Jetzt renn ich mal neben deinem.
+# 4 12 hg akte | Seite vierzehn
+h Ich hab was! Ich hab was gefunden! Entschuldigung. Emil schläft. Ich hab was gefunden.
+g Trink erst mal was, Martin. Du siehst aus wie ein Handtuch.
+h Seite vierzehn. Im alten Grundbuch. Wer die Versteigerung bezahlt hat, bekam ein Vorkaufsrecht. Für alle fünf Häuser.
+j Mein Vater?
+h Nicht nur er. Es war das Geld von fünf Familien. Also haben alle fünf das Recht. Es ist älter als unser Vertrag.
+g Das heißt?
+h Alle fünf müssen unterschreiben. Persönlich. Bis Mitternacht am 24.
+? martin | Und dein Job? | Du bist einer von uns
+A h Den hatte ich bis heute Mittag. Ich hab denen gesagt, ich geh jetzt laufen. Mit Emil.
+B h … Sag das nochmal, wenn ich geschlafen hab. Ich will es richtig hören.
+# 4 16 gmep unterschrift | Vier Namen
+g Für den Willi. Er hätte gewollt, dass ich schön schreibe. Gerd. Fertig.
+m Mein Vater hat selbst unterschrieben. Mit Schwung. Und dann hat er die Türklinke repariert.
+e Für den Dieter. Er sagt, er springt noch immer vom Schrank. Er ist einundsiebzig.
+p Der Hannes ist extra aus der Eifel gekommen. Er hat unterschrieben und das Bier probiert. Er hat genickt. Genickt, Jupp!
+* Vier Namen stehen auf dem Papier. Eine Zeile ist leer.
+j Und mein Vater geht nicht mehr ans Telefon.
+? warten | Er kommt noch | Und wenn er nicht kommt?
+A g Klar kommt der. Auf der Kassette ist er auch zu spät. Man hört es genau.
+B g Dann haben wir trotzdem alle zusammen an einem Tisch gesessen. Das nimmt uns keiner mehr.
+# 4 21 fo laterne strasse nacht | Vor der Tür
+* 24. Dezember, am Abend. Vor dem Papa-Café steht ein alter Mann. Er geht zwei Schritte vor und zwei zurück.
+f Papa! Papa, komm raus! Da draußen steht der Opa!
+o Ich wollte nur mal gucken. Ich geh gleich wieder.
+f Du gehst schon die ganze Zeit gleich wieder. Ich hab durchs Fenster gezählt. Neun Mal.
+o So.
+f Traust du dich nicht?
+o Nein, mein Mädchen. Ich trau mich nicht.
+* Fine überlegt. Dann nimmt sie seine Hand.
+f Ich hab mich beim Zahnarzt auch nicht getraut. Da hat Papa gesagt: Wir gehen nur bis zur nächsten Fliese.
+o Bis zur nächsten Fliese.
+f Siehst du. Und jetzt noch eine.
+# 4 27 bof karten | Zweiunddreißig Jahre
+* Es wird ganz still, als er reinkommt. Sogar Pitter hört auf zu kauen.
+o N'Abend zusammen.
+b Jupp.
+o Billa. Ich hab dem Schorsch versprochen …
+b Ich weiß. Ich weiß alles, du Esel. Du guter, dummer Esel.
+* Frau Billa geht quer durch den Raum. Dann nimmt sie ihn in den Arm, und er weiß erst nicht, wohin mit seinen Händen.
+b Zweiunddreißig Jahre hab ich dich nicht gegrüßt. Guten Abend, Jupp. Guten Abend. Guten Abend.
+o Wenn du alle nachholst, sind wir Silvester noch hier.
+A@worte o Und du, Jung. Du hast Danke gesagt. Ich hab es mir aufgeschrieben. Es hängt am Kühlschrank.
+B@worte o Und du, Jung. Du hast gefragt, warum. Das hätte ich mir schon viel früher gewünscht.
+f Opa, du musst noch da unterschreiben. Sonst kommt das Parkhaus.
+* Er unterschreibt. Es ist 23 Uhr 41.
+A@name f Und jetzt zeig ich dir Dampfi!
+B@name f Und jetzt stell ich dir Herrn Brumm vor!
+# 4 34 ofbhn schild strasse nacht fest | Eröffnung
+* Eröffnung des Vätertreffs. Mit zweiunddreißig Jahren Verspätung.
+b Ich wollte eine Rede halten. Aber ich hab meine Brille verheult. Also: Das Büfett ist eröffnet!
+h Meine Firma hat angerufen. Sie ist nicht begeistert. Emil hat ins Telefon gelacht.
+n Hör mal. Alle singen. Keiner kann den Text.
+o Genau wie damals.
+* Gerd kommt angerannt, außer Atem, mit einem Kassettenrekorder über dem Kopf. Seite B.
+* Rauschen. Dann die junge Stimme: „Wenn mein Jung mal groß ist und selber Vater wird …“
+* „… dann soll er hier sitzen können. Und nicht allein sein.“
+* Niemand sagt etwas. Der alte Jupp legt dem jungen Jupp die Hand auf die Schulter.
+? ende | Bin ich nicht, Papa | Jupp sagt nichts und hält ihn fest
+A o Nein. Bist du nicht, Jung. Guck dir das an. Bist du wirklich nicht.
+B o Ich halt dich, Jung. Ich halt dich.
+f Können wir jetzt endlich tanzen?
+# 4 40 ob schluessel | Der Morgen danach
+* Früh am Morgen. Zwei Tassen auf der Theke. Draußen liegt noch Konfetti.
+o Ich hab gefegt. Ich konnte nicht schlafen.
+j Du kannst jetzt jeden Tag hier fegen, wenn du willst.
+o Das hatte ich vor. Der Kaffee ist übrigens zu stark.
+j Du hast drei getrunken.
+o Man muss ja sicher sein.
+b Morgen, ihr zwei. Jupp, gib mir mal den Schlüsselbund.
+* Sie zählt. Eins, zwei, drei, vier, fünf. Dann dreht sie den Ring um. Dahinter hängt ein sechster Schlüssel, ganz klein.
+j Billa. Wofür ist der?
+b Ach, der. Der ist für die Straße nebenan.
+? sechs | Billa! | Mach erst mal einen Kaffee
+A b Was denn? Du hast ja nie gefragt.
+B b Siehst du. So hat das hier auch angefangen.
+`;
+/* ---------- Die große Geschichte ---------- */
+const KAPITEL=['Der Schlüssel','Das Büdchen','Das Rad, das nie fuhr','Kleine Hände','Der gedeckte Tisch'];
+const LEUTE={j:['Jupp',null],b:['Frau Billa',{haar:'#e4e2de',oben:'#8a4f7d',hose:'#5a4a55',schuh:'#5a4334',dutt:1,mantel:'#8a4f7d',brille:1,tolle:0,haut:'#f2c6a6'}],f:['Fine',{haar:'#8a5a34',oben:'#ffc145',hose:'#4a5f8f',kind:1,zopf:1,tolle:0}],n:['Nina',{haar:'#5a3524',oben:'#2f7f86',hose:'#2d3b57',zopf:1,tolle:0}],k:['Kalle',KALLE],g:['Gerd',LAEDEN[1].helfer],m:['Murat',LAEDEN[2].helfer],e:['Jens',LAEDEN[3].helfer],p:['Köbes Pitter',LAEDEN[4].helfer],h:['Herr Reuter',{haar:'#4a4038',oben:'#59606b',hose:'#2a2d33',schuh:'#2a2d33',tolle:1,brille:1,krawatte:1}],o:['Opa',STAMM[11][2]]};
+const STORY=STORYTEXT.trim().split(/^# /m).filter(Boolean).map(b=>{const z=b.trim().split('\n'),[kopf,titel]=z[0].split(' | '),[akt,ab,wer,ding,...x]=kopf.split(' ');
+ return{titel,akt:+akt,ab:+ab,wer:wer==='-'?[]:[...wer].filter(c=>c!=='j'),tel:ding==='telefon',ding,nacht:x.includes('nacht'),aus:x.includes('aus'),strasse:x.includes('strasse'),fest:x.includes('fest'),
+  zeilen:z.slice(1).map(l=>{let m;if(l[0]==='?'){const[k,a,b]=l.slice(2).split(' | ');return{frage:k,a,b}}if(m=l.match(/^([AB])@(\w+) (.) (.*)$/))return{wenn:m[2],ist:m[1],s:m[3],t:m[4]};if(m=l.match(/^([AB]) (.) (.*)$/))return{wahl:m[1],s:m[2],t:m[3]};return{s:l[0],t:l.slice(2)}})}});
+/* Antworten gehören zur letzten Frage davor */
+STORY.forEach(s=>{let f='';s.zeilen.forEach(z=>{if(z.frage)f=z.frage;if(z.wahl){z.wenn=f;z.ist=z.wahl}})});
+const gilt=z=>!z.wenn||(S.wahl[z.wenn]||'A')===z.ist;
+let storyDa=null,storyT=10,juppWeg=null,lichtZwang=null;
+const naechsteSzene=()=>STORY[S.story],bereit=()=>{const s=naechsteSzene();return!!s&&S.offen&&S.laeden.length>s.akt&&summe(s.akt)>=s.ab};
+const PLAETZE=[[.12,1.85],[-.3,2.7],[-1.15,3],[.68,2.3],[.95,1.6]];
+const zuSehen=(o,x,z)=>o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);
+function storyRein(){const s=naechsteSzene();storyDa={s,leute:{},i:-1,da:false};if(!s.strasse&&!s.tel)s.wer.forEach((w,i)=>{const o=mitSchatten(person(LEUTE[w][1]));o.position.set(6+i*.8,-.3,1.5);szene.add(o);const p=PLAETZE[i];o.userData.weg=[[4.4,1.5],[1.6,1.6],p];storyDa.leute[w]=o});
+ if(s.wer.includes(['k','g','m','e','p'][S.laden]))kalle.visible=false}
+const storyName=()=>{const s=storyDa.s;return s.tel?(s.wer.length?LEUTE[s.wer[0]][0]+' will telefonieren':'Das Telefon'):s.strasse?'Draußen tut sich was':s.wer.length?LEUTE[s.wer[0]][0]+' ist da':'Jupp hat was gefunden'};
+const storyWeg=()=>{if(!storyDa)return;Object.values(storyDa.leute).forEach(o=>{(o.parent||szene).remove(o);entsorgen(o)});storyDa=null;juppWeg=null;lichtZwang=null;baeume[2].visible=true;$('talk').classList.remove('auf','gross');tanzende.splice(0).forEach(o=>{gasse.remove(o);entsorgen(o)});if(hat('kalle'))kalle.visible=true};
+function storyStart(){const s=storyDa.s,neuK=S.story===0||STORY[S.story-1].akt!==s.akt;neuK?zeigFund('Kapitel '+(s.akt+1),KAPITEL[s.akt],s.ding,storyLos):storyLos()}
+function storyLos(){const d=storyDa,s=d.s;if(!d)return;lichtZwang=s.aus?1:s.nacht?1:null;fokus={position:V(-.35,0,2.35),story:1};
+ if(s.strasse){ansicht='strasse';blende();$('n-strasse').textContent='Zurück';angeboteNeu();const x0=s.fest?HX(1)+2.7:.2;istGx=gx=x0;fokus.position.set(x0,0,2.7);[...'j',...s.wer].forEach((w,i)=>{const o=mitSchatten(person(w==='j'?juppLook(S.look):LEUTE[w][1]));const p=[[-.85,2.5],[.45,2.35],[-.15,3.35],[1.15,3],[-1.6,3.2],[1.75,2.2]][i];o.position.set(x0+p[0],0,p[1]);gasse.add(o);zuSehen(o,x0,3.6);d.leute[w]=o});
+  if(s.fest){festAn(true);baeume[2].visible=false;for(let i=0;i<12;i++){const k=i%3===2,l=papaLook(),o=mitSchatten(person(k?kindLook(l):l));o.position.set(x0-6+i*1.1,0,1.35+(i%2)*.55);haltung(o,k?'huepf':'tanz');gasse.add(o);tanzende.push(o)}}}
+ else{for(const w in d.leute){const o=d.leute[w];o.userData.weg=o.userData.weg&&o.userData.weg.slice(-1)}
+  if(!s.tel||s.wer.length){if(s.tel&&s.wer.length){const w=s.wer[0],o=mitSchatten(person(LEUTE[w][1]));o.position.set(.3,0,2.05);szene.add(o);d.leute[w]=o}juppWeg={weg:[[-3.2,.85],[-1.7,1],[-1.05,1.95]],hin:true}}else fokus.position.set(-3,.35,-1.3)}
+ $('talk').classList.add('auf','gross');const b=$('talk-bild');b.src=foto(s.ding);zeigGeld();storyWeiter()}
+function storyZeile(z){const p=$('talk-text'),n=$('talk-name');n.textContent=z.s==='*'?'':LEUTE[z.s][0]+(storyDa.s.tel&&z.s==='o'?' am Telefon':'');p.textContent=z.t;p.classList.toggle('regie',z.s==='*');p.style.animation='none';void p.offsetWidth;p.style.animation='';storyDa.redet=z.s;if(z.s!=='*')klang({j:250,f:560,b:420,n:400,k:200,g:290,m:230,e:310,p:170,h:270,o:185}[z.s]||260,.16,'triangle',.035)}
+function storyWeiter(){const d=storyDa,z=d.s.zeilen;do d.i++;while(z[d.i]&&!z[d.i].frage&&!gilt(z[d.i]));const w=$('talk-wahl');w.textContent='';const q=z[d.i];
+ if(!q)return storyEnde();
+ if(q.frage){d.redet='j';[['A',q.a],['B',q.b]].forEach(([k,t],i)=>{const b=el('button','',t);b.id='antwort-'+i;b.onclick=()=>{S.wahl[q.frage]=k;klang(520,.3,'sine',.07);storyWeiter()};w.append(b)});$('talk-name').textContent='Jupp';$('talk-text').textContent='';$('talk-text').classList.remove('regie');return}
+ storyZeile(q);const rest=z.slice(d.i+1).some(x=>x.frage||gilt(x)),b=el('button','fertig',rest?'Weiter':'Ende der Szene');b.id='weiter';b.onclick=storyWeiter;w.append(b)}
+function storyEnde(){const d=storyDa,s=d.s,ende=!STORY[S.story+1]||STORY[S.story+1].akt!==s.akt,letzte=S.story===STORY.length-1;$('talk').classList.remove('auf','gross');fokus=null;lichtZwang=null;storyT=100;S.story++;const n=preis()*12;S.geld+=n;xp(30);
+ if(s.strasse){storyWeg();festAn(S.story>=40);angeboteNeu()}else{for(const w in d.leute){const o=d.leute[w];o.userData.weg=[[1.6,1.6],[4.6,1.5],[9,1.5]]}d.geht=true;if(juppWeg)juppWeg={weg:[[-1.7,1],[-3.2,.85],[-3.3,-1.5]],hin:false};erinnerungen();if(!Object.keys(d.leute).length)storyDa=null}
+ zeigGeld(true);sichern();
+ if(letzte)zeigFund('Ende','Fünf Kapitel, fünf Läden, fünf Familien. Danke, dass du bis hierher geblieben bist.','herz');else if(ende)zeigFund('Ende von Kapitel '+(s.akt+1),S.laeden.length>s.akt+1?'Hier geht es weiter: '+LAEDEN[s.akt+1].name+'.':'Weiter geht es, wenn du den nächsten Laden eröffnest.',s.ding)}
+function storySchritt(dt){
+ if(!storyDa){storyT-=dt;if(storyT<=0&&bereit()&&S.laden===naechsteSzene().akt&&!wartetWas()&&!fokus)storyRein();return}
+ const d=storyDa;let weg=0;for(const w in d.leute){const o=d.leute[w],u=o.userData;if(u.weg&&u.weg.length){if(lauf(o,...u.weg[0],d.geht?1.7:1.9,dt))u.weg.shift();gehen(o,uhr,true)}else{if(d.geht){szene.remove(o);entsorgen(o);delete d.leute[w];continue}zuSehen(o,-.6,3.7);d.da=true;haltung(o,d.redet===w?'erzaehl':'steh')}weg++}
+ if(!weg&&(d.s.tel||d.s.strasse||!d.s.wer.length))d.da=true;if(d.geht&&!weg&&!juppWeg){storyDa=null;if(hat('kalle'))kalle.visible=true}
+ if(juppWeg){const j=juppWeg;if(j.weg.length){if(lauf(jupp,...j.weg[0],2.3,dt))j.weg.shift();gehen(jupp,uhr,true)}else if(j.hin){zuSehen(jupp,.35,3.3);haltung(jupp,d.redet==='j'?'erzaehl':'steh')}else{juppWeg=null;jupp.position.set(-3.3,0,-1.5);jupp.rotation.y=Math.PI/2}}
+ else if(d.s.tel&&fokus){haltung(jupp,'telefon')}
+ if(d.s.tel&&d.leute.f&&fokus)haltung(d.leute.f,'telefon')}
+/* Erinnerungen an der Wand */
+let bilderwand=[];function erinnerungen(){bilderwand.forEach(o=>raum.remove(o));bilderwand=[];const n=S.story;
+ if(S.laden===0)[[3,'altesfoto',2.05,2.6],[11,'zettel',2.62,2.6],[20,'klingel',3.19,2.6],[27,'laterne',2.33,1.98],[38,'karten',2.9,1.98]].forEach(([ab,m,z,y])=>{if(n<ab)return;const t=new T.TextureLoader().load(foto(m));t.encoding=T.sRGBEncoding;const b=new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.8}));b.rotation.y=Math.PI/2;b.position.x=.045;const g=gruppe(kiste(.05,.52,.5,'#a87c4f',0,0,0,.02),kiste(.055,.44,.42,'#fff6e6',.003,0,0,.01),b);g.position.set(-3.95,y,z);raum.add(g);bilderwand.push(g)});
+ if(S.laden===3&&n>=25){const cs=['#ffc145','#59a9ae','#e08a3c','#8fb56a','#d2362f'].concat(n>=27?[S.wahl.farbe==='B'?'#3a6fc4':'#e2473f']:[]);const t=bild(768,160,c=>{cs.forEach((f,i)=>{c.save();c.translate(64+i*126,96);c.rotate((i%3-1)*.15);const k=[1,.95,1,.95,.75,.72][i];c.scale(k,k);c.fillStyle=f;c.strokeStyle=f;c.lineCap='round';c.lineWidth=15;c.beginPath();c.arc(0,6,24,0,7);c.fill();[[-20,-34],[-7,-46],[8,-45],[21,-32]].forEach(([x,y])=>{c.beginPath();c.moveTo(x*.7,0);c.lineTo(x,y);c.stroke()});c.beginPath();c.moveTo(-16,12);c.lineTo(-38,-6);c.stroke();c.restore();c.fillStyle='#1d2f4f';c.font='700 24px "Baloo 2",sans-serif';c.textAlign='center';c.fillText(['Gerd','Murat','Jens','Pit','Jupp','Fine'][i],64+i*126,154)})});const b=new T.Mesh(new T.PlaneGeometry(2.4,.5),new T.MeshStandardMaterial({map:t,transparent:true}));b.rotation.y=Math.PI/2;b.position.set(-3.96,2,2.6);raum.add(b);bilderwand.push(b)}}
+/* Straßenfest: Lichterketten bleiben nach dem Ende hängen */
+const tanzende=[],fest=new T.Group();fest.visible=false;gasse.add(fest);{const b=new T.MeshBasicMaterial({color:0xffe3a0}),k=new T.Group();for(let i=0;i<4;i++)for(let q=0;q<=12;q++){const x=HX(i)+1.9+q/12*5.4,y=3.05-.75*Math.sin(q/12*Math.PI),m=new T.Mesh(G('k3',()=>new T.SphereGeometry(1,10,8)),b);m.scale.setScalar(.06);m.position.set(x,y,4.45);fest.add(m);if(q%2)k.add(kiste(.16,.2,.02,['#d2362f','#ffc145','#59a9ae','#fff6e6'][(q+i)%4],x,y-.16,4.45,.01))}
+ const s=new T.Mesh(new T.PlaneGeometry(4.6,1.35),new T.MeshBasicMaterial({map:schildBild('Vätertreff'),transparent:true}));s.position.set(HX(1)+2.7,3.35,1.6);k.add(rohr(.05,.05,3.9,'#26384a',HX(1)+.5,1.95,1.5),rohr(.05,.05,3.9,'#26384a',HX(1)+4.9,1.95,1.5));fest.add(backen(k),s)}
+const festAn=a=>{fest.visible=a};
+function storyBlatt(I){const s=naechsteSzene();const h=el('div','zeile naechst');h.append(el('b','',!s?'Die Geschichte ist erzählt':bereit()?(S.laden===s.akt&&ansicht==='laden'?'Gleich kommt jemand rein':'Es wartet Besuch: '+LAEDEN[s.akt].name):S.laeden.length<=s.akt?'Weiter geht es im nächsten Laden':'Noch '+(s.ab-summe(s.akt))+' Stufen: '+LAEDEN[s.akt].name));I.append(h);
+ KAPITEL.forEach((k,a)=>{const l=STORY.map((s,i)=>[s,i]).filter(([s])=>s.akt===a),n=l.filter(([,i])=>i<S.story).length;const auf=a===0||STORY.findIndex(s=>s.akt===a)<=S.story;I.append(el('h3','',auf?'Kapitel '+(a+1)+': '+k:'Kapitel '+(a+1)));if(!n){I.append(el('p','',auf?'Fängt bald an.':'Noch verschlossen.'));return}
+  l.slice(0,n).forEach(([s])=>{const d=el('details','szene'),m=el('summary','',s.titel);d.append(m);s.zeilen.forEach(z=>{if(z.frage){const q=el('p','','');q.append(el('b','','Jupp: '),S.wahl[z.frage]==='B'?z.b:z.a);d.append(q)}else if(gilt(z)){const q=el('p',z.s==='*'?'regie':'');if(z.s!=='*')q.append(el('b','',LEUTE[z.s][0]+': '));q.append(z.t);d.append(q)}});I.append(d)});if(n<l.length)I.append(el('p','',n+' von '+l.length+' Szenen'))})}
+/* Dinge aus der Geschichte */
+Object.assign(MOTIVE,{
+ schluessel:()=>gruppe(huelle(new T.TorusGeometry(.32,.035,10,36),'#c9a24a',0,.9,0),[0,1,2,3,4].map(i=>{const w=(i-2)*.42,k=gruppe(huelle(new T.TorusGeometry(.1,.032,8,20),['#dfe3e6','#c9a24a','#b87850','#8d969b','#ffc145'][i],0,-.1,0),kiste(.05,.42,.04,['#dfe3e6','#c9a24a','#b87850','#8d969b','#ffc145'][i],0,-.4,0,.01),kiste(.12,.05,.04,['#dfe3e6','#c9a24a','#b87850','#8d969b','#ffc145'][i],.06,-.52,0,.01),kiste(.09,.05,.04,['#dfe3e6','#c9a24a','#b87850','#8d969b','#ffc145'][i],.05,-.42,0,.01));k.position.set(Math.sin(w)*.32,.9-Math.cos(w)*.32,i*.02);k.rotation.z=w;return k})),
+ maschine:siebtraeger,
+ kiste:()=>gruppe(kiste(1.2,.6,.8,'#59757c',0,.3,0,.06),kiste(1.24,.1,.84,'#4a636a',0,.62,0,.04),kiste(.2,.16,.05,'#c9a24a',0,.52,.43,.02),kiste(.7,.3,.02,'#d8c39a',0,.3,.41,.02)),
+ telefon:()=>gruppe(kiste(.6,1.15,.09,'#2a2d33',0,.6,0,.09),kiste(.52,.98,.1,'#8fc4d6',0,.6,.005,.05),kugel(.12,'#4f8a4c',0,.3,.06,[1,1,.3])),
+ altesfoto:()=>{const t=bild(256,200,c=>{c.fillStyle='#d9c39a';c.fillRect(0,0,256,200);c.fillStyle='#b89a6c';c.fillRect(0,140,256,60);c.fillStyle='#c7ad7e';c.fillRect(30,20,196,120);['#8a6b45','#6f5637','#94734b','#7a5f3d','#a5543f'].forEach((f,i)=>{const x=40+i*44;c.fillStyle=f;c.beginPath();c.arc(x,92,17,0,7);c.fill();c.fillRect(x-19,108,38,60);c.fillStyle='#ecd9b4';c.beginPath();c.arc(x,97,12,0,7);c.fill()});c.fillStyle='#c99b78';c.beginPath();c.ellipse(222,84,26,34,.3,0,7);c.fill()});const m=new T.Mesh(new T.PlaneGeometry(1.3,1),new T.MeshStandardMaterial({map:t}));m.position.set(0,.6,.03);return gruppe(kiste(1.46,1.18,.04,'#fffdf4',0,.6,0,.02),m)},
+ brief:()=>gruppe(kiste(1.3,.85,.05,'#ffffff',0,.45,0,.02),kiste(.3,.22,.06,'#1d2f4f',.42,.7,0,.01),[0,1,2].map(i=>kiste(.55,.04,.06,'#9aa3b0',-.25,.5-i*.12,0,.005))),
+ kerze:()=>gruppe(rohr(.3,.34,.06,'#c9a24a',0,.03,0),rohr(.12,.12,.6,'#fff6e6',0,.35,0),kugel(.08,'#ffc145',0,.78,0,[.8,1.7,.8]),kugel(.04,'#ff8a3c',0,.73,0,[.8,1.5,.8])),
+ kalender:()=>gruppe(kiste(1,1.15,.06,'#ffffff',0,.6,0,.03),kiste(1.02,.3,.08,'#d2362f',0,1.05,0,.03),[0,1].map(s=>gruppe(kiste(.24,.07,.08,'#1d2f4f',-.2+s*.36,.78,0,.01),kiste(.24,.07,.08,'#1d2f4f',-.2+s*.36,.54,0,.01),kiste(.24,.07,.08,'#1d2f4f',-.2+s*.36,.3,0,.01),kiste(.07,.28,.08,'#1d2f4f',-.115+s*.36,.66,0,.01),kiste(.07,.28,.08,'#1d2f4f',s?.245:-.285,.42,0,.01)))),
+ bonbon:glaeser,zettel:()=>gruppe(kiste(.8,1.1,.03,'#f6ecd2',0,.6,0,.02),rohr(.07,.07,.8,'#eadcb8',0,1.16,0).rotateZ(Math.PI/2),rohr(.07,.07,.8,'#eadcb8',0,.05,0).rotateZ(Math.PI/2),[0,1,2,3,4].map(i=>kiste(.4+(i%2)*.1,.04,.04,'#4b5670',0,.92-i*.16,.005,.005))),
+ kassette:()=>gruppe(kiste(1.3,.82,.14,'#2a2d33',0,.42,0,.05),kiste(1.05,.42,.15,'#fff6e6',0,.5,0,.03),kiste(1.05,.1,.16,'#d2362f',0,.66,0,.01),[-.25,.25].map(x=>rohr(.1,.1,.17,'#59757c',x,.46,0).rotateX(Math.PI/2))),
+ laterne:()=>gruppe(rohr(.32,.32,.6,'#ffc145',0,.5,0),rohr(.34,.34,.07,'#d2362f',0,.82,0),rohr(.34,.34,.07,'#d2362f',0,.18,0),rohr(.02,.02,.9,'#8b5e3b',.3,1.2,0).rotateZ(-.9),kugel(.07,'#d2362f',-.12,.55,.3),kugel(.07,'#d2362f',.12,.55,.3)),
+ rad:lastenrad,klingel:()=>gruppe(kugel(.42,'#ffc145',0,.4,0,[1,.75,1]),rohr(.44,.44,.08,'#c9a24a',0,.36,0),rohr(.12,.12,.3,'#8d969b',0,.12,0),kiste(.3,.06,.08,'#c9a24a',.5,.34,0,.02),kiste(.06,.2,.03,'#8d6a2a',-.05,.74,.05,.005),kiste(.06,.2,.03,'#8d6a2a',.05,.74,.05,.005)),
+ wagen:()=>gruppe(kugel(.5,'#3a4a63',0,.85,0,[1.1,.75,.75]),kugel(.42,'#4a5f7f',-.22,1.08,0,[.85,.85,.9]),kugel(.13,'#f0bb94',.15,1.12,.05),[-.38,.38].flatMap(x=>[-.3,.3].map(z=>reifen(x,.2,z,.18))),(()=>{const s=rohr(.03,.03,.8,'#2a2d33',.65,1.1,0);s.rotation.z=-.8;return s})()),
+ beleg:()=>gruppe(kiste(.8,1.15,.03,'#fbf6e4',0,.6,0,.02),kiste(.6,.06,.04,'#1d2f4f',0,1,.004,.005),[0,1,2].map(i=>kiste(.5,.035,.04,'#8d969b',-.04,.84-i*.12,.004,.005)),rohr(.17,.17,.045,'#c9574e',.16,.32,0).rotateX(Math.PI/2)),
+ haende:()=>gruppe(['#ffc145','#59a9ae','#d2362f'].map((f,i)=>gruppe(kugel(.2,f,-.55+i*.55,.4+i%2*.2,0,[1,1,.3]),[-.14,-.05,.05,.14].map((x,q)=>kiste(.075,.3,.07,f,-.55+i*.55+x,.68+i%2*.2-(q%3?0:.06),0,.03))))),
+ karten:()=>gruppe(rohr(.62,.55,.06,'#ffffff',0,.05,0),rohr(.4,.4,.02,'#e9eef0',0,.09,0),(()=>{const k=kiste(.62,.36,.03,'#fff6e6',0,.3,.05,.01);k.rotation.x=-.25;return k})(),kiste(.36,.05,.03,'#d2362f',0,.31,.085,.005),kiste(.05,.03,.8,'#dfe3e6',-.78,.05,0,.01),kiste(.05,.03,.8,'#dfe3e6',.78,.05,0,.01)),
+ braten:()=>gruppe(rohr(.7,.62,.06,'#ffffff',0,.04,0),kugel(.36,'#c98945',-.05,.2,0,[1.2,.3,.9]),kugel(.12,'#5f9450',.42,.16,.2),kugel(.1,'#ffc145',.4,.14,-.18,[1,.7,1]),kiste(.4,.03,.04,'#ffd772',-.05,.31,.02,.01)),
+ akte:()=>gruppe(kiste(1,1.2,.16,'#2f7f86',0,.62,0,.03),kiste(.94,1.14,.12,'#ffffff',.05,.62,0,.01),kiste(.5,.24,.18,'#fff6e6',0,.85,0,.01),kiste(.1,.12,.18,'#d2362f',.52,.9,0,.01)),
+ unterschrift:()=>gruppe(kiste(1,1.25,.03,'#fffdf4',0,.65,0,.02),[0,1,2,3,4].map(i=>gruppe(kiste(.7,.015,.04,'#8d969b',0,1-i*.2,.004,.003),i<4?kugel(.07,'#1d2f4f',-.1+(i%2)*.12,1.05-i*.2,.02,[3,.5,.2]):kiste(.01,.01,.01,'#fff'+'fff',0,.5,0,.002))),(()=>{const s=rohr(.035,.035,.8,'#d2362f',.55,.45,.12);s.rotation.z=.5;return s})()),
+ schild:()=>{const m=new T.Mesh(new T.PlaneGeometry(1.9,.56),new T.MeshBasicMaterial({map:schildBild('Vätertreff'),transparent:true}));m.position.set(0,.7,.05);return gruppe(kiste(1.7,.4,.05,'#a87c4f',0,.7,0,.04),m)}
+});
+
+/* ---------- Schleife ---------- */
+let anzT=0;
+/* Tageszeit: ein ruhiger Tag dauert gut sechs Minuten. Im Winter schneit es. */
+const hemi=szene.children.find(c=>c.isHemisphereLight),hemi2=gasse.children.find(c=>c.isHemisphereLight);
+const lampen=[[-1.6,2.9,-.6],[2,2.9,1]].map(p=>{const l=new T.PointLight(0xffb765,0,9,1.6);l.position.set(...p);szene.add(l);return l});
+const lichter=new T.Mesh(glas.geometry,new T.MeshBasicMaterial({transparent:true,opacity:0,map:bild(1024,480,(c,w,h)=>{const u=h*.66;for(let i=0;i<150;i++){c.fillStyle=i%3?'#ffd98a':'#fff3cf';c.fillRect((i*137)%w,u-8-(i*29)%62,3.5,5)}const g=(x,y,r)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#ffcf7aaa');q.addColorStop(1,'#ffcf7a00');c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};g(405,u-90,130);g(500,u-60,110);g(770,u-60,80);c.fillStyle='#ffd98a66';for(let i=0;i<34;i++)c.fillRect((i*97)%w,u+10+(i*31)%70,3,26)})}));lichter.position.copy(glas.position);lichter.position.z+=.01;szene.add(lichter);
+const mix=(a,b,t)=>farbe(a).lerp(farbe(b),t),scheiben=[M('#8fc4d6'),M('#ffe6ae')];
+const flocken=[11,0,1].includes(new Date().getMonth())?[[70,8,3.6,.02,szene],[420,18,11,9,gasse]].map(([n,b,h,t,sz])=>{const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*b;p[i*3+1]=Math.random()*h;p[i*3+2]=Math.random()*t}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:sz===szene?.05:.09,transparent:true,opacity:.9}));m.frustumCulled=false;m.position.set(0,sz===szene?.45:0,sz===szene?-4.06:0);sz.add(m);return{m,p,h,n}}):null;
+let nacht=0;function tageszeit(){const t=(uhr%380)/380,x=Math.max(0,Math.min(1,t<.55?(t-.38)/.17:(1-t)/.14));{const z=lichtZwang!=null?lichtZwang:x*x*(3-2*x);nacht+=(z-nacht)*(Math.abs(z-nacht)>.03?.045:1)}const dunkel=storyDa&&storyDa.s.aus&&fokus;const a=nacht,ab=Math.sin(Math.PI*a);
+ sonne.intensity=1.15-1*a;sonne.color.copy(mix('#fff0d8','#ff9d5c',ab));hemi.intensity=.6-.2*a;hemi.color.copy(mix('#fff8ee','#b9c4ff',a));lampen.forEach((l,i)=>l.intensity=dunkel?.62+.1*Math.sin(uhr*7+i*2)*Math.sin(uhr*3.1):1.15*a);glas.material.color.copy(mix('#ffffff','#4a5a94',a)).lerp(farbe('#ffb27a'),ab*.35);lichter.material.opacity=a;szene.background=new T.Color('#c3d3d6').lerp(new T.Color('#27324f'),a);
+ s2.intensity=1.15-.95*a;s2.color.copy(sonne.color);hemi2.intensity=.62-.22*a;hemi2.color.copy(hemi.color);gasse.background=new T.Color('#a9d6e6').lerp(new T.Color('#2a3760'),a);gasse.fog.color.copy(gasse.background).convertSRGBToLinear();scheiben.forEach(m=>{m.emissive.copy(farbe('#ffc25e'));m.emissiveIntensity=a*.85});
+ if(flocken){const f=flocken[ansicht==='strasse'?1:0];if(ansicht==='strasse')f.m.position.x=istGx;for(let i=0;i<f.n;i++){f.p[i*3+1]-=.006+.004*(i%3);f.p[i*3]+=Math.sin(uhr*.6+i)*.0015;if(f.p[i*3+1]<0)f.p[i*3+1]=f.h}f.m.geometry.attributes.position.needsUpdate=true}}
+/* Leise Musik: einzelne weiche Töne, startet mit dem ersten Tippen */
+{const AK=[[174.6,220,261.6,329.6],[146.8,174.6,220,261.6],[116.5,174.6,220,293.7],[130.8,196,246.9,329.6]];let n=0;setInterval(()=>{if(!ton||!AC||AC.state!=='running'||document.hidden)return;const a=AK[Math.floor(n/8)%4];if(n%8===0)klang(a[0]/2,3.4,'sine',.05);if(Math.random()<.6)klang(zufall(a)*(Math.random()<.35?2:1),2.6,'sine',.03);n++},620)}
+function zeichne(dt){
+ for(let i=wachsen.length-1;i>=0;i--){const w=wachsen[i];w.t+=dt*1.25;const t=Math.min(1,w.t),e=t===1?1:1-Math.pow(2,-9*t)*Math.cos(t*13),q=1+(1-t)*.28*Math.sin(t*15);w.o.scale.set(Math.max(.01,e/Math.sqrt(q)),Math.max(.01,e*q),Math.max(.01,e/Math.sqrt(q)));if(t>=1)wachsen.splice(i,1)}
+ for(let i=schnipsel.length-1;i>=0;i--){const s=schnipsel[i];s.m.position.y-=s.v*dt;s.m.rotation.set(uhr*3+s.r,s.r+s.m.position.y*2,0);if(s.m.position.y<0){szene.remove(s.m);schnipsel.splice(i,1)}}
+ sterne.forEach(s=>s.rotation.y=uhr*.7);if(ansicht==='strasse')gassenSchritt(dt);
+  leben(dt);kamera();anzT-=dt;if(anzT<=0){anzT=.25;zeigGeld()}
+ tageszeit();
+ const W=innerWidth,oben=96,unten=innerHeight-150,belegt=[],still=pausiert();
+ for(const s of stationen){const an=ansicht==='laden'&&s.gast&&s.gast.z==='bestellt'&&!still;s.e.style.display=an?'':'none';if(an){const w=s.wer(),[x,y]=aufSchirm(w.position.x,1.95,w.position.z),b=s.e.offsetWidth,h=s.e.offsetHeight;let px=Math.max(6,Math.min(W-b-6,x-b/2)),py=Math.max(oben,y-h-8);for(const r of belegt)if(px<r[0]+r[2]&&px+b>r[0]&&py<r[1]+r[3]+8&&py+h+8>r[1])px=Math.max(6,r[0]-b-6)<r[0]-b+1?r[0]-b-6:px,py=r[1]+r[3]+12;px=Math.max(6,px);s.e.style.transform=`translate(${px}px,${py}px)`;belegt.push([px,py,b,h])}}
+ for(const g of angebote){const[x,y]=aufSchirm(...g.ort);const weg=still||(ansicht==='laden'&&S.geld<g.p&&summe(S.laden)>2)||(ansicht==='strasse'&&(x<-60||x>W+60));g.e.style.display=weg?'none':'';if(weg)continue;let px=ansicht==='strasse'?x-g.w/2:Math.max(6,Math.min(W-g.w-6,x-g.w/2)),py=Math.max(oben,Math.min(unten,y-g.h-10));
+  for(let n=0;n<4;n++)for(const r of belegt)if(px<r[0]+r[2]+4&&px+g.w+4>r[0]&&py<r[1]+r[3]+12&&py+g.h+12>r[1])py=r[1]+r[3]+13;
+  belegt.push([px,py,g.w,g.h]);g.e.style.transform=`translate(${px}px,${py}px)`;const k=g.frei&&S.geld>=g.p;g.e.classList.toggle('kann',k);g.e.classList.toggle('arm',!k);g.x=px+g.w*.62;g.y=py+g.h*.72}
+ const h=$('hand'),z=angebote[0];if(ansicht==='laden'&&S.laden===0&&summe(0)<1&&z&&!still&&S.geld>=z.p){h.style.display='block';h.style.transform=`translate(${Math.min(W-66,z.x)}px,${z.y}px)`}else h.style.display='none';
+ {const sd=storyDa&&storyDa.da&&!storyDa.geht,so=sd&&storyDa.s.wer.length&&!storyDa.s.tel&&!storyDa.s.strasse?storyDa.leute[storyDa.s.wer[0]]:null,txt=sd?storyName():gastDa?STAMM[gastDa.stamm][0]:'Jupp grübelt',o=sd?so||jupp:gastDa?gastDa.o:frageDa?jupp:null,an=o&&!still&&ansicht==='laden';if(an&&gastBlase.textContent!==txt)gastBlase.textContent=txt;gastBlase.classList.toggle('gold',!!sd);gastBlase.style.display=an?'':'none';if(an){const[x,y]=aufSchirm(o.position.x,o===jupp?2.55:1.9,o.position.z);gastBlase.style.transform=`translate(${Math.max(6,Math.min(W-gastBlase.offsetWidth-6,x-gastBlase.offsetWidth/2))}px,${Math.max(oben,y-gastBlase.offsetHeight-8)}px)`}}
+ for(const l of lose){const[x,y]=aufSchirm(l.o.position.x,.25,l.o.position.z);l.e.style.transform=`translate(${x}px,${y}px)`;l.e.style.opacity=still?0:1}
+ for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;const[x,y]=aufSchirm(f.x,f.y,f.z);f.e.style.transform=`translate(${Math.max(6,Math.min(W-f.e.offsetWidth-6,x-40))}px,${y-f.t*30}px)`;f.e.style.opacity=Math.min(1,2.6-f.t*1.3);if(f.t>2){f.e.remove();floats.splice(i,1)}}
+ R.render(ansicht==='strasse'?gasse:szene,kam)}
+let letzte=0,speicher=0,bildZeit=0,bilder=0,stufe=0;
+/* schwächere Handys: Auflösung und Schatten sanft herunterfahren */
+function messen(dt){if(stufe>1)return;bildZeit+=dt;if(++bilder<90)return;const m=bildZeit/bilder;bildZeit=bilder=0;if(m>.03){stufe++;R.setPixelRatio(Math.min(devicePixelRatio||1,stufe===1?1.4:1.05));R.setSize(innerWidth,innerHeight,false);if(stufe===2){sonne.shadow.mapSize.set(1024,1024);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}}}
+function bildlauf(t){const dt=Math.min(.05,(t-letzte)/1000||0);letzte=t;if(S.offen&&!karteOffen&&!fundAuf)schritt(dt);else{uhr+=dt;if(!S.offen)haltung(jupp,'steh')}speicher+=dt;if(speicher>4){speicher=0;sichern()}zeichne(dt);messen(dt);if(!window.__halt)requestAnimationFrame(bildlauf)}
+
+/* ---------- Wiederkommen: die Hilfen haben weitergearbeitet (höchstens 4 Stunden) ---------- */
+function zurueck(){const s=Math.min(14400,(Date.now()-S.zuletzt)/1000);S.zuletzt=Date.now();const n=nebenSumme(-1)*s*.5;if(s<120||n<1||pausiert())return;S.geld+=n;const m=Math.round(s/60);zeigFund('+'+euro(n),'Das haben deine Leute in '+(m<60?m+' Minuten':komma(m/60,1)+' Stunden')+' ohne dich verdient.','muenzen')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sichern();else{letzte=performance.now();zurueck()}});
+addEventListener('pagehide',sichern);
+[['#d2362f'],['#59a9ae'],['#ffc145']].forEach(([c],i)=>MOTIVE['post'+i]=()=>{const g=gruppe(kiste(1.5,1,.05,'#ffffff',0,0,0,.03),kiste(.66,.84,.06,c,-.34,0,.005,.02),kiste(.24,.28,.07,'#1d2f4f',.5,.26,.005,.01),[0,1,2].map(y=>kiste(.5,.035,.06,'#b9c0c9',.4,-.05-y*.13,.005,.005)));g.rotation.z=.08;return g});
+
+S.herz=S.herz||{};S.wahl=S.wahl||{};S.story=S.story||0;S.stamm.forEach(i=>{if(!S.herz[i])S.herz[i]=1});
+const start=()=>{zieleFuellen();haeuserNeu();groesse();einrichten();angeboteNeu();zeigGeld();$('spruch').classList.remove('da');kamera(true);S.offen?zurueck():anfang()};
+start();festAn(S.story>=40);if(document.fonts)document.fonts.ready.then(()=>{angeboteNeu();haeuserNeu();if(D.schild&&hat('schild'))einrichten()});
+if(window.__halt)window.__cafe={get S(){return S},schritt,zeichne,kaufe,tippen,stationen,lose,REIHE,LAEDEN,teilPreis,lv,eroeffne,kannEroeffnen,betrete,aufStrasse,aufSchirm,postObj,kater,R,szene,gasse,moment,get uhr(){return uhr},setUhr(x){uhr=x},TISCHE,tip:()=>TISCHE.filter(t=>t.tip),get gastDa(){return gastDa},STORY,LEUTE,foto,get sd(){return storyDa},storyStart,storySoon(){storyT=0},get auf(){return{fokus,karteOffen,fundAuf,blattAuf}}};
+requestAnimationFrame(bildlauf);
+}
+</script>
+</body>
+</html>
