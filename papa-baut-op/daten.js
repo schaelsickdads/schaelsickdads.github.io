@@ -32,7 +32,7 @@ const CHR={
   tasks:[['auf','Büdchen aufschließen',120,18,4],['lotto','Lottoschein ausfüllen',1800,60,12],['kalt','Kölsch kalt stellen',7200,180,28]]},
  kruemel:{n:'Krümel',home:'spiel',d:{kid:1,skin:'#f6d2b4',shirt:'#EFA33A',pants:'#58A0B8',hair:'tuft',hc:'#d9a93a',blush:1},
   tasks:[['trotz','Trotzanfall aussitzen',30,3,4],['sand','Sandkasten',300,20,6],['planschen','Planschen',3600,110,18,'bad'],['mittag','Mittagsschlaf',7200,150,25],['toben','Indoor-Toben',1800,120,20,'indoor']]},
- jule:{n:'Jule',home:'kita',d:{skin:'#f1c7a0',shirt:'#8fbf5f',pants:'#3d4c58',hair:'long',hc:'#C82630',apron:1,blush:1},
+ jule:{n:'Jule',home:'kita',d:{skin:'#f1c7a0',shirt:'#8fbf5f',pants:'#3d4c58',hair:'long',hc:'#c4662c',apron:1,blush:1},
   tasks:[['kreis','Morgenkreis',600,35,8],['laterne','Laternen basteln',3600,110,18],['elternabend','Elternabend',28800,450,60]]},
  mia:{n:'Mia',home:'cafe',d:{skin:'#e7b48f',shirt:'#f6a5b4',pants:'#143446',hair:'pony',hc:'#3b2a20',cup:1},
   tasks:[['latte','Latte to go',300,25,6],['story','Story posten',3600,120,18],['brunch','Papa-Brunch organisieren',14400,320,45,'cafe']]},
@@ -127,7 +127,7 @@ const HALLS={
 Object.assign(CHR,{
  willi:{n:'Opa Willi',home:'bahnhof',ar:'kalk',d:{skin:'#efc3a2',shirt:'#6b7f8f',pants:'#3d4c58',hair:'flatcap',hc:'#7a6a55',moustache:'#e6e6e6',glasses:1},
   tasks:[['erzaehlen','Von früher erzählen',300,40,8],['tauben','Tauben füttern',1800,90,14],['rundgang','Werksrundgang',3600,160,24],['skat','Skatrunde',14400,420,55,'pommes']]},
- hotte:{n:'Hotte',home:'werkstatt',ar:'kalk',d:{skin:'#e9b88f',shirt:'#f3ede2',pants:'#2f5d8a',overall:'#2f5d8a',hair:'cap',hc:'#C82630',beard:'#8a5a2b',tool:1},
+ hotte:{n:'Hotte',home:'werkstatt',ar:'kalk',d:{skin:'#e9b88f',shirt:'#f3ede2',pants:'#2f5d8a',overall:'#2f5d8a',hair:'cap',hc:'#7d8f55',beard:'#8a5a2b',tool:1},
   tasks:[['schluessel','Schlüssel suchen',120,25,5],['reparieren','Reparieren',900,70,12],['rasen','Rasen mähen',3600,170,24],['streichen','Halle streichen',14400,450,60]]},
  kim:{n:'Kim',home:'kletter',ar:'kalk',d:{skin:'#e7b48f',shirt:'#5fa83a',pants:'#2b3440',hair:'pony',hc:'#1f1a17',harness:'#EFA33A'},
   tasks:[['seil','Seile prüfen',300,45,8],['boulder','Bouldern',1800,140,20],['kurs','Kinder-Kletterkurs',7200,380,48]]},

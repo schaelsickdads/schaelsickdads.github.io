@@ -16,7 +16,23 @@ function rasterize(rec,url,lights){
   im.onload=go;im.src=url;if(l2){l2.onload=go;l2.src=lights}}
 function spr(t,v=0,k=0,n=NIGHT){const key=t+'|'+v+'|'+k+'|'+(n?1:0);let r=SPR.get(key);if(r)return r;
   const d=sprSvg(t,v,k);r={w:d.w*PX,h:d.h*PX,ox:d.ox*PX,oy:d.oy*PX,top:d.oy*PX*.5,night:n,eav:d.eav,s:d.s,ok:0};SPR.set(key,r);rasterize(r,svgURL(d.svg),n&&d.lights?svgURL(d.lights):null);return r}
-function csp(id,pose){const key='c|'+id+'|'+pose+'|'+(NIGHT?1:0);let r=SPR.get(key);if(r)return r;r={w:46*26/33,h:46,night:NIGHT,ok:0};SPR.set(key,r);rasterize(r,svgURL(charSvg(CHR[id].d,0,pose).replace('<svg ','<svg width="260" height="330" ')));return r}
+const FZ=1.46;// Pixel je Zeichen-Einheit
+function fsp(id,teil,m='v',g=''){const key='f|'+id+teil+m+g+(NIGHT?1:0);let r=SPR.get(key);if(r)return r;const [x,y,w,h]=FBOX;r={w:w*FZ,h:h*FZ,night:NIGHT,ok:0};SPR.set(key,r);
+  rasterize(r,svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w*12}" height="${h*12}">${figTeil(CHR[id].d,teil,m,g)}</svg>`));return r}
+// Figur aus Teilen zeichnen. o: m Ansicht, g Gesicht, fl gespiegelt, hub, dreh, wl/wr Armwinkel, fa/fb Füße, kn Kopfneigung, sq Stauchung
+function figur(id,X,Y,o){const T=(t,px,py,w,m='v',g='')=>{const r=fsp(id,t,m,g);if(!r.ok)return;ctx.save();ctx.translate(px,py);if(w)ctx.rotate(w);ctx.drawImage(r.c,(FBOX[0]-10)*FZ,FBOX[1]*FZ,r.w,r.h);ctx.restore()};
+  const kid=CHR[id].d.kid?.8:1,m=o.m||'v';ctx.save();ctx.translate(X,Y);ctx.scale((o.fl?-1:1)*kid,kid);
+  T('fuss',-2.3*FZ,-28.9*FZ-(o.fa||0),0);T('fuss',1.5*FZ,-28.9*FZ-(o.fb||0),0);
+  ctx.translate(0,-(o.hub||0));if(o.dreh)ctx.rotate(o.dreh);if(o.sq)ctx.scale(1/o.sq,o.sq);
+  const arm=(i,w)=>{const r=fsp(id,i?'armr':'arm');if(!r.ok)return;ctx.save();ctx.translate((ARMP[i][0]-10)*FZ,(ARMP[i][1]-28.9)*FZ);ctx.rotate(w);ctx.drawImage(r.c,(FBOX[0]-10)*FZ,(FBOX[1]-8)*FZ,r.w,r.h);ctx.restore()};
+  const wl=o.wl==null?.26:o.wl,wr=o.wr==null?-.26:o.wr;if(m==='h'){arm(0,wl);arm(1,wr)}
+  T('koerper',0,-28.9*FZ,0,m==='h'?'h':'v');if(m!=='h'){arm(0,wl);arm(1,wr)}
+  ctx.save();ctx.translate(0,-15*FZ);if(o.kn)ctx.rotate(o.kn);const r=fsp(id,'kopf',m,m==='h'?'':o.g||'');const q=r.ok?r:fsp(id,'kopf',m,'');if(q.ok)ctx.drawImage(q.c,(FBOX[0]-10)*FZ,(FBOX[1]-15)*FZ,q.w,q.h);ctx.restore();
+  if(o.vor)o.vor();ctx.restore()}
+function kinderwagen(x,y,t,fl){ctx.save();ctx.translate(x,y);if(fl)ctx.scale(-1,1);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(1,1,13,3.6,0,0,7);ctx.fill();ln([[-9,-19],[-4,-12]],'#33231f',2.6);ln([[-9,-19],[-12,-19.5]],'#33231f',3);
+  ctx.beginPath();ctx.moveTo(-9,-14);ctx.lineTo(11,-14);ctx.quadraticCurveTo(10,-4,1,-4);ctx.quadraticCurveTo(-7,-4,-9,-14);ctx.closePath();ctx.fillStyle=nt('#3f8fae');ctx.fill();ctx.strokeStyle='#33231f';ctx.lineWidth=1.4;ctx.stroke();
+  circ(1.5,-16.5,3.6,nt('#f6d2b4'),1.1);circ(.6,-17,.6,'#33231f');circ(3,-17,.6,'#33231f');ctx.beginPath();ctx.moveTo(0,-14);ctx.arc(0,-14,11.5,-1.35,0);ctx.closePath();ctx.fillStyle=nt('#58b0cf');ctx.fill();ctx.stroke();ln([[0,-14],[7,-23]],'#33231f88',.9);
+  for(const a of [-5,7]){circ(a,-1.2,3.7,nt('#3a3f45'),1.1);const w=t*6;ln([[a-2.4*Math.cos(w),-1.2-2.4*Math.sin(w)],[a+2.4*Math.cos(w),-1.2+2.4*Math.sin(w)]],'#d8dde0',1)}ctx.restore()}
 // Trifft der Finger das Bild oder nur die durchsichtige Fläche drumherum?
 function opaqueAt(r,u,v){if(u<0||v<0||u>=1||v>=1)return false;if(!r.a)return true;
   for(const [dx,dy] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){const x=Math.min(95,Math.max(0,Math.floor(u*96)+dx)),y=Math.min(95,Math.max(0,Math.floor(v*96)+dy));if(r.a[(y*96+x)*4+3]>90)return true}return false}
@@ -243,13 +259,25 @@ function render(){
     }else if(o.k==='tr'){const [X,Y]=iso(o.x-.5,o.y-.5),r=spr(o.im,0,o.fr?0:1);if(r.ok){ctx.save();ctx.translate(X,Y+(o.zug?0:Math.sin(t*9+o.y)*.4));ctx.scale(-1,1);ctx.drawImage(r.c,-r.ox,-r.oy,r.w,r.h);ctx.restore()}
       if(o.zug){smoke(X-6,Y-30,t,1.1);bubbles.push(['coin',X,Y-58,null,null,null,'zug']);HITS.push({k:'zug',x0:X-28,y0:Y-36,x1:X+28,y1:Y+30})}
     }else if(o.k==='c'){let [X,Y]=iso(o.p.x,o.p.y);if(!o.p.fixed){const ci=Object.keys(S.c).indexOf(o.id);X+=((ci%3)-1)*7;Y+=((ci%2)?3:-2)}
-      const k=CHR[o.id].d.kid,h=46,wd=h*26/33,walking=o.p.tx!=null,hs=o.id.charCodeAt(0)+o.id.length*7,c=S.c[o.id];
-      let pose='';if(walking)pose='';else if(!c.task&&(t+hs)%13<1.3)pose='wave';else if((t*1.3+hs)%4<.14)pose='blink';
-      const r=csp(o.id,pose),ph=t*8.5+hs,bob=walking?Math.abs(Math.sin(ph))*4:pose==='wave'?Math.abs(Math.sin(t*11))*6:Math.sin(t*2+hs)*.35+.35,rot=walking?Math.sin(ph)*.13:pose==='wave'?Math.sin(t*11)*.1:0,sq=walking||pose==='wave'?1+(bob/6-.4)*.09:1+Math.sin(t*2+hs)*.012;
-      ctx.fillStyle='rgba(20,20,40,.22)';ctx.beginPath();ctx.ellipse(X+2,Y+1,10-bob*.5,3.8-bob*.2,0,0,7);ctx.fill();
-      const im=r.ok?r:csp(o.id,'');if(im.ok){ctx.save();ctx.translate(X,Y-bob);ctx.rotate(rot);ctx.scale((o.p.dir<0?-1:1)/sq,sq);ctx.drawImage(im.c,-wd/2,-h*.955,wd,h);ctx.restore()}
-      const top=Y-(k?31:43)-bob;POS[o.id]=[X,top];
-      if(c.task&&now()<c.end){const f=(t+hs)%2.4;if(f<1.2){ctx.globalAlpha=Math.sin(f/1.2*3.14);circ(X+11,top+12-f*8,1.6,'#fff',.8);ctx.globalAlpha=1}}
+      const k=CHR[o.id].d.kid,walking=o.p.tx!=null,hs=o.id.charCodeAt(0)+o.id.length*7,c=S.c[o.id],lau=c.task&&now()<c.end,ph=t*8+hs;
+      const f={g:(t*1.1+hs)%4.3<.13?'zu':'',kn:Math.sin(t*.9+hs)*.05,sq:1+Math.sin(t*2.2+hs)*.014};let tw=0;
+      if(lau){// bei der Arbeit
+        const tu=TUN[c.task]||'red',a=Array.isArray(tu)?tu[0]:tu;f.fl=hs%2;
+        if(a==='wagen'){const w=Math.sin(t*.55+hs),r=Math.cos(t*.55+hs);X+=w*13;f.fl=r<0;f.m='s';f.wl=f.wr=-1.15;f.hub=Math.abs(Math.sin(ph))*2;f.fa=Math.max(0,Math.sin(ph))*3;f.fb=Math.max(0,-Math.sin(ph))*3;tw=r<0?-1:1}
+        else if(a==='schlaf'){f.g='zu';f.kn=.2+Math.sin(t*1.4)*.05;f.sq=1+Math.sin(t*1.4)*.03}
+        else if(a==='huepf'){const h=Math.abs(Math.sin(t*4.4+hs));f.g='froh';f.hub=h*8;f.fa=f.fb=h*7;f.wl=1+h*1.4;f.wr=-1-h*1.4;f.dreh=Math.sin(t*4.4+hs)*.06;f.sq=.95+h*.08}
+        else if(a==='hammer'){const h=(t*1.5+hs)%1,z=h<.6?h/.6:1-(h-.6)/.4;f.wr=-.5-z*1.9;f.dreh=-.05+(1-z)*.09;f.kn=(1-z)*.1;f.m='s';if(!CHR[o.id].d.tool)f.vor=()=>{ctx.save();ctx.translate((ARMP[1][0]-10)*FZ,(ARMP[1][1]-28.9)*FZ);ctx.rotate(f.wr);ln([[0,10],[0,19]],'#33231f',2.6);ln([[0,10],[0,18]],nt('#c98f55'),1.5);ctx.fillStyle=nt('#a5adb4');ctx.strokeStyle='#33231f';ctx.lineWidth=.9;ctx.fillRect(-4,17,8,4);ctx.strokeRect(-4,17,8,4);ctx.restore()}}
+        else if(a==='paket'){f.wl=-.95;f.wr=.95;f.hub=Math.abs(Math.sin(t*2.4+hs))*1.4;f.g=(t+hs)%6<2?'froh':f.g;f.vor=()=>{ctx.fillStyle=nt(tu[1]);ctx.strokeStyle='#33231f';ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(-6,-15,12,8.4,1.4);ctx.fill();ctx.stroke();ln([[0,-15],[0,-6.6]],nt('#C82630'),1.6);ln([[-6,-11],[6,-11]],nt('#C82630'),1.6)}}
+        else{f.wr=-.7-Math.abs(Math.sin(t*2.1+hs))*.9;f.wl=.3+Math.abs(Math.sin(t*1.7+hs))*.5;f.g=(t*1.6+hs)%1<.5?'froh':'';f.kn=Math.sin(t*2.1+hs)*.09}
+      }else if(c.task){const h=Math.abs(Math.sin(t*5+hs));f.g='froh';f.hub=h*6;f.fa=f.fb=h*5;f.wl=2.5+Math.sin(t*9)*.25;f.wr=-2.5-Math.sin(t*9)*.25}// fertig: jubelt
+      else if(walking){const s=Math.sin(ph),up=(o.p.tx-o.p.x)+(o.p.ty-o.p.y)<0;f.m=up?'h':'s';f.fl=o.p.dir<0;f.hub=Math.abs(s)*2.6;f.fa=Math.max(0,s)*4;f.fb=Math.max(0,-s)*4;f.wl=.2+s*.62;f.wr=-.2+s*.62;f.dreh=s*.055;f.kn=-s*.05}
+      else if((t+hs)%11<1.7){f.g='froh';f.wr=-2.55+Math.sin(t*13)*.38;f.kn=.1;f.hub=Math.abs(Math.sin(t*6))*2;f.fl=o.p.dir<0}// winkt
+      else{f.fl=o.p.dir<0;if((t+hs)%7<2.4){f.m='s';if((t+hs)%14<7)f.fl=!f.fl}}
+      const bob=f.hub||0;ctx.fillStyle='rgba(20,20,40,.24)';ctx.beginPath();ctx.ellipse(X+2,Y+1,10.5-bob*.45,4-bob*.18,0,0,7);ctx.fill();
+      if(tw)kinderwagen(X+tw*17,Y+1,t,tw<0);
+      figur(o.id,X,Y,f);
+      const top=Y-(k?34:43)-bob*.6;POS[o.id]=[X,top];
+      if(lau&&f.g==='zu'&&(TUN[c.task]==='schlaf')){ctx.fillStyle=NIGHT?'#dbe8ff':'#3b5f86';ctx.textAlign='center';ctx.font='bold 9px Rubik,sans-serif';for(let i=0;i<3;i++){const a=(t*.35+i/3)%1;ctx.globalAlpha=Math.sin(a*3.14);ctx.fillText('z',X+9+a*9+Math.sin(a*7)*2,top+12-a*17)}ctx.globalAlpha=1}
       HITS.push({k:'c',id:o.id,x0:X-11,y0:top-6,x1:X+11,y1:Y-4});
       if(c.task){if(now()>=c.end)bubbles.push(['ok',X,top-20,null,null,o.id]);else bubbles.push(['busy',X,top-9,clock(c.end-tnow),null,o.id])}else bubbles.push(['idle',X,top-11,null,null,o.id]);
     }else if(o.k==='g'){const s=BLD[PL.t].s,ok=placeOK(PL);
