@@ -150,7 +150,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <noscript>Für das Spiel muss JavaScript an sein.</noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if(!window.THREE)document.getElementById("spruch").textContent="Das Spiel konnte nicht geladen werden. Prüf dein Internet und lade die Seite neu.",document.getElementById("spruch").classList.add("da")</script>
+<script>if(!window.THREE)document.getElementById("spruch").textContent="Das Spiel konnte nicht geladen werden. Prüf dein Internet und lade die Seite neu.",document.getElementById("spruch").classList.add("da");
+else{const c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl"))){const s=document.getElementById("spruch");s.textContent="Dieser Browser kann gerade kein 3D anzeigen. Öffne den Link in Chrome oder Safari auf dem Handy.";s.classList.add("da")}}</script>
 <script>
 {
 const $=id=>document.getElementById(id), T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z);
