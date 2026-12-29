@@ -48,3 +48,10 @@ Leer gelassen wählt der Absender den Chat selbst (Fabian oder Gruppe).
 - Alles steckt in `papa-cafe/index.html` (three.js r128 kommt von cdnjs). `og.jpg` ist das Vorschaubild für WhatsApp.
 - Der Text der Hauptgeschichte steht im Block `STORYTEXT`, die Gespräche der Stammgäste in `REDEN`.
 - Spielstand nur im Browser (localStorage, `papa-cafe-2`).
+
+## Jupp: Wo ist Hasi?
+
+`/wo-ist-hasi/` ist ein kurzes Retro-Abenteuer (160 x 144 Pixel, vier Farbtöne) mit Steuerkreuz, A und B.
+- Alles steckt in `wo-ist-hasi/index.html`, ohne externe Dateien. `og.png` ist das Vorschaubild für WhatsApp.
+- Dialoge stehen in `reden`, der Trotzanfall in `wahl` und `ZUG`, die Karte bei `area` und `add`.
+- Spielstand nur im Browser (localStorage, `jupp-hasi-1`), wird nach dem Durchspielen gelöscht. Pixelschrift: Press Start 2P (OFL).

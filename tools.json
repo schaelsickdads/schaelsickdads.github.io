@@ -34,5 +34,11 @@
     "pfad": "/papa-cafe/",
     "icon": "☕",
     "text": "Fünf Schlüssel, einer passt. Mach dein Papa-Café auf und finde raus, was in der Straße los war."
+  },
+  {
+    "name": "Jupp: Wo ist Hasi?",
+    "pfad": "/wo-ist-hasi/",
+    "icon": "🐰",
+    "text": "Samstag, 6:12 Uhr, Hasi ist weg. Ein kleines Abenteuer wie früher auf der Rückbank."
   }
 ]
