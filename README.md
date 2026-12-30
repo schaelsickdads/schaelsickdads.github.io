@@ -48,6 +48,8 @@ Leer gelassen wählt der Absender den Chat selbst (Fabian oder Gruppe).
 - Alles steckt in `papa-cafe/index.html` (three.js r128 kommt von cdnjs). `og.jpg` ist das Vorschaubild für WhatsApp.
 - Der Text der Hauptgeschichte steht im Block `STORYTEXT`, die Gespräche der Stammgäste in `REDEN`.
 - Spielstand nur im Browser (localStorage, `papa-cafe-2`).
+- Staffel 2 „Jlöcksgass“: Läden ab Index 5 in `LAEDEN`, Kapitel im selben `STORYTEXT`, offen nach der letzten Szene von Staffel 1. Der rote Hebel im Waschsalon (Block „Der rote Hebel“) schaltet in die Disco um. Jeder weitere Laden bekommt eine eigene Parallelwelt.
+- Kronkorken-Blatt (`SCHATZ`, `DEKO`, `LOOKS`) und „Du als Gast“ (`gastBlatt`, bleibt nur auf dem eigenen Handy).
 
 ## Jupp: Wo ist Hasi?
 
